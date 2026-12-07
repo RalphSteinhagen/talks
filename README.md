@@ -2,40 +2,21 @@
 
 > These works are my own and do not necessarily reflect the official position of my past or present employers.
 
-An archive of about 25 years of public work: talks, keynotes, lectures, seminars and reports, with their slides, sources and citations.
-Each contribution has its own directory and README with a short summary, the credited authors, the venue, the downloads and the terms that apply.
+About 25 years of public work: slides, their sources and papers, one table row per contribution.
 
-- [Talks](talks/README.md) — conference and workshop talks, keynotes, invited presentations
-- [Lectures](lectures/README.md) — lectures, courses, schools, seminars and their teaching material
-- [Reports](reports/README.md) — reports and their figures or slides
+- [Conferences](conferences/README.md) — talks and posters with proceedings papers
+- [Lectures](lectures/README.md) — lectures, courses, schools, seminars
+- [Talks](talks/README.md) — workshop talks, keynotes, invited presentations
+- [Reports](reports/README.md) — slides for internal meetings, reviews and reports
+- [Misc](misc/README.md) — interfaith, outreach and odd presentations
+- [Books](books/README.md) — contributions to reference books
 - [Software projects](software/README.md) — the open-source software behind much of this work
+- [Adding a contribution](CONTRIBUTING.md)
 
-The site is at <https://ralphsteinhagen.github.io/talks/>; gr4-present decks open there directly in the browser.
+Site: <https://ralphsteinhagen.github.io/talks/>; gr4-present decks open there in the browser.
 
-## Catalogue
+## Licence
 
-Newest first; one row per delivered contribution.
-
-| Date | Title | Type | Event, series or publisher |
-| ---- | ----- | ---- | -------------------------- |
-
-## Licence and permissions
-
-Unless otherwise noted, the material in this repository is licensed under [Creative Commons Attribution–NonCommercial 4.0 International](https://creativecommons.org/licenses/by-nc/4.0/) ([`LICENSE`](LICENSE), `SPDX-License-Identifier: CC-BY-NC-4.0`).
-Every directory has a README that states the terms for its contents; where they differ from `LICENSE`, that README governs:
-
-| Directory                                    | Terms                                                                                                                                       |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`talks/`](talks/README.md)                  | CC-BY-NC-4.0, unless a contribution's README identifies an exception — for example CC-BY-4.0 already granted with a published Zenodo record |
-| [`lectures/`](lectures/README.md)            | CC-BY-NC-4.0, unless a contribution's README identifies an exception                                                                        |
-| [`reports/`](reports/README.md)              | all rights reserved: read, cite and link freely; redistribution or reuse needs prior written permission                                     |
-| [`software/`](software/README.md)            | CC-BY-NC-4.0 for the page; each project under its own licence                                                                               |
-| [`scripts/`](scripts/README.md)              | `LGPL-3.0-or-later WITH LGPL-3.0-linking-exception`                                                                                         |
-| `viewer/`                                    | `GPL-3.0-or-later`: pins of the gr4-present web viewer                                                                                      |
-| [`LICENSES/`](LICENSES/README.md)            | the licence texts, under their publishers' terms                                                                                            |
-| `CORE_*.md`, `.claude/commands/`, `.github/` | the GNU Radio 4.0 guidelines, verbatim, `LGPL-3.0-or-later WITH LGPL-3.0-linking-exception`, as in GR4; the CI configuration likewise       |
-
-The licence or permissions stated in the README of each contribution's directory govern its contents, subject to the exceptions identified there and to existing rights.
-Earlier licences and grants stay in force and are named in the contribution README; third-party material keeps its own terms.
-
-Requests for written permission: through [GitHub](https://github.com/RalphSteinhagen), or the official channels of the rights holder named in the contribution's README.
+[CC-BY-NC-4.0](LICENSE) unless a row or README says otherwise; third-party material keeps its own terms.
+[`scripts/`](scripts/README.md): `LGPL-3.0-or-later WITH LGPL-3.0-linking-exception`; [`viewer/`](viewer/README.md): `GPL-3.0-or-later`; `CORE_*.md`, `.claude/commands/`, `.github/`: as in GNU Radio 4.0; [`LICENSES/`](LICENSES/README.md): the licence texts.
+Permission requests: [GitHub](https://github.com/RalphSteinhagen).
