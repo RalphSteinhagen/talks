@@ -13,6 +13,7 @@ A pin no deck names any more is removed.
 | --------------------- | ------------------------------ | ------- | ----------------------------------------------------------------------------------------- |
 | [`b9e1baa`](b9e1baa/) | v0.1.2                         | full    | [Beams, Echoes and Spectra](https://doi.org/10.5281/zenodo.24263044)                      |
 | [`a65dc67`](a65dc67/) | latest of 2026-11-13, vendored | minimal | [GREMLIN — Finding What Machines Don't Tell You](https://doi.org/10.5281/zenodo.24059478) |
+| [`accd028`](accd028/) | v0.2.2                         | full    | [SYS Project Status, 2026-12-08](../reports/2026/20261208_SYS_Project_Status/)            |
 
 ## Licence
 

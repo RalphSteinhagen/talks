@@ -1,7 +1,7 @@
 # See https://pre-commit.com for more information
 # gr4-present decks keep their own Markdown dialect and layout;
 # delivered or archived sidecars (zenodo.yml), the viewer pins and vendored viewers, the GR4 copies and licence texts are verbatim
-exclude: ^(conferences|lectures|talks|misc)/[^/]+/(?!NOTES\.md$)|^reports/[0-9]{4}/[^/]+/(?!NOTES\.md$)|^viewer/[^/]+/(?!README\.md$)|^CORE_.*\.md$|^\.claude/commands/|^LICENSES/|^LICENSE$
+exclude: ^(conferences|lectures|talks|fc2wg|misc)/[^/]+/(?!NOTES\.md$)|^reports/[0-9]{4}/[^/]+/(?!NOTES\.md$)|^viewer/[^/]+/(?!README\.md$)|^CORE_.*\.md$|^\.claude/commands/|^LICENSES/|^LICENSE$
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0

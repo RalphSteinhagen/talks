@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: CC-BY-NC-4.0
+# SYS project status of 8 December 2026, from the SYS starter kit in the GSI/FAIR look -- see README.md
+format: gr4-presentation/1
+title: SYS Project Status, 8 December 2026
+entry: talk.md
+
+viewer:
+  # 0.2.2: the cover's `[words]{underline}`, and the first release to report its own version (0.2.0+: the clips' tracks)
+  minimumVersion: "0.2.2"
+
+# Patrick Hand and its small caps, SIL OFL 1.1 (fonts/PatrickHand*-OFL.txt): the keynote clips' labels and the slides
+# copied from the Rennes keynote, which set them with `{font=hand}` and, for its bold, `{font=handsc}`
+fonts: { hand: fonts/PatrickHand-Regular.ttf, handsc: fonts/PatrickHandSC-Regular.ttf }
+
+# as in the Rennes keynote: every `:::step` fades in
+steps: { in: fade, dur: 0.3s }
+
+# every slide takes `default` unless its heading picks another, e.g. `# **Title** {#id master=takeaway}`
+masters:
+  default: figures/master.svg # FAIR@GSI: title, content, logos
+  takeaway: figures/master-takeaway.svg # the same with the dark-blue take-away bar, for a slide that has a `:::takeaway`
+  slate: figures/master-slate.svg # the keynote slate with the GSI masters' areas (title, content, take-away): white ink
+  title: figures/master-title.svg # cover: photographs, blue band, flags and logos
+  # the Rennes keynote's slate masters (RalphSteinhagen/talk-beams-echos-spectra), for the slides copied from it
+  keynote: figures/keynote-master-main.svg
+  keynote-title: figures/keynote-master-title.svg
+  keynote-title-logo: figures/keynote-master-title-logo.svg
+
+# the template's 24 pt title, 16 pt subtitle and 13-16 pt body on its 28 cm page, in points at 1280 x 720 (x 1.34)
+sizes: { title: 32pt, subtitle: 21pt, body: 18pt, floor: 12pt, caption: 13pt }
+
+# opaque ink, black as in the template; a box over a dark part of a master (the take-away bar, the cover's band)
+# takes the light one
+colours: { text: { light: "#000000", dark: "#ffffff" } }
+
+break:
+  minutes: 10
+
+export:
+  dpi: 150

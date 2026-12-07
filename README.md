@@ -7,6 +7,7 @@ About 25 years of public work: slides, their sources and papers, one table row p
 - [Conferences](conferences/README.md) — talks and posters with proceedings papers
 - [Lectures](lectures/README.md) — lectures, courses, schools, seminars
 - [Talks](talks/README.md) — workshop talks, keynotes, invited presentations
+- [FC2WG](fc2wg/README.md) — FAIR Commissioning & Control Working Group, 2015–2019: presentations and documents
 - [Reports](reports/README.md) — slides for internal meetings, reviews and reports
 - [Misc](misc/README.md) — interfaith, outreach and odd presentations
 - [Books](books/README.md) — contributions to reference books

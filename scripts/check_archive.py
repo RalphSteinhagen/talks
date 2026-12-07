@@ -7,7 +7,7 @@
   first, one row per contribution; a row's relative links lead into one contribution, whose date is the row's, or it
   links release assets only (<year>/<file>, the row's year) and has no directory; a DOI is its last link,
   [doi](https://doi.org/<doi> "<doi>"), and its licence cell lists SPDX identifiers from SPDX;
-- contributions: conferences/, lectures/, talks/ and misc/ flat, <category>/YYYY[-MM[-DD]]-short-title/; reports/ by year,
+- contributions: conferences/, lectures/, talks/, fc2wg/ and misc/ flat, <category>/YYYY[-MM[-DD]]-short-title/; reports/ by year,
   reports/YYYY/YYYYMM[DD]_<meeting ID>_<Title_Words>/; its notes, NOTES.md, are optional
   (multi-contribution events, exceptions) and then have a title and a licence line; every other file in it, a deck's
   README.md and talk.md included, is a delivered original;
@@ -42,13 +42,14 @@ def cells_of(row: str) -> list[str]:
 
 
 # few per year: <category>/YYYY[-MM[-DD]]-short-title/; reports, many per year: reports/YYYY/YYYYMM[DD]_<meeting ID>_<Title_Words>/
-FLAT = ("conferences", "lectures", "talks", "misc")
+FLAT = ("conferences", "lectures", "talks", "fc2wg", "misc")
 
 # the home page and the site menu list the categories in this order
 CATEGORIES = {
     "conferences": "Conferences",
     "lectures": "Lectures",
     "talks": "Talks",
+    "fc2wg": "FC2WG",
     "reports": "Reports",
     "misc": "Misc",
 }
@@ -253,7 +254,7 @@ def check_root() -> list[str]:
         errors.append("README.md: must start with its title")
     if len(lines) < 2 or lines[1] != DISCLAIMER:
         errors.append("README.md: the disclaimer must follow the title, verbatim")
-    found = re.findall(r"^- \[[^\]]+\]\(([a-z]+)/README\.md\)", text, re.MULTILINE)
+    found = re.findall(r"^- \[[^\]]+\]\(([a-z0-9]+)/README\.md\)", text, re.MULTILINE)
     if [c for c in found if c in CATEGORIES] != list(CATEGORIES):
         errors.append(
             f"README.md: link the categories in this order: {list(CATEGORIES)}"

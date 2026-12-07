@@ -37,7 +37,7 @@ for tree in books software LICENSES; do
     find "$tree" -type f -print0 | xargs -0 -r cp --parents -t "$stage"
 done
 # of the contributions only the tables and the notes: the originals stay in git and the pages link them there
-for tree in conferences lectures reports talks misc; do
+for tree in conferences lectures reports talks fc2wg misc; do
     [ -d "$tree" ] || continue
     cp --parents "$tree/README.md" "$stage/"
     find "$tree" -name NOTES.md -print0 | xargs -0 -r cp --parents -t "$stage"
@@ -97,8 +97,8 @@ serve_viewer() {
     echo "$site/viewer/$short/: $(du -sh "$dest" | cut -f1)"
 }
 
-# conferences/, lectures/, talks/ and misc/ are flat, <category>/<contribution>/; reports/ by year, reports/YYYY/<contribution>/
-for manifest in {conferences,lectures,talks,misc}/*/index.yml reports/*/*/index.yml; do
+# conferences/, lectures/, talks/, fc2wg/ and misc/ are flat, <category>/<contribution>/; reports/ by year, reports/YYYY/<contribution>/
+for manifest in {conferences,lectures,talks,fc2wg,misc}/*/index.yml reports/*/*/index.yml; do
     deck=$(dirname "$manifest")
     sidecar=$deck/zenodo.yml
     viewer=$(sed -n 's/^viewer:[[:space:]]*"\{0,1\}\([0-9a-f]\{7,40\}\)"\{0,1\}.*$/\1/p' "$sidecar" 2>/dev/null || true)

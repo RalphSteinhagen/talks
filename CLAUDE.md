@@ -40,7 +40,7 @@ This file and the copies MUST NOT be changed without the author's express approv
 
 ## 3 · Repository
 
-- **Layout.** `README.md` (disclaimer, category list, licence), `conferences/`, `lectures/`, `talks/` and `misc/` (flat: `<category>/YYYY-MM-DD-short-title/`) and `reports/` (`reports/YYYY/YYYYMMDD_<meeting ID>_<Title_Words>/`), one directory per delivery and one row in its category's table, `books/` (contributions to reference books, linked, not held), `software/` (related software projects), `scripts/` (site assembly and archive checks), `viewer/` (gr4-present viewer pins).
+- **Layout.** `README.md` (disclaimer, category list, licence), `conferences/`, `lectures/`, `talks/`, `fc2wg/` (the FAIR Commissioning & Control Working Group) and `misc/` (flat: `<category>/YYYY-MM-DD-short-title/`) and `reports/` (`reports/YYYY/YYYYMMDD_<meeting ID>_<Title_Words>/`), one directory per delivery and one row in its category's table, `books/` (contributions to reference books, linked, not held), `software/` (related software projects), `scripts/` (site assembly and archive checks), `viewer/` (gr4-present viewer pins).
   gr4-present decks sit verbatim in their contribution directory, beside its PDFs; formatters leave every file in a contribution but NOTES.md as it is.
 - **CI.** `checks.yml` runs pre-commit and `scripts/check_archive.py`; `pages.yml` builds the site with `scripts/build_site.sh` and deploys it from `main`.
 

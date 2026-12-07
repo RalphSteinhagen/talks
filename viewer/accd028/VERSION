@@ -1,0 +1,5 @@
+gr4-present web viewer (full), pinned on 2026-12-15 for the SYS Project Status of 2026-12-08; fetched at deploy time
+release: v0.2.2  https://github.com/RalphSteinhagen/gr4-present/releases/tag/v0.2.2
+commit:  accd028617dc7ac50959dcf5814e7376675ac3bc  https://github.com/RalphSteinhagen/gr4-present/commit/accd028617dc7ac50959dcf5814e7376675ac3bc
+archive: gr4-present-web-full-v0.2.2.tar.gz  sha256 fbb8916f914b1bd80cc112201c6414c4025e1b86b69ce748c8ad9b22f13faf93
+licence: GPL-3.0-or-later (LICENSES/GPL-3.0-or-later.txt), (C) R. J. Steinhagen, GSI/FAIR

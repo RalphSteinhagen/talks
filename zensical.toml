@@ -18,6 +18,7 @@ nav = [
   { "Conferences" = "conferences/README.md" },
   { "Lectures" = "lectures/README.md" },
   { "Talks" = "talks/README.md" },
+  { "FC2WG" = "fc2wg/README.md" },
   { "Reports" = "reports/README.md" },
   { "Misc" = "misc/README.md" },
   { "Books" = "books/README.md" },
@@ -31,6 +32,7 @@ not_in_nav = """
 /lectures/*/
 /reports/*/
 /talks/*/
+/fc2wg/*/
 /misc/*/
 /scripts/
 /viewer/
