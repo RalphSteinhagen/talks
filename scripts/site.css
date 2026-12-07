@@ -1,0 +1,26 @@
+/* SPDX-License-Identifier: LGPL-3.0-or-later WITH LGPL-3.0-linking-exception */
+/* Wide tables: no "On this page" column, a narrower menu, a wider page. */
+.md-grid {
+  max-width: 80rem;
+}
+.md-sidebar--secondary {
+  display: none;
+}
+@media screen and (min-width: 76.25em) {
+  .md-sidebar--primary {
+    width: 10rem;
+  }
+}
+.md-typeset__table,
+.md-typeset table:not([class]) {
+  display: table;
+  width: 100%;
+}
+/* date, material links and licence on one line; the title takes the remaining width and wraps */
+.md-typeset table:not([class]) td:first-child,
+.md-typeset table:not([class]) th:first-child,
+.md-typeset table:not([class]) td:nth-child(3),
+.md-typeset table:not([class]) td:last-child,
+.md-typeset table:not([class]) th:last-child {
+  white-space: nowrap;
+}

@@ -1,0 +1,18 @@
+# site build: scripts/build_site.sh stages into build/ and writes site/
+/build/
+/site/
+__pycache__/
+
+# OS and editor files
+.DS_Store
+._*
+Thumbs.db
+.directory
+*~
+*.swp
+.idea/
+.vscode/
+
+# Claude Code local state (never publish); the shared commands from GR4 are tracked
+.claude/*
+!.claude/commands/

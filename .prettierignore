@@ -1,0 +1,19 @@
+# contributions: every file but NOTES.md is a delivered original (a gr4-present deck's Markdown and index.yml included)
+conferences/*/**
+!conferences/*/NOTES.md
+lectures/*/**
+!lectures/*/NOTES.md
+talks/*/**
+!talks/*/NOTES.md
+misc/*/**
+!misc/*/NOTES.md
+reports/*/*/**
+!reports/*/*/NOTES.md
+# viewer pins, verbatim
+viewer/*/*
+!viewer/*/README.md
+# verbatim copies from GR4, re-synced with each GR4 bump (CLAUDE.md)
+CORE_*.md
+.claude/commands/
+LICENSES/
+LICENSE

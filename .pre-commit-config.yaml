@@ -1,0 +1,27 @@
+# See https://pre-commit.com for more information
+# gr4-present decks keep their own Markdown dialect and layout;
+# delivered or archived sidecars (zenodo.yml), the viewer pins and vendored viewers, the GR4 copies and licence texts are verbatim
+exclude: ^(conferences|lectures|talks|misc)/[^/]+/(?!NOTES\.md$)|^reports/[0-9]{4}/[^/]+/(?!NOTES\.md$)|^viewer/[^/]+/(?!README\.md$)|^CORE_.*\.md$|^\.claude/commands/|^LICENSES/|^LICENSE$
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md] # keeps Markdown hard breaks
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files
+        args: ["--maxkb=20480"]
+  - repo: https://github.com/JoC0de/pre-commit-prettier
+    rev: "v3.8.1"
+    hooks:
+      - id: prettier
+        types_or: [yaml, markdown]
+  - repo: https://github.com/koalaman/shellcheck-precommit
+    rev: v0.11.0
+    hooks:
+      - id: shellcheck
+  - repo: https://github.com/psf/black-pre-commit-mirror
+    rev: 26.1.0
+    hooks:
+      - id: black

@@ -1,0 +1,7 @@
+# Prettier configuration — https://prettier.io/docs/en/options.html
+
+# Keep author-chosen line breaks in prose (semantic line breaks: one sentence per line).
+proseWrap: preserve
+
+# High bound so Prettier doesn't reflow embedded code blocks or tables either.
+printWidth: 200

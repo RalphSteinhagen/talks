@@ -1,0 +1,63 @@
+name: Deploy the site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - ".claude/**"
+      - "CLAUDE.md"
+      - "AGENTS.md"
+      - "CORE_*.md"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+          cache: pip
+
+      - name: Install build dependencies
+        run: pip install -r requirements.txt
+
+      # pinned gr4-present viewers (viewer/<commit>/VERSION) are fetched once per pin and checked by SHA-256
+      - uses: actions/cache@v4
+        with:
+          path: build/viewer-cache
+          key: gr4-viewers-${{ hashFiles('viewer/*/VERSION') }}
+
+      # the Markdown pages with Zensical (--strict: a broken link fails), then every deck beside its pinned viewer
+      - name: Build site
+        run: scripts/build_site.sh site
+
+      - uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request'
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

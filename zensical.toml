@@ -1,0 +1,84 @@
+# Site configuration for Zensical; built by scripts/build_site.sh, deployed at https://ralphsteinhagen.github.io/talks/
+# scripts/build_site.sh stages README.md, CONTRIBUTING.md, the category trees, books/, software/, LICENSES/ and the
+# scripts/ and viewer/ READMEs into build/docs/ (without the decks), then builds them.
+
+[project]
+site_name = "Ralph J. Steinhagen — lectures, talks and reports"
+site_description = "About 25 years of public talks, lectures and reports: slides, their sources and papers."
+site_url = "https://ralphsteinhagen.github.io/talks/"
+repo_url = "https://github.com/RalphSteinhagen/talks"
+repo_name = "RalphSteinhagen/talks"
+copyright = "These works are my own and do not necessarily reflect the official position of my past or present employers. CC-BY-NC-4.0 unless noted."
+docs_dir = "build/docs"
+site_dir = "site"
+extra_css = ["stylesheets/site.css"]  # scripts/site.css: wide tables, no "On this page" column
+
+nav = [
+  { "Home" = "README.md" },
+  { "Conferences" = "conferences/README.md" },
+  { "Lectures" = "lectures/README.md" },
+  { "Talks" = "talks/README.md" },
+  { "Reports" = "reports/README.md" },
+  { "Misc" = "misc/README.md" },
+  { "Books" = "books/README.md" },
+  { "Software projects" = "software/README.md" },
+  { "Adding a contribution" = "CONTRIBUTING.md" },
+]
+
+# event pages and tooling READMEs are built and searchable, but not in the menu
+not_in_nav = """
+/conferences/*/
+/lectures/*/
+/reports/*/
+/talks/*/
+/misc/*/
+/scripts/
+/viewer/
+/LICENSES/
+"""
+
+[project.validation]
+invalid_links = true
+invalid_link_anchors = true
+
+[project.theme]
+variant = "modern"
+features = [
+  "navigation.instant",
+  "navigation.tracking",
+  "navigation.top",
+  "navigation.indexes",
+  "toc.follow",
+  "search.highlight",
+  "content.code.copy",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "indigo"
+accent = "indigo"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "indigo"
+accent = "indigo"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to light mode"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/github"
+link = "https://github.com/RalphSteinhagen"
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+md_in_html = {}
+tables = {}
+footnotes = {}
+toc.permalink = true
+pymdownx.details = {}
+pymdownx.superfences = {}
