@@ -24,3 +24,14 @@
 .md-typeset table:not([class]) th:last-child {
   white-space: nowrap;
 }
+/* the occasion of a talk (the abbr's title, "venue · co-authors") under its title, instead of on hover only */
+.md-typeset table:not([class]) abbr[title] {
+  text-decoration: none;
+  cursor: inherit;
+}
+.md-typeset table:not([class]) abbr[title]::after {
+  content: attr(title);
+  display: block;
+  font-size: 0.8em;
+  color: var(--md-default-fg-color--light);
+}
