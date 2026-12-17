@@ -38,7 +38,7 @@ Newest first, in the category README:
 ```
 
 - **Title:** as delivered; the tooltip holds venue, co-authors and delivery notes.
-- **Material:** `slides` (editable source, or for a deck the contribution directory, which opens the live slides), `slides-presenter` (the same with its animation builds), `poster`, `pdf`, `pdf-presenter`, `paper`, `video`, `extra`, `source` (a gr4-present deck's directory on GitHub, its sources), `minutes`, `notes` or `details` (its `NOTES.md`), `indico`, `edms` and `wiki` (the event, document and wiki records), and last `doi`, its tooltip the DOI itself — only one the record supports, never a sandbox DOI.
+- **Material:** `slides` (editable source, or for a deck the contribution directory, which opens the live slides), `slides-presenter` (the same with its animation builds), `poster`, `pdf`, `pdf-presenter`, `paper`, `video`, `extra`, `source` (the contribution's directory on GitHub: a gr4-present deck's sources, code examples), `minutes`, `notes` or `details` (its `NOTES.md`), `indico`, `edms` and `wiki` (the event, document and wiki records), and last `doi`, its tooltip the DOI itself — only one the record supports, never a sandbox DOI.
 - **Licence:** SPDX identifiers; an earlier grant stays (a Zenodo CC-BY-4.0 record is `CC-BY-4.0`).
 
 A `NOTES.md` only for events with several presentations, or for an exception the row, the delivered files and a deck's own credits cannot carry; it ends with the licence line:

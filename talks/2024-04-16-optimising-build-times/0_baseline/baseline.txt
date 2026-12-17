@@ -1,0 +1,173 @@
+Analyzing build trace from 'analyse.bin'...
+**** Time summary:
+Compilation (2 times):
+  Parsing (frontend):           67.3 s
+  Codegen & opts (backend):     68.1 s
+
+**** Files that took longest to parse (compiler frontend):
+ 48388 ms: ./exception_qa_Settings.cpp.json
+ 18941 ms: ./exception_qa_Settings.cpp.json
+
+**** Files that took longest to codegen (compiler backend):
+ 68068 ms: ./exception_qa_Settings.cpp.json
+
+**** Templates that took longest to instantiate:
+  4466 ms: std::visit<(lambda at /home/rstein/git/graph-prototype/core/test/qa_Settings.cpp:63:21), const rva::variant<std::monostate, bool, unsigned char, unsigned short, unsigned int, unsigned long, signed c... (1 times, avg 4466 ms)
+  4464 ms: std::__variant_detail::__visitation::__variant::__visit_value<(lambda at /home/rstein/git/graph-prototype/core/test/qa_Settings.cpp:63:21), const rva::variant<std::monostate, bool, unsigned char, un... (1 times, avg 4464 ms)
+  4463 ms: std::__variant_detail::__visitation::__variant::__visit_alt<std::__variant_detail::__visitation::__variant::__value_visitor<(lambda at /home/rstein/git/graph-prototype/core/test/qa_Settings.cpp:63:2... (1 times, avg 4463 ms)
+  4462 ms: std::__variant_detail::__visitation::__base::__visit_alt<std::__variant_detail::__visitation::__variant::__value_visitor<(lambda at /home/rstein/git/graph-prototype/core/test/qa_Settings.cpp:63:21)>... (1 times, avg 4462 ms)
+  4450 ms: std::__variant_detail::__visitation::__base::__make_fmatrix<std::__variant_detail::__visitation::__variant::__value_visitor<(lambda at /home/rstein/git/graph-prototype/core/test/qa_Settings.cpp:63:2... (1 times, avg 4450 ms)
+  4448 ms: std::__variant_detail::__visitation::__base::__make_fmatrix_impl<std::__variant_detail::__visitation::__variant::__value_visitor<(lambda at /home/rstein/git/graph-prototype/core/test/qa_Settings.cpp... (1 times, avg 4448 ms)
+  2286 ms: fmt::basic_format_string<char, const std::string &, const rva::variant<std::monostate, bool, unsigned char, unsigned short, unsigned int, unsigned long, signed char, short, int, long, float, double,... (1 times, avg 2286 ms)
+  2278 ms: fmt::detail::format_string_checker<char, std::string, rva::variant<std::monostate, bool, unsigned char, unsigned short, unsigned int, unsigned long, signed char, short, int, long, float, double, std... (1 times, avg 2278 ms)
+  2268 ms: fmt::detail::arg_mapper<fmt::basic_format_context<fmt::appender, char>>::formattable<const rva::variant<std::monostate, bool, unsigned char, unsigned short, unsigned int, unsigned long, signed char,... (1 times, avg 2268 ms)
+  2268 ms: fmt::detail::has_const_formatter<rva::variant<std::monostate, bool, unsigned char, unsigned short, unsigned int, unsigned long, signed char, short, int, long, float, double, std::complex<float>, std... (1 times, avg 2268 ms)
+  2263 ms: fmt::formatter<rva::variant<std::monostate, bool, unsigned char, unsigned short, unsigned int, unsigned long, signed char, short, int, long, float, double, std::complex<float>, std::complex<double>,... (1 times, avg 2263 ms)
+  2253 ms: std::visit<(lambda at /home/rstein/git/graph-prototype/cmake-build-debug-clang17/_deps/pmt-src/include/pmtv/pmt.hpp:613:28) &, const rva::variant<std::monostate, bool, unsigned char, unsigned short,... (1 times, avg 2253 ms)
+  2252 ms: std::__variant_detail::__visitation::__variant::__visit_value<(lambda at /home/rstein/git/graph-prototype/cmake-build-debug-clang17/_deps/pmt-src/include/pmtv/pmt.hpp:613:28) &, const rva::variant<s... (1 times, avg 2252 ms)
+  2252 ms: std::__variant_detail::__visitation::__variant::__visit_alt<std::__variant_detail::__visitation::__variant::__value_visitor<(lambda at /home/rstein/git/graph-prototype/cmake-build-debug-clang17/_dep... (1 times, avg 2252 ms)
+  2251 ms: std::__variant_detail::__visitation::__base::__visit_alt<std::__variant_detail::__visitation::__variant::__value_visitor<(lambda at /home/rstein/git/graph-prototype/cmake-build-debug-clang17/_deps/p... (1 times, avg 2251 ms)
+  2250 ms: std::__variant_detail::__visitation::__base::__make_fmatrix<std::__variant_detail::__visitation::__variant::__value_visitor<(lambda at /home/rstein/git/graph-prototype/cmake-build-debug-clang17/_dep... (1 times, avg 2250 ms)
+  2249 ms: std::__variant_detail::__visitation::__base::__make_fmatrix_impl<std::__variant_detail::__visitation::__variant::__value_visitor<(lambda at /home/rstein/git/graph-prototype/cmake-build-debug-clang17... (1 times, avg 2249 ms)
+  2216 ms: gr::meta::tuple_for_each<(lambda at /home/rstein/git/graph-prototype/core/include/gnuradio-4.0/Settings.hpp:285:21), const std::tuple<gr::DefaultTag<fixed_string<char, 12UL - 1>{"sample_rate"}, floa... (9 times, avg 246 ms)
+  2208 ms: gr::meta::tuple_for_each((lambda at /home/rstein/git/graph-prototype/core/include/gnuradio-4.0/Settings.hpp:285:21) &&, const std::tuple<gr::DefaultTag<fixed_string<char, 12UL - 1>{"sample_rate"}, f... (9 times, avg 245 ms)
+  2093 ms: gr::Block<gr::setting_test::TestBlock<float>, gr::BlockingIO<>, gr::SupportedTypes<float, double>>::Block (3 times, avg 697 ms)
+  1979 ms: gr::Block<gr::Graph>::Block (3 times, avg 659 ms)
+  1747 ms: gr::Block<gr::setting_test::TestBlock<double>, gr::BlockingIO<>, gr::SupportedTypes<float, double>>::Block (2 times, avg 873 ms)
+  1664 ms: gr::BlockRegistry::addBlockType<gr::setting_test::TestBlock<double>> (1 times, avg 1664 ms)
+  1600 ms: gr::Block<gr::setting_test::TestBlock<int>, gr::BlockingIO<>, gr::SupportedTypes<float, double>>::Block (2 times, avg 800 ms)
+  1289 ms: gr::Block<gr::setting_test::Source<float>>::Block (2 times, avg 644 ms)
+  1193 ms: gr::Block<gr::setting_test::Sink<float>>::Block (2 times, avg 596 ms)
+  1168 ms: gr::Block<gr::setting_test::Decimate<float>, gr::SupportedTypes<float, double>, gr::ResamplingRatio<>>::Block (2 times, avg 584 ms)
+  1094 ms: gr::Block<gr::setting_test::Sink<double>>::Block (2 times, avg 547 ms)
+  1049 ms: gr::BlockRegistry::addBlockType<gr::setting_test::Sink<double>> (1 times, avg 1049 ms)
+  1021 ms: gr::BlockRegistry::addBlockType<gr::setting_test::Source<double>> (1 times, avg 1021 ms)
+
+**** Template sets that took longest to instantiate:
+  7626 ms: std::__variant_detail::__visitation::__base::__visit_alt<$> (10 times, avg 762 ms)
+  7598 ms: std::__variant_detail::__visitation::__base::__make_fmatrix<$> (10 times, avg 759 ms)
+  7592 ms: std::__variant_detail::__visitation::__base::__make_fmatrix_impl<$> (10 times, avg 759 ms)
+  7565 ms: std::__variant_detail::__visitation::__base::__make_dispatch<$> (1296 times, avg 5 ms)
+  7284 ms: std::visit<$> (5 times, avg 1456 ms)
+  7280 ms: std::__variant_detail::__visitation::__variant::__visit_value<$> (5 times, avg 1456 ms)
+  7277 ms: std::__variant_detail::__visitation::__variant::__visit_alt<$> (5 times, avg 1455 ms)
+  6993 ms: std::__variant_detail::__visitation::__base::__dispatcher<$>::__dispatch<$> (1296 times, avg 5 ms)
+  6593 ms: gr::Block<$>::Block (12 times, avg 549 ms)
+  6138 ms: refl::util::for_each<$> (439 times, avg 13 ms)
+  5982 ms: refl::util::detail::eval_in_order<$> (439 times, avg 13 ms)
+  5518 ms: gr::BlockWrapper<$>::BlockWrapper (8 times, avg 689 ms)
+  4523 ms: std::make_unique<$> (27 times, avg 167 ms)
+  4404 ms: std::__invokable_r<$> (1365 times, avg 3 ms)
+  3825 ms: gr::BasicSettings<$>::BasicSettings (10 times, avg 382 ms)
+  3815 ms: std::__variant_detail::__visitation::__variant::__std_visit_exhaustive_visitor_check<$> (1116 times, avg 3 ms)
+  3782 ms: std::is_invocable<$> (1198 times, avg 3 ms)
+  3734 ms: gr::BlockRegistry::addBlockType<$> (3 times, avg 1244 ms)
+  3483 ms: fmt::basic_format_string<$>::basic_format_string<$> (116 times, avg 30 ms)
+  2994 ms: gr::meta::tuple_for_each<$> (76 times, avg 39 ms)
+  2985 ms: fmt::detail::format_string_checker<$>::format_string_checker (59 times, avg 50 ms)
+  2386 ms: fmt::detail::arg_mapper<$>::formattable<$> (15 times, avg 159 ms)
+  2382 ms: fmt::detail::has_const_formatter<$> (15 times, avg 158 ms)
+  2347 ms: fmt::formatter<$>::format<$> (7 times, avg 335 ms)
+  2345 ms: gr::Block<$>::work<$> (8 times, avg 293 ms)
+  2236 ms: magic_enum::enum_name<$> (3 times, avg 745 ms)
+  2228 ms: std::function<$>::function<$> (21 times, avg 106 ms)
+  2219 ms: std::__function::__value_func<$>::__value_func<$> (21 times, avg 105 ms)
+  2208 ms: gr::meta::tuple_for_each((lambda at /home/rstein/git/graph-prototype/core/include/gnuradio-4.0/Settings.hpp:285:21) &&, const std::tuple<gr::DefaultTag<fixed_string<char, 12UL - 1>{"sample_rate"}, f... (9 times, avg 245 ms)
+  2186 ms: gr::Block<$>::workInternal (8 times, avg 273 ms)
+
+**** Functions that took longest to compile:
+   275 ms: $_2::operator()() const::'lambda'()::operator()() const (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+   173 ms: $_5::operator()() const::'lambda0'()::operator()() const (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+   145 ms: gr::scheduler::SchedulerBase<gr::scheduler::Simple<(gr::scheduler::ExecutionPolicy)0, gr::profiling::null::Profiler>, (gr::scheduler::ExecutionPolicy)0, gr::profiling::null::Profiler>::processSchedu... (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+   139 ms: $_5::__invoke() (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+   113 ms: _ZZN2gr13BasicSettingsINS_12setting_test4SinkIdEEEC1ERS3_ENKUlTyT_E_clIN4refl10descriptor16field_descriptorINS_5BlockIS3_JEEELm0EEEEEDaS6_ (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+   111 ms: gr::Block<gr::setting_test::TestBlock<double>, gr::BlockingIO<true>, gr::SupportedTypes<float, double> >::processMessages(gr::Port<std::__1::map<std::__1::basic_string<char, std::__1::char_traits<ch... (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+   111 ms: gr::load_grc(gr::PluginLoader&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+    94 ms: gr::Block<gr::setting_test::TestBlock<double>, gr::BlockingIO<true>, gr::SupportedTypes<float, double> >::workInternal(unsigned long) (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+    92 ms: gr::Block<gr::setting_test::Source<double> >::workInternal(unsigned long) (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+    91 ms: _ZZN2gr13BasicSettingsINS_12setting_test9TestBlockIdEEEC1ERS3_ENKUlTyT_E_clIN4refl10descriptor16field_descriptorIS3_Lm5EEEEEDaS6_ (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+    89 ms: gr::scheduler::Simple<(gr::scheduler::ExecutionPolicy)0, gr::profiling::null::Profiler>::runSingleThreaded() (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+    89 ms: $_2::operator()() const::'lambda5'()::__invoke() (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+    84 ms: gr::Block<gr::setting_test::Sink<double> >::~Block() (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+    83 ms: gr::Block<gr::setting_test::Source<double> >::processMessages(gr::Port<std::__1::map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, rva::variant<std::__1::mon... (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+    78 ms: $_2::operator()() const::'lambda3'()::__invoke() (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+    76 ms: $_2::operator()() const::'lambda1'()::__invoke() (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+    76 ms: gr::Block<gr::setting_test::TestBlock<double>, gr::BlockingIO<true>, gr::SupportedTypes<float, double> >::init(std::__1::shared_ptr<gr::Sequence>, std::__1::shared_ptr<gr::thread_pool::BasicThreadPo... (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+    71 ms: _ZZN2gr13BasicSettingsINS_12setting_test9TestBlockIdEEEC1ERS3_ENKUlTyT_E_clIN4refl10descriptor16field_descriptorIS3_Lm3EEEEEDaS6_ (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+    70 ms: _ZZN2gr13BasicSettingsINS_12setting_test4SinkIdEEEC1ERS3_ENKUlTyT_E_clIN4refl10descriptor16field_descriptorINS_5BlockIS3_JEEELm4EEEEEDaS6_ (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+    70 ms: $_3::operator()() const::'lambda'()::__invoke() (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+    69 ms: $_5::operator()() const::'lambda'()::__invoke() (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+    68 ms: _ZZN2gr13BasicSettingsINS_12setting_test9TestBlockIdEEEC1ERS3_ENKUlTyT_E_clIN4refl10descriptor16field_descriptorIS3_Lm7EEEEEDaS6_ (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+    67 ms: _ZZN2gr13BasicSettingsINS_12setting_test4SinkIdEEEC1ERS3_ENKUlTyT_E_clIN4refl10descriptor16field_descriptorINS_5BlockIS3_JEEELm1EEEEEDaS6_ (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+    67 ms: fmt::v10::detail::format_dragon(fmt::v10::detail::basic_fp<unsigned __int128>, unsigned int, int, fmt::v10::detail::buffer<char>&, int&) (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+    66 ms: gr::Block<gr::setting_test::Sink<float> >::workInternal(unsigned long) (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+    66 ms: _ZZN2gr13BasicSettingsINS_12setting_test4SinkIdEEEC1ERS3_ENKUlTyT_E_clIN4refl10descriptor16field_descriptorINS_5BlockIS3_JEEELm2EEEEEDaS6_ (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+    64 ms: _ZZN2gr13BasicSettingsINS_12setting_test4SinkIfEEEC1ERS3_ENKUlTyT_E_clIN4refl10descriptor16field_descriptorINS_5BlockIS3_JEEELm1EEEEEDaS6_ (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+    59 ms: $_2::operator()() const::'lambda4'()::__invoke() (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+    59 ms: gr::Block<gr::setting_test::Sink<float> >::processMessages(gr::Port<std::__1::map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, rva::variant<std::__1::monost... (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+    59 ms: gr::Block<gr::setting_test::TestBlock<float>, gr::BlockingIO<true>, gr::SupportedTypes<float, double> >::workInternal(unsigned long) (/home/rstein/git/graph-prototype/core/test/qa_Settings.cpp)
+
+**** Function sets that took longest to compile / optimize:
+   567 ms: decltype(auto) std::__1::__variant_detail::__visitation::__base::__dispatcher<$>::__dispatch[abi:ue170006]<$>(std::__1::__variant_detail::__visitation::__variant::__value_visitor<$>&&, std::__1::__v... (626 times, avg 0 ms)
+   516 ms: gr::Block<$>::workInternal(unsigned long) (8 times, avg 64 ms)
+   475 ms: gr::Block<$>::processMessages(gr::Port<$>&, std::__1::span<$>) (8 times, avg 59 ms)
+   362 ms: gr::Block<$>::~Block() (10 times, avg 36 ms)
+   272 ms: gr::Block<$>::init(std::__1::shared_ptr<$>, std::__1::shared_ptr<$>) (8 times, avg 34 ms)
+   253 ms: gr::Block<$>::Block(std::initializer_list<$>) (10 times, avg 25 ms)
+   239 ms: std::__1::basic_string<$> gr::meta::type_name<$>() (25 times, avg 9 ms)
+   238 ms: gr::lifecycle::StateMachine<$>::changeStateTo(gr::lifecycle::State, std::__1::source_location) (11 times, avg 21 ms)
+   224 ms: YAML::convert<$>::decode(YAML::Node const&, std::__1::vector<$>&) (11 times, avg 20 ms)
+   201 ms: decltype(fp0.out()) fmt::v10::formatter<$>::format<$>(fmt::v10::join_view<$> const&, fmt::v10::basic_format_context<$>&) const (15 times, avg 13 ms)
+   185 ms: char const* refl::descriptor::get_display_name<$>(refl::descriptor::field_descriptor<$>) (66 times, avg 2 ms)
+   168 ms: void boost::ext::ut::v2_0_0::reporter<$>::on<$>(boost::ext::ut::v2_0_0::events::assertion_fail<$>) (19 times, avg 8 ms)
+   150 ms: void gr::CircularBuffer<$>::buffer_writer<$>::translate_and_publish<$>(void gr::Block<$>::emitMessage<$>(gr::Port<$>&, std::__1::map<$>)::'lambda'(gr::Port<$>&)&&, unsigned long, long) (10 times, avg 15 ms)
+   149 ms: gr::BasicSettings<$>::applyStagedParameters() (10 times, avg 14 ms)
+   145 ms: gr::scheduler::SchedulerBase<$>::processScheduledMessages() (1 times, avg 145 ms)
+   125 ms: gr::Port<$>::newIoHandler(unsigned long) const (22 times, avg 5 ms)
+   119 ms: gr::Port<$>::newTagIoHandler(unsigned long) const (22 times, avg 5 ms)
+   117 ms: char const* fmt::v10::formatter<$>::parse<$>(fmt::v10::basic_format_parse_context<$>&) (8 times, avg 14 ms)
+   116 ms: gr::BasicSettings<$>::set(std::__1::map<$> const&, gr::SettingsCtx) (10 times, avg 11 ms)
+   113 ms: gr::Block<$>::applyChangedSettings() (8 times, avg 14 ms)
+   111 ms: gr::load_grc(gr::PluginLoader&, std::__1::basic_string<$> const&) (1 times, avg 111 ms)
+   110 ms: gr::Block<$>::requestStop() (8 times, avg 13 ms)
+   102 ms: gr::Port<$>::~Port() (22 times, avg 4 ms)
+   101 ms: gr::Block<$>::updatePortsStatus() (8 times, avg 12 ms)
+    98 ms: std::__1::pair<$> std::__1::map<$>::insert_or_assign[abi:ue170006]<$>(std::__1::basic_string<$>&&, gr::Annotated<$>&) (10 times, avg 9 ms)
+    96 ms: decltype(auto) std::__1::__variant_detail::__visitation::__base::__dispatcher<$>::__dispatch[abi:ue170006]<$>(rva::variant<$>, std::__1::__variant_detail::__base<$> const&) (62 times, avg 1 ms)
+    92 ms: void fmt::v10::detail::value<$>::format_custom_arg<$>(void*, fmt::v10::basic_format_parse_context<$>&, fmt::v10::basic_format_context<$>&) (28 times, avg 3 ms)
+    89 ms: gr::scheduler::Simple<$>::runSingleThreaded() (1 times, avg 89 ms)
+    88 ms: gr::Block<$>::updateInputAndOutputTags(long) (6 times, avg 14 ms)
+    88 ms: gr::BasicSettings<$>::get(std::__1::span<$>, gr::SettingsCtx) const (10 times, avg 8 ms)
+
+**** Expensive headers:
+10507 ms: /home/rstein/git/graph-prototype/core/include/gnuradio-4.0/Block.hpp (included 1 times, avg 10507 ms), included via:
+  1x: <direct include>
+
+4703 ms: /home/rstein/git/graph-prototype/cmake-build-debug-clang17/_deps/ut-src/include/boost/ut.hpp (included 1 times, avg 4703 ms), included via:
+  1x: <direct include>
+
+1975 ms: /home/rstein/git/graph-prototype/core/include/gnuradio-4.0/Graph_yaml_importer.hpp (included 1 times, avg 1975 ms), included via:
+  1x: <direct include>
+
+1224 ms: /usr/include/c++/v1/string (included 1 times, avg 1224 ms), included via:
+  1x: <direct include>
+
+881 ms: /home/rstein/git/graph-prototype/core/include/gnuradio-4.0/Scheduler.hpp (included 1 times, avg 881 ms), included via:
+  1x: <direct include>
+
+630 ms: /home/rstein/git/graph-prototype/core/include/gnuradio-4.0/Graph.hpp (included 1 times, avg 630 ms), included via:
+  1x: <direct include>
+
+536 ms: /home/rstein/git/graph-prototype/cmake-build-debug-clang17/_deps/fmt-src/include/fmt/format.h (included 1 times, avg 536 ms), included via:
+  1x: <direct include>
+
+215 ms: /home/rstein/git/graph-prototype/core/include/gnuradio-4.0/Transactions.hpp (included 1 times, avg 215 ms), included via:
+  1x: <direct include>
+
+26 ms: /home/rstein/git/graph-prototype/cmake-build-debug-clang17/_deps/fmt-src/include/fmt/ranges.h (included 1 times, avg 26 ms), included via:
+  1x: <direct include>
+
+19 ms: /usr/include/c++/v1/stdexcept (included 1 times, avg 19 ms), included via:
+  1x: <direct include>
+
+  done in 0.8s.

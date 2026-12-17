@@ -1,0 +1,206 @@
+Analyzing build trace from 'all_examples.bin'...
+**** Time summary:
+Compilation (4 times):
+  Parsing (frontend):            4.2 s
+  Codegen & opts (backend):      1.3 s
+
+**** Files that took longest to parse (compiler frontend):
+  3062 ms: ./example2-example2.json
+  1006 ms: ./example1-example1.json
+    97 ms: ./example2-example2.json
+    79 ms: ./example0-example0.json
+
+**** Files that took longest to codegen (compiler backend):
+  1290 ms: ./example2-example2.json
+
+**** Templates that took longest to instantiate:
+   253 ms: Factorial<1000> (3 times, avg 84 ms)
+   253 ms: Factorial<999> (3 times, avg 84 ms)
+   253 ms: Factorial<998> (3 times, avg 84 ms)
+   252 ms: Factorial<997> (3 times, avg 84 ms)
+   252 ms: Factorial<996> (3 times, avg 84 ms)
+   252 ms: Factorial<995> (3 times, avg 84 ms)
+   252 ms: Factorial<994> (3 times, avg 84 ms)
+   252 ms: Factorial<993> (3 times, avg 84 ms)
+   251 ms: Factorial<992> (3 times, avg 83 ms)
+   251 ms: Factorial<991> (3 times, avg 83 ms)
+   251 ms: Factorial<990> (3 times, avg 83 ms)
+   251 ms: Factorial<989> (3 times, avg 83 ms)
+   250 ms: Factorial<988> (3 times, avg 83 ms)
+   250 ms: Factorial<987> (3 times, avg 83 ms)
+   250 ms: Factorial<986> (3 times, avg 83 ms)
+   250 ms: Factorial<985> (3 times, avg 83 ms)
+   250 ms: Factorial<984> (3 times, avg 83 ms)
+   249 ms: Factorial<983> (3 times, avg 83 ms)
+   249 ms: Factorial<982> (3 times, avg 83 ms)
+   249 ms: Factorial<981> (3 times, avg 83 ms)
+   249 ms: Factorial<980> (3 times, avg 83 ms)
+   248 ms: Factorial<979> (3 times, avg 82 ms)
+   248 ms: Factorial<978> (3 times, avg 82 ms)
+   248 ms: Factorial<977> (3 times, avg 82 ms)
+   248 ms: Factorial<976> (3 times, avg 82 ms)
+   247 ms: Factorial<975> (3 times, avg 82 ms)
+   247 ms: Factorial<974> (3 times, avg 82 ms)
+   247 ms: Factorial<973> (3 times, avg 82 ms)
+   247 ms: Factorial<972> (3 times, avg 82 ms)
+   247 ms: Factorial<971> (3 times, avg 82 ms)
+
+**** Template sets that took longest to instantiate:
+   418 ms: std::vformat_to<$> (4 times, avg 104 ms)
+   418 ms: std::__format::__do_vformat_to<$> (4 times, avg 104 ms)
+   284 ms: std::formatter<$>::format<$> (44 times, avg 6 ms)
+   253 ms: Factorial<$> (3 times, avg 84 ms)
+   161 ms: printVariantVector<$> (1 times, avg 161 ms)
+   148 ms: std::__format::__formatter_int<$>::format<$> (28 times, avg 5 ms)
+    97 ms: std::print<$> (13 times, avg 7 ms)
+    94 ms: std::visit<$> (2 times, avg 47 ms)
+    82 ms: std::reverse_iterator<$> (9 times, avg 9 ms)
+    79 ms: std::__format::__formatter_int<$>::_M_format_int<$> (4 times, avg 19 ms)
+    76 ms: std::visit_format_arg<$> (10 times, avg 7 ms)
+    75 ms: std::unique_ptr<$> (6 times, avg 12 ms)
+    75 ms: std::basic_format_arg<$>::_M_visit<$> (10 times, avg 7 ms)
+    74 ms: std::__and_<$> (72 times, avg 1 ms)
+    74 ms: std::__format::_Seq_sink<$> (4 times, avg 18 ms)
+    73 ms: std::__format::_Buf_sink<$> (4 times, avg 18 ms)
+    73 ms: std::__format::_Sink<$> (4 times, avg 18 ms)
+    71 ms: std::span<$> (4 times, avg 17 ms)
+    70 ms: std::__format::__formatter_fp<$>::format<$> (12 times, avg 5 ms)
+    67 ms: std::__uniq_ptr_data<$> (6 times, avg 11 ms)
+    66 ms: std::__uniq_ptr_impl<$> (6 times, avg 11 ms)
+    64 ms: std::__format::_Formatting_scanner<$> (4 times, avg 16 ms)
+    62 ms: std::__format::__formatter_str<$>::format<$> (4 times, avg 15 ms)
+    62 ms: std::__format::_Formatting_scanner<$>::_M_format_arg (4 times, avg 15 ms)
+    61 ms: std::__format::_Arg_store<$>::_Arg_store<$> (13 times, avg 4 ms)
+    60 ms: std::__format::_Arg_store<$>::_S_make_elt<$> (13 times, avg 4 ms)
+    56 ms: std::__unicode::__truncate<$> (4 times, avg 14 ms)
+    51 ms: std::__do_visit<$> (2 times, avg 25 ms)
+    48 ms: std::__detail::__variant::__gen_vtable_impl<$>::_S_apply (2 times, avg 24 ms)
+    47 ms: std::__detail::__variant::__gen_vtable_impl<$>::_S_apply_all_alts<$> (2 times, avg 23 ms)
+
+**** Functions that took longest to compile:
+    31 ms: std::basic_format_context<std::__format::_Sink_iter<char>, char>::iterator std::__format::__format... (example2.cpp)
+    31 ms: std::basic_format_context<std::__format::_Sink_iter<char>, char>::iterator std::__format::__format... (example2.cpp)
+    30 ms: std::basic_format_context<std::__format::_Sink_iter<char>, char>::iterator std::__format::__format... (example2.cpp)
+    16 ms: std::basic_format_context<std::__format::_Sink_iter<char>, char>::iterator std::__format::__format... (example2.cpp)
+    16 ms: std::basic_format_context<std::__format::_Sink_iter<char>, char>::iterator std::__format::__format... (example2.cpp)
+    15 ms: std::basic_format_context<std::__format::_Sink_iter<char>, char>::iterator std::__format::__format... (example2.cpp)
+    14 ms: decltype(auto) std::basic_format_arg<std::basic_format_context<std::__format::_Sink_iter<char>, ch... (example2.cpp)
+    12 ms: std::basic_format_context<std::__format::_Sink_iter<char>, char>::iterator std::__format::__format... (example2.cpp)
+    12 ms: std::basic_format_context<std::__format::_Sink_iter<char>, char>::iterator std::__format::__format... (example2.cpp)
+    12 ms: std::basic_format_context<std::__format::_Sink_iter<char>, char>::iterator std::__format::__format... (example2.cpp)
+    11 ms: std::basic_format_context<std::__format::_Sink_iter<char>, char>::iterator std::__format::__format... (example2.cpp)
+    10 ms: std::__format::__formatter_fp<char>::_M_localize[abi:cxx11](std::basic_string_view<char, std::char... (example2.cpp)
+     9 ms: decltype(auto) std::basic_format_arg<std::basic_format_context<std::__format::_Sink_iter<char>, ch... (example2.cpp)
+     8 ms: std::basic_format_context<std::__format::_Sink_iter<char>, char>::iterator std::__format::__format... (example2.cpp)
+     6 ms: std::__unicode::__v15_1_0::_Grapheme_cluster_view<std::basic_string_view<char, std::char_traits<ch... (example2.cpp)
+     6 ms: std::__format::__formatter_fp<char>::parse(std::basic_format_parse_context<char>&) (example2.cpp)
+     6 ms: std::__format::_Sink_iter<char> std::__format::__write_padded<std::__format::_Sink_iter<char>, cha... (example2.cpp)
+     5 ms: std::__unicode::__v15_1_0::_Grapheme_cluster_view<std::basic_string_view<char, std::char_traits<ch... (example2.cpp)
+     5 ms: std::__format::_Spec<char>::_S_parse_width_or_precision(char const*, char const*, unsigned short&,... (example2.cpp)
+     5 ms: std::__format::__formatter_int<char>::_M_do_parse(std::basic_format_parse_context<char>&, std::__f... (example2.cpp)
+     5 ms: std::__format::_Scanner<char>::_M_scan() (example2.cpp)
+     5 ms: void std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_construct... (example2.cpp)
+     4 ms: std::__format::_Scanner<char>::_M_on_replacement_field() (example2.cpp)
+     4 ms: unsigned long std::__unicode::__truncate<char>(std::basic_string_view<char, std::char_traits<char>... (example2.cpp)
+     4 ms: unsigned long std::__unicode::__field_width<char>(std::basic_string_view<char, std::char_traits<ch... (example2.cpp)
+     4 ms: std::__format::__formatter_fp<char>::_M_localize[abi:cxx11](std::basic_string_view<char, std::char... (example2.cpp)
+     4 ms: std::__format::_Iter_sink<char, std::__format::_Sink_iter<char> >::_M_overflow() (example2.cpp)
+     4 ms: main (example2.cpp)
+     4 ms: std::__format::_Sink_iter<char> std::__format::__formatter_str<char>::format<std::__format::_Sink_... (example2.cpp)
+     4 ms: std::__format::__formatter_str<char>::parse(std::basic_format_parse_context<char>&) (example2.cpp)
+
+**** Function sets that took longest to compile / optimize:
+    31 ms: std::basic_format_context<$>::iterator std::__format::__formatter_fp<$>::format<$>(long double, st... (1 times, avg 31 ms)
+    31 ms: std::basic_format_context<$>::iterator std::__format::__formatter_fp<$>::format<$>(float, std::bas... (1 times, avg 31 ms)
+    30 ms: std::basic_format_context<$>::iterator std::__format::__formatter_fp<$>::format<$>(double, std::ba... (1 times, avg 30 ms)
+    16 ms: std::basic_format_context<$>::iterator std::__format::__formatter_int<$>::_M_format_int<$>(std::ba... (1 times, avg 16 ms)
+    16 ms: std::basic_format_context<$>::iterator std::__format::__formatter_int<$>::format<$>(__int128, std:... (1 times, avg 16 ms)
+    15 ms: std::basic_format_context<$>::iterator std::__format::__formatter_int<$>::format<$>(unsigned __int... (1 times, avg 15 ms)
+    14 ms: decltype(auto) std::basic_format_arg<$>::_M_visit<$>(std::__format::_Sink_iter<$>&&, std::__format... (1 times, avg 14 ms)
+    12 ms: std::basic_format_context<$>::iterator std::__format::__formatter_int<$>::format<$>(long long, std... (1 times, avg 12 ms)
+    12 ms: std::basic_format_context<$>::iterator std::__format::__formatter_int<$>::format<$>(int, std::basi... (1 times, avg 12 ms)
+    12 ms: std::basic_format_context<$>::iterator std::__format::__formatter_int<$>::format<$>(unsigned long ... (1 times, avg 12 ms)
+    11 ms: std::basic_format_context<$>::iterator std::__format::__formatter_int<$>::format<$>(unsigned int, ... (1 times, avg 11 ms)
+    10 ms: std::__format::__formatter_fp<char>::_M_localize[abi:cxx11](std::basic_string_view<char, std::char... (1 times, avg 10 ms)
+     9 ms: decltype(auto) std::basic_format_arg<$>::_M_visit<$>(auto&&, std::__format::_Arg_t) (1 times, avg 9 ms)
+     8 ms: std::basic_format_context<$>::iterator std::__format::__formatter_int<$>::format<$>(unsigned char,... (1 times, avg 8 ms)
+     6 ms: std::__unicode::__v15_1_0::_Grapheme_cluster_view<$>::_Iterator::_M_is_break(std::__unicode::__v15... (1 times, avg 6 ms)
+     6 ms: std::__detail::__variant::__gen_vtable_impl<$>::__visit_invoke(void printVariantVector<$>(std::vec... (12 times, avg 0 ms)
+     6 ms: std::__format::__formatter_fp<$>::parse(std::basic_format_parse_context<$>&) (1 times, avg 6 ms)
+     6 ms: std::__format::_Sink_iter<$> std::__format::__write_padded<$>(std::__format::_Sink_iter<$>, std::b... (1 times, avg 6 ms)
+     5 ms: std::__unicode::__v15_1_0::_Grapheme_cluster_view<std::basic_string_view<char, std::char_traits<ch... (1 times, avg 5 ms)
+     5 ms: std::__format::_Spec<$>::_S_parse_width_or_precision(char const*, char const*, unsigned short&, bo... (1 times, avg 5 ms)
+     5 ms: std::__format::__formatter_int<$>::_M_do_parse(std::basic_format_parse_context<$>&, std::__format:... (1 times, avg 5 ms)
+     5 ms: std::__format::_Scanner<$>::_M_scan() (1 times, avg 5 ms)
+     5 ms: void std::__cxx11::basic_string<$>::_M_construct<$>(std::__unicode::_Utf_iterator<$>, std::__unico... (1 times, avg 5 ms)
+     4 ms: std::__format::_Scanner<$>::_M_on_replacement_field() (1 times, avg 4 ms)
+     4 ms: unsigned long std::__unicode::__truncate<$>(std::basic_string_view<$>&, unsigned long) (1 times, avg 4 ms)
+     4 ms: unsigned long std::__unicode::__field_width<$>(std::basic_string_view<$>) (1 times, avg 4 ms)
+     4 ms: std::__format::__formatter_fp<$>::_M_localize[abi:cxx11](std::basic_string_view<$>, char, std::loc... (1 times, avg 4 ms)
+     4 ms: std::__format::_Iter_sink<$>::_M_overflow() (1 times, avg 4 ms)
+     4 ms: std::__format::_Sink_iter<$> std::__format::__formatter_str<$>::format<$>(std::basic_string_view<$... (1 times, avg 4 ms)
+     4 ms: std::__format::__formatter_str<$>::parse(std::basic_format_parse_context<$>&) (1 times, avg 4 ms)
+
+**** Expensive headers:
+1009 ms: /usr/include/c++/14/regex (included 1 times, avg 1009 ms), included via:
+  1x: <direct include>
+
+475 ms: /usr/include/c++/14/print (included 2 times, avg 237 ms), included via:
+  2x: <direct include>
+
+291 ms: /usr/include/c++/14/chrono (included 1 times, avg 291 ms), included via:
+  1x: <direct include>
+
+256 ms: /usr/include/c++/14/cmath (included 2 times, avg 128 ms), included via:
+  2x: <direct include>
+
+103 ms: /usr/include/c++/14/future (included 1 times, avg 103 ms), included via:
+  1x: <direct include>
+
+95 ms: /usr/include/c++/14/filesystem (included 1 times, avg 95 ms), included via:
+  1x: <direct include>
+
+92 ms: /usr/include/c++/14/execution (included 1 times, avg 92 ms), included via:
+  1x: <direct include>
+
+91 ms: /usr/include/c++/14/random (included 1 times, avg 91 ms), included via:
+  1x: <direct include>
+
+81 ms: /usr/include/c++/14/functional (included 1 times, avg 81 ms), included via:
+  1x: <direct include>
+
+77 ms: /usr/include/c++/14/valarray (included 1 times, avg 77 ms), included via:
+  1x: <direct include>
+
+66 ms: /usr/include/c++/14/thread (included 1 times, avg 66 ms), included via:
+  1x: <direct include>
+
+50 ms: /usr/include/c++/14/vector (included 2 times, avg 25 ms), included via:
+  1x: <direct include>
+  1x: functional 
+
+46 ms: /usr/include/c++/14/memory (included 1 times, avg 46 ms), included via:
+  1x: <direct include>
+
+45 ms: /usr/include/c++/14/algorithm (included 1 times, avg 45 ms), included via:
+  1x: <direct include>
+
+22 ms: /usr/include/c++/14/fstream (included 1 times, avg 22 ms), included via:
+  1x: <direct include>
+
+18 ms: /usr/include/c++/14/unordered_set (included 1 times, avg 18 ms), included via:
+  1x: <direct include>
+
+11 ms: /usr/include/c++/14/list (included 1 times, avg 11 ms), included via:
+  1x: <direct include>
+
+9 ms: /usr/include/c++/14/forward_list (included 1 times, avg 9 ms), included via:
+  1x: <direct include>
+
+8 ms: /usr/include/c++/14/csignal (included 1 times, avg 8 ms), included via:
+  1x: <direct include>
+
+7 ms: /usr/include/c++/14/set (included 1 times, avg 7 ms), included via:
+  1x: <direct include>
+
+  done in 0.0s.
