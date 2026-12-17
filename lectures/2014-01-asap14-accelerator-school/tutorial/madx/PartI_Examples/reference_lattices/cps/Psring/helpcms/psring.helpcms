@@ -1,0 +1,25 @@
+ 
+Le  disque  PSRING  contient  des  donnees  magnetiques  et  geometriques
+concernant l'aimant principal  et les aimants auxiliaires de l'anneau PS.
+La commande 'HELP TABLES' donne la liste de ces fichiers.
+ 
+En outre ce disque contient les EXECs suivants (liste complete dans
+HELP EXECS):
+ 
+execname  action
+ 
+BONSOIR:  communications, news, courrier recu etc.
+RUNEX  :  programme touche PFK10 pour passer MAD, MAGNET, POISSON etc.
+F      :  montre liste de fichiers d'un autre utilisateur VM etc.
+SG     :  prepare un texte avec accents francais pour SGML
+PAGE   :  imprimer un texte, avec possibilite de mise en page
+PP     :  donne numero de telephone d'apres PSRING NAMES file
+ARC    :  pour envoyer ou rappeler un fichier en archives VM
+CALC   :  calculatrice (execute CALC exec sur LEP-disk)
+MEV    :  conversion energie ==> impulsion (cf. GEV)
+MEVC   :  conversion impulsion ==> energie (cf. GEVC)
+ 
+La commande 'HELP execname' donne une description de chaque EXEC.
+ 
+                      Thys Risselada  3309       02.01.1990
+ 

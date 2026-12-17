@@ -1,0 +1,80 @@
+/*******************************************************************************
+ *******************************************************************************
+ *
+ *  LEIR  Basic Matching
+ *
+ *
+ *  Working Points :
+ *   Nominal                     : Qh = 1.82 and Qv = 2.72
+ *   Lower working point         : Qh = 1.64 and Qv = 1.57
+ *   Higher WP (accumulation ?)  : Qh = 1.88 and Qv = 1.81
+ *   Higher WP (extraction ?)    : Qh = 1.85 and Qv = 1.82
+ *******************************************************************************
+ *******************************************************************************/
+ TITLE, "BasicMatching";
+  TuneH  =  1.82;
+  TuneV  =  2.72;
+
+ !Optical parameters at the centre of the electron cooler.
+ !i.e. BetaH=5m, BetaV=m and dispersion = 0
+  DisEC  = -0.00;
+  BetHEC =  5.00;
+  BetVEC =  5.00;
+
+
+
+/*******************************************************************************
+ * LEIR
+ *******************************************************************************/
+  call, file = "/afs/cern.ch/eng/leir/2012/leir_2012.str";
+  call, file = "/afs/cern.ch/eng/leir/2012/leir_2012.ele";
+  call, file = "/afs/cern.ch/eng/leir/2012/leir_2012.seq";
+  call, file = "/afs/cern.ch/eng/leir/2012/aperture/leir_2012.dbx";
+
+
+/*******************************************************************************
+ * Set up beam parameters in LEIR at injection
+ *******************************************************************************/
+  BEAM, PARTICLE=Pb54,
+        MASS=0.931494*(207.947/208.),
+        CHARGE=54./208.,
+        ENERGY=0.931494*(207.947/208.) + .0042;
+
+
+/*******************************************************************************
+ * MATCH
+ *******************************************************************************/
+  USE, PERIOD = LEIR;
+! Matching of lattice without any perturbation (even coupling)
+  MATCH;
+    WEIGHT, DX=0.1, BETX=1., BETY=1.;
+    CONSTRAINT, RANGE=CtrS20[1], BETX=BetHEC, BETY=BetVEC, DX=DisEC;
+    GWEIGHT, Q1=100., Q2=100.;
+    GLOBAL, Q1 = TuneH, Q2 = TuneV;
+    GWEIGHT, dQ1=100., dQ2=100.;
+    GLOBAL, dQ1 = TuneHp, dQ2 = TuneVp;
+    VARY, NAME = kD1030, STEP=0.01;
+    VARY, NAME = kF1030, STEP=0.01;
+    VARY, NAME = kF2040, STEP=0.01;
+    VARY, NAME = kD2040, STEP=0.01;
+    VARY, NAME = kF2344, STEP=0.01;
+    VARY, NAME = sD1030, STEP=0.01;
+    VARY, NAME = sF1030, STEP=0.01;
+    LMDIF, CALLS=3000, TOLERANCE = 10E-18;
+  ENDMATCH;
+
+
+
+/*******************************************************************************
+ * TWISS. LEIR
+ *******************************************************************************/
+  USE, PERIOD = LEIR;
+
+  set,  format="11.5f"; ! the format of numbers in the twiss output file
+  select, flag=twiss, clear;
+!  SELECT, FLAG=TWISS, COLUMN=NAME, L, S, BETX, ALFX, MUX, BETY, ALFY, MUY, DX, R11, R12;
+  SELECT, FLAG=TWISS, COLUMN=NAME, L, S, BETX, ALFX, MUX, BETY, ALFY, MUY, DX;
+
+  TWISS, file="/afs/cern.ch/eng/leir/2012/out/optics_basic.out";
+  STOP;
+

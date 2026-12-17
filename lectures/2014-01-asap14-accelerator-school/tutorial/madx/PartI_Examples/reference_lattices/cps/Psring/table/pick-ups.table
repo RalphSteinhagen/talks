@@ -1,0 +1,835 @@
+-------------------------------------------------------------------------
+///////////////////  PS Pick-up "informations." /////////////////////////
+-------------------------------------------------------------------------
+                  derniere mise a jour le : 03.07.89
+ 
+                     Disponible sur disque " PSRING "
+ 
+                  ----------------------------------
+              Sera complete et actualise systematiquement
+                  Vos remarques a : JDURAND @ CERNVM
+ Mode d'emploi
+----------------
+Ce fichier comporte:
+ 
+Paragraphe 1): les "nouvelles" depuis la precedente actualisation.
+ 
+Paragraphe 2): une liste des abreviations utilisees.
+ 
+Paragraphe 3): une liste des Pick-ups PS, classees par ordre croissant
+               du numero de section droite PS concernee.
+ 
+Paragraphe 4): une description plus detaillee des caracteristiques de
+               chaque ensemble Pick-up + electronique.
+ 
+paragraphe 5): un tableau concernant la numerotation des cables.
+ 
+Paragraphe 6): une description des connections utilisateurs specifiques.
+ 
+Paragraphe 7): Numerotation et emplacement de l'electronique PU  CODD
+ 
+Paragraphe 8): Materiel en salle d'equipement SD27
+ 
+ 
+ 
+ 
+ 
+1) Les "nouvelles" (depuis la derniere actualisation)
+------------------
+ 
+      a) connections utilisateurs specifiques (R CAPPI) Delta PU63,67
+              (amelioration S/N sur transmission CB-MCR DeltaV PU63,67).
+ 
+M     b) installation Pick-up BF (PS/PA/DJ014) en SD33     Transverse
+O                      Feedback  -   utilisateur JL Gonzalez).
+D
+I     c) remplacement chassis electroniques Pick-up CODD.
+F
+I     d) Changement d'electrode  en SD55 (defaut sur sorties 1 & 3-
+C                   electrodes en c/c ).
+A
+T     e) Paragraphe 8 (new): Materiel en salle d'equipement SD27.
+I
+O
+N
+S
+ 
+                           ------------------
+ 
+N
+O
+U
+V
+E
+A
+U
+T
+E
+S
+ 
+2) ABREVIATIONS  utilisees dans le fichier
+-------------------------------------------------------------------------
+Av          Gain (Tension)
+bc          beam control
+BW          bande passante
+cal         calibration
+cpct        compacte
+Del         Delta
+DelR        Delta radial ( horizontal )
+DelV        Delta vertical
+el          elargie
+ext         exterieur
+int         interieur
+res         resonnante
+SD          section droite
+Sig         Sigma
+st          standard
+Trans.Feed  Transverse Feedback
+WCM         Wall Current Monitor
+Z           impedance de transfert ou resistance equivalente
+ 
+ 
+3) SOMMAIRE (Par Section Droite dans la machine PS)
+/////////////////////////////////////////////////////////////////////////
+ 
+-------------------------------------------------------------------------
+SD     type             Del=Sig/ Z            BW                USER
+-------------------------------------------------------------------------
+ 
+00  cpct st int         2E10-5E12  20mm     .1-25 MHz          CODD
+                        1E10       40mm                        SOS
+                        5E09       80mm                        Q-MEAS
+-------------------------------------------------------------------------
+01
+-------------------------------------------------------------------------
+02
+-------------------------------------------------------------------------
+03 cptc st ext       idem SD 00             .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+03 WCM         5.407 Ohms @ 50 MHz          .1-3500 MHz        MCR
+-------------------------------------------------------------------------
+04
+-------------------------------------------------------------------------
+05 cpct st int       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+06
+-------------------------------------------------------------------------
+07 cpct el int       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+08
+-------------------------------------------------------------------------
+09
+-------------------------------------------------------------------------
+10 cpct st ext       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+11
+-------------------------------------------------------------------------
+12 cpct el int                              114 MHz phase      bc
+-------------------------------------------------------------------------
+13 sensible                                 res 2.813 MHz      bc
+-------------------------------------------------------------------------
+13 sensible    bride elargie                .25-.5 MHz         bc
+-------------------------------------------------------------------------
+13 cpct el int       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+14
+-------------------------------------------------------------------------
+15 cpct el ext       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+16
+-------------------------------------------------------------------------
+17 cpct el int       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+18 cpct el ext                                                 bc phase
+-------------------------------------------------------------------------
+19
+-------------------------------------------------------------------------
+20 cpct st int       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+21 sensible          172 mm(Del Av=Sig Av)  .025-15 MHz        MCR
+                     Actually about 50 mm (Gdelta=Gsum)        SOS
+                     Typ=6mm avec cal                          SOS
+-------------------------------------------------------------------------
+22 cpct st ext                                                 bc Radial
+-------------------------------------------------------------------------
+23 cpct el int       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+24 WB SCHNEIDER      Z=0.34 Ohms             Sig:2.6-1100 MHz   MCR
+                     Del=Sig 40mm            Del:5.3- 950 MHz
+-------------------------------------------------------------------------
+25 cpct st ext       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+26
+-------------------------------------------------------------------------
+27 cpct el int       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+28
+-------------------------------------------------------------------------
+29
+-------------------------------------------------------------------------
+30 cpct el ext       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+31
+-------------------------------------------------------------------------
+32 cpct el ext       idem SD00              .1-25 MHz          Trans.Feed
+-------------------------------------------------------------------------
+33 cpct el int     Basse Frequence        4KHz-2.4MHZ          Trans.Feed
+-------------------------------------------------------------------------
+33 cpct el int       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+34
+-------------------------------------------------------------------------
+35 cpct st int       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+36 cpct st ext                                                 bc Radial
+-------------------------------------------------------------------------
+37 cpct st int       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+37 cpct st int                              114 MHz phase      bc
+-------------------------------------------------------------------------
+38 cpct st ext                                                 bc Phase
+-------------------------------------------------------------------------
+39
+-------------------------------------------------------------------------
+40 cpct st ext       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+41
+-------------------------------------------------------------------------
+42
+-------------------------------------------------------------------------
+43 cpct el int       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+44
+-------------------------------------------------------------------------
+45 cpct st int       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+46
+-------------------------------------------------------------------------
+47 cpct st int       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+48
+-------------------------------------------------------------------------
+49
+-------------------------------------------------------------------------
+50 cpct st ext       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+51 cpct st int                                                 bc Radial
+-------------------------------------------------------------------------
+52
+-------------------------------------------------------------------------
+53 cpct st int       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+54
+-------------------------------------------------------------------------
+55 cpct st int       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+56
+-------------------------------------------------------------------------
+57 cpct el int       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+58
+-------------------------------------------------------------------------
+59
+-------------------------------------------------------------------------
+60 cpct el ext       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+61
+-------------------------------------------------------------------------
+62
+-------------------------------------------------------------------------
+63 cpct el int       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+64
+-------------------------------------------------------------------------
+65 cpct st ext       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+66
+-------------------------------------------------------------------------
+67 cpct st int       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+68 cpct st int                                                 bc Phase
+-------------------------------------------------------------------------
+70 cpct st ext       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+71
+-------------------------------------------------------------------------
+72 cpct el int       DelR=Sig 59.2 mm       Del:8-560 KHz      MCR
+                     DelV=Sig 19.4 mm       Sig:7-460 KHz      CB
+                     si Del Av=Sig Av
+-------------------------------------------------------------------------
+73 cpct st int       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+74
+-------------------------------------------------------------------------
+75 cpct st ext       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+76
+-------------------------------------------------------------------------
+77 cpct st int       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+78
+-------------------------------------------------------------------------
+79
+-------------------------------------------------------------------------
+80 cpct st int       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+81
+-------------------------------------------------------------------------
+82
+-------------------------------------------------------------------------
+83 cpct el int       idem SD00              .1-25 MHz         CODD
+                                                              SOS
+-------------------------------------------------------------------------
+84
+-------------------------------------------------------------------------
+85 cpct el int       idem SD00              .1-25 MHz         CODD
+                                                              SOS
+                                                              Q Meas.
+-------------------------------------------------------------------------
+86
+-------------------------------------------------------------------------
+87 cpct st int       idem SD00              .1-25 MHz         CODD
+                                                              SOS
+-------------------------------------------------------------------------
+88 cpct st int                                                bc Phase
+-------------------------------------------------------------------------
+89
+-------------------------------------------------------------------------
+90 cpct st ext       idem SD00              .1-25 MHz        CODD
+                                                             SOS
+-------------------------------------------------------------------------
+91
+-------------------------------------------------------------------------
+92
+-------------------------------------------------------------------------
+93 cpct el int       idem SD00              .1-25 MHz        CODD
+                                                             SOS
+-------------------------------------------------------------------------
+93 sensible P bar    172mm (Del Av=Sig Av)  .025-15 MHz      MCR
+                     typ 6mm avec cal                        damper
+-------------------------------------------------------------------------
+94
+-------------------------------------------------------------------------
+95 cpct st int       idem SD00              .1-25 MHz        CODD
+                                                             SOS
+                                                             Q Meas.
+-------------------------------------------------------------------------
+95 WB elctrost.      Z=2.4 Ohms             .1-900 MHz       MCR Phase
+-------------------------------------------------------------------------
+95 WB elctrost.      Z=2.4 Ohms             .1-900 MHz       CB  Phase
+-------------------------------------------------------------------------
+96 cpct st ext                                               bc Radial
+-------------------------------------------------------------------------
+97 cpct st int       idem SD00              .1-25 MHz          CODD
+                                                               SOS
+-------------------------------------------------------------------------
+98 cpct st ext       DelR=Sig 240 mm        .12-120 MHz        MCR
+                     DelV=Sig 111.5 mm
+-------------------------------------------------------------------------
+98 coupleur SPS      Del=Sig ..........     150-3000 MHz       MCR
+-------------------------------------------------------------------------
+99
+-------------------------------------------------------------------------
+              ******* Fin du Sommaire *******
+ 
+ 
+ 
+4) CARACTERISTIQUES TECHNIQUES DETAILLEES
+-----------------------------------------
+ 
+Designation: Pick-up compacte CODD
+Situation: SD00,03,05,07,10 ....etc
+QTY: 40
+ 
+BW globale (incluant compensation ligne de transmission PS -> CB)
+           @ Gain minimun: typ .1-25 MHz
+           @ Gain maximum: typ .1-21 MHz
+ 
+Ondulation dans la bande passante:
+           @ Gain minimun: +/- 1 dB
+           @ Gain medium : +/- .5 dB
+           @ Gain maximum: +/- .1 dB
+ 
+Controle de gain (Av= f(V controle)): typ 37 dB
+Attenuateur resistif ( S21 on): typ -32 dB
+ 
+Delta=Sigma pour 20 mm    2E10 - 5E12
+                 40 mm    1E10
+                 80 mm    5E09
+ 
+Distorsion harmonique @ F test= 10 MHz, P out= +12 dBm
+           @ Gain minimun: typ .5 %
+           @ Gain maximun: typ .8 %
+ 
+Wideband noise:
+           @ Gain minimun: typ 3 mV pp
+           @ Gain medium : typ 5 mV pp
+           @ Gain maximun: typ 40 mV pp
+ 
+V out max: typ +/- 1.5V / 75 Ohms
+ 
+Balance coupleur hybride: typ 70 dB @ 10 MHz
+                              54 dB @ 30 MHz
+                              30 dB @ 100 MHz
+ 
+Relais de test: S21 on: typ .05 dB
+                S21 off:    >70 dB
+ 
+Documentation:
+New electrostatic pick-ups for the PS.
+J Durand, J Gonzalez, E Schulte, M Thivent
+CERN/PS 88-42 (PA) June 1988
+ 
+-------------------------------------------------------------------------
+Designation: WCM ( Wall Current Monitor )
+Situation: SD03
+ 
+BW .105-3500 MHz (sans ligne de transmission)
+ 
+           Z= env. 5.4 Ohms
+ 
+nb: 1) resonnance parasite autour de 40 MHz
+    2) 5 sorties 50 Ohms sont encore disponibles.
+       ATTENTION: il n'y a pas d'isolation entre utilisateurs, il faut
+       donc assurer une terminaison 50 Ohms DE QUALITE sur chaque sortie.
+ 
+Documentation:
+A new wall current monitor for the PS.
+J Durand  PS/PSR NOTE 85-17
+ 
+Single shot longitudinal shape measurement of nanosecond particle bunches
+R Cappi, G Cyvoct, J Durand, M Ruette, E Schulte
+CERN/PS 87-31 (PSR)  March 87
+ 
+-------------------------------------------------------------------------
+Designation: Beam Control 114 MHz
+Situation: SD12,37
+Description:
+            1 electrode compacte
+            1 power combiner 4 voies-1 voie
+            1 amplificateur 114 MHz a V MOS
+            1 commutation par relais SDS sur microstrip permettant ou
+              non la mise en service de l'amplificateur.
+ 
+Sensibilite ( ampli off): typ 40 mV/50 Ohms pour 10E10 ppb
+ 
+BW  sans ampli: 20-200 MHz
+    avec ampli: 114 MHz +/- .9 MHz @ -3 dB
+ 
+Ampli:
+       S21 typ 22 dB
+       P out max @ 1 dB compression: typ +29.6 dBm
+       Noise figure: typ < 10 dB
+       S11 @ 114 MHz: 1.3
+       alimentation: +24V   80 mA
+ 
+Documentation:
+ 
+-------------------------------------------------------------------------
+Designation: Pick-up sensible 13
+situation: SD13
+Description:
+2 paires d'electrodes type "sensible damper P bar" utilisees respective-
+ment comme:
+            -) PU resonnante 2.813 MHz
+            -) PU selective .25-.5 MHz
+ 
+a)Pick-up resonnante:
+La capacite de l'electrode constitue, avec une inductance de 120 microH,
+ un circuit resonnant centre sur 2.813 MHz.
+Un cathode follower (EC8020) assure la transformation d'impedance vers la
+ligne de transmission 75 Ohms.
+ 
+  Fo = 2.813 MHz
+  Fc -3 dB @ 2.769 et 2.858 MHz
+ 
+  Ia cathode follower: typ 30 mA
+  Ibeam maximum avant ecretage: typ 1.5E11 ppb
+ 
+Documentation:
+ 
+b)Pick-up selective:
+La capacite de l'electrode est integree dans un filtre passe-bande,
+lui-meme fractionne en deux parties reliees entre elles par un cable
+coaxial de 4.2m 125 Ohms travaillant en dessous de sa resonnance lambda/4
+, et dont la capacite constitue un des elements du filtre.
+L'electronique (semi-conducteurs) peut ainsi etre placee sous la poutre
+beton du PS, afin d'etre protegee des radiations.
+ 
+Intensite max. 10E11 ppb       ->   V out 1.4 V pp
+intensite min. 10E08 ppb       ->   V out 1.4 mV pp
+ 
+BW     Fc inferieure: typ 272.3 KHz @ -1 dB
+       Fc superieure: typ 585.9 KHz @ -1 dB
+ 
+Documentation:
+ 
+-------------------------------------------------------------------------
+Designation:Pick-up sensible ( type damper P bar )
+Situation: SD 21 ( CB,MCR,SOS)
+           SD 93 ( Damper P bar,MCR)
+Description:
+chaque systeme Pick-up sensible est constitue de:
+           -) 2 paires de cathode followers (delR et delV)
+           -) liaisons cathode followers <-> chassis electronique par
+              4 cables de type triaxial.
+           -) 1 chassis electronique comportant:
+              1 coupleur hybride large bande delivrant 2 signaux DelR,
+                2 signaux DelV et 2 signaux Sig.
+              2 groupes d'amplificateurs ( 3 voies chacun ) permettant
+              de servir 2 utilisateurs ( avec isolation ).
+              2 cartes de controle, permettant une preselection des
+              gains entierement independante pour chaque utilisateur.
+              1 alimentation + commutation test ......etc
+ 
+BW globale    Sig: .022-15 MHz
+              Del: .025-15 MHz
+ 
+-)Cathode followers: tube EC8020
+                   Ia   typ 30 mA
+                   couplage de sortie: AC
+                   V out max.   +/- 6 V p
+                   Bruit large bande  typ .4 a .5 mV pp
+ 
+-)Coupleur hybride:
+                   Z in = Z out = 75 Ohms
+                   coupure inferieure: Sig   3 KHz @ - 3 dB
+                                   Del   15 KHz@ - 3 dB
+                   coupure superieure: Sig  129 MHz@ - 3 dB
+                                   Del  170 MHz@ - 3 dB
+ 
+  Balance:
+...................   10 KHz< F <1 MHz   ...........  @ 20 MHz  ......
+DelR/Sig                  > 70 dB                   typ 63.5 dB
+DelV/Sig                  > 70 dB                   typ 58.5 dB
+ 
+Isolation:
+DelR versus Sig      >12 dB          .1< F < 50 MHz
+DelV versus Sig      >20 dB          .1< F < 20 MHz
+nb: Cette isolation est largementg amelioree par les amplificateurs.
+ 
+-)Amplificateurs  (2 * 3 voies)
+Z in = 75 Ohms
+Z out= 50 Ohms
+V out typ: +/- 1.5 V p  ( Rl= 50 Ohms )
+V in max ( sans destruction !): +/- 7 V p
+Av min: typ 8 dB
+Av max: typ 43.5 dB
+Controle de gain ( Av=f(V controle)) typ 35.5 dB
+Attenuateur resistif ( S21 on ): typ - 32.5 dB
+Frequence de coupure inferieure: typ 3.4 KHz @ - 3 dB
+                     superieure: Av min.  typ 48 MHz @ - 3 dB
+                                 Av med.  typ 35 MHz @ - 3 dB
+                                 Av max.  typ 26 MHz @ - 3 dB
+ 
+Bruit large bande:               Av min.  typ < 1 mV
+                                 Av med.  typ 2 mV
+                                 Av max.  typ 5 mV
+ 
+Taux de distortion harmonique ( F test 10 MHz        P out = + 10 dBm )
+                                 Av min   typ .3 %
+                                 Av max   typ .6 %
+ 
+-)Cartes controle (2): similaire au design CODD
+ 
+Documentation:
+ 
+ 
+-------------------------------------------------------------------------
+Designation: WB SCHNEIDER
+Situation: SD24
+Description:    Z= .34 Ohms
+                Del = Sig pour 40 mm
+BW: Sig   2.6-1100 MHz
+    Del   5.3-950 MHz
+    nb: La longueur des lignes de transmission SD24-MCR (env. 270 m
+        de cable 7/8") n'avantage pas les performances de ce systeme.
+ 
+Documentation: A 1.5 GHz wideband beam position and intensity monitor
+for the  electron- positron accumulator ( EPA )
+G Schneider
+CERN/PS 87-44(BT_ March 1987
+ 
+-------------------------------------------------------------------------
+Designation: Pick-up compacte TRANSVERSE FEEDBACK
+Situation: SD32
+Description: actuellement identiques aux Pick-ups compactes CODD
+ 
+Documentation:
+New electrostatic pick-ups for the PS
+J Durand, J Gonzalez, E Schulte, M Thivent
+CERN/PS 88-42(PA) June 1988
+-------------------------------------------------------------------------
+Designation: Pick-up compacte BASSE FREQUENCE
+Situation: SD33
+Description: electrode compacte couplee sur des buffers a haute impedance
+d'entree. La somme et la difference des signaux est realisee a l'aide de
+coupleurs hybrides.
+La bande passante est volontairement limitee par des filtres passe-bas
+Bessel (retard de groupe constant) afin de proteger l'electronique contre
+les faisceaux Protons haute intensite.
+Bande passante globale: 4 KHz-2.4 MHz @-3dB
+Balance Del/Sig: >60 dB pour  10 KHz<F<1 MHz  (electrode incluse)
+                 >50 dB pour  1 MHz <F<3 MHz
+ 
+DelR=Sig pour 92 mm   (Av Del=Av Sig)
+DelV=Sig pour 44 mm   (Av Del=Av Sig)
+ 
+DelR=Sig pour 40 mm avec calibration  (Av Del=250/Av Sig=100)
+DelV=Sig pour 19 mm avec calibration  (Av Del=250/Av Sig=100)
+ 
+Variation de gain possible sur les amplificateurs: >60 dB
+ 
+Documentation:
+-------------------------------------------------------------------------
+Designation: Pick-up Basse Frequence
+Situation: SD72
+BW globale: @ Gain maximun
+            Sig= 7 KHz-460 KHz @ - 3 dB
+            Del= 8 KHz-560 KHz @ - 3 dB
+Rejection des "Hautes frequences": -45 dB @ 3 MHz
+ 
+DelR= Sig pour 59.2 mm   ( Av DelR = Av Sig )
+DelV= Sig pour 19.4 mm   ( Av DelV = Av Sig )
+ 
+Balance:
+  electronique seule: DelR > 72 dB @ 250 KHz
+                      DelV > 64 dB @ 250 KHz
+  electronique + PU : DelR > 70 dB @ 250 KHz   nb: selon electrode
+                      DelV > 51 dB @ 250 KHz          utilisee
+ 
+Controle de gain ( Av= f(V controle))     typ 52 dB
+Attenuateur resistif   S21 ON    typ -32 dB
+ 
+Wideband noise: Gain max.   < 1 mV pp
+                Gain med.     2 mV pp
+                Gain min.    15 mV pp
+ 
+V out max.      typ +/- 2.5 V p  (Rl = 50 Ohms)
+ 
+Documentation:
+ 
+-------------------------------------------------------------------------
+Designation: Pick-up large bande electrostatique
+Situation: SD95
+QTY: 2
+Description: Electrode large bande ( phase ) couplee sur un cathode
+follower ( EC8020 ) procurant la haute impedance necessaire a la
+transmission correcte des basses frequences.
+Un circuit "RF bypass" etend la bande passante jusqu'a env. 900 MHz,
+tout en compensant partiellement les pertes dans les lignes de
+transmission.
+nb: Le reglage du "RF bypass est specifique a chaque application.
+ 
+Bande passante: .1-900 MHz
+Z = 2.4 Ohms
+nb: des limitations d'amplitude peuvent etre attendues avec des faisceaux
+a tres hautes intensites.
+ 
+Documentation: The new wideband pick-up station of the PS
+H.H Umstaetter
+CERN-MPS-SR 70-1 (1970)
+-------------------------------------------------------------------------
+Designation: Coupleur exponentiel SPS
+Situation: SD98
+Description:
+            BW  150-3000 MHz (nb: limite vers le haut par les coupleurs
+                              hybrides ANZAC H-183-4 [30-3000 MHz] )
+             Z: env. 4 Ohms
+             Z Del: env. .065 Ohms
+             Les coupleurs hybrides sont montes sous la table support de
+             la section droite, a l'interieur d'un blindage magnetique
+             ( acier anyster ).
+Documentation:
+The high frequency longitudinal and transverse pick-ups used in the SPS
+T Linnecar
+CERN-SPS/ARF/78-17
+-------------------------------------------------------------------------
+Designation: WB position 150 MHz
+situation: SD98
+Description:
+     Cette station pick-up est constituee par:
+             1 electrode type compacte
+             1 electronique specifique
+  Les signaux Sigma et Delta sont delivres par deux coupleurs hybrides
+HS172 et un power combiner DL272 de Technical Research.
+  Les signaux Sig, DelR, DelV sont amplifies dans un module " 3 Channel
+3 KHz-250 MHz Amplifier- PS.PSR DJ002 ".
+  La restitution de bande passante est faite a l'aide d'un integrateur
+large bande " Wide Band Integrator PS-PSR DJ003 ".
+  Le Gain global de cette station Pick-up peut etre controlle en mode
+manuel ( MCR - MR181 ) pour les positions suivantes:
+                      S21 = - 20 dB
+                      S21 =    0 dB
+                      S21 = + 17 dB
+                      S21 = + 34 dB
+ 
+    DelR = Sig pour 240 mm
+    DelV = Sig pour 111.5 mm
+BW globale: 126 KHz (@ - 3 dB) - 122 MHz (@ - 4 dB)
+V out max : typ +/- 1.2 V  (Rl= 50 Ohms)
+ 
+Wideband noise :   Gain = -20 dB        typ 3 mV
+                   Gain =   0 dB        typ 3 mV
+                   Gain = +17 dB        typ 6 mV
+                   Gain = +34 dB        typ 50 mV
+ 
+Documentation:
+-------------------------------------------------------------------------
+          ****** fin de description detaillee  ******
+ 
+ 
+ 
+ 
+5) NUMEROTATION DES CABLES
+-------------------------------------------------------------------------
+CODD
+           Selon liste PU Boxes
+-------------------------------------------------------------------------
+Prototype SD02
+Sig: 11207        75 Ohms
+DelR:11206        75 Ohms
+-------------------------------------------------------------------------
+WCM SD03
+MCR                11899               7/8" 50 Ohms
+CB                 11900               7/8" 50 Ohms
+7912               .....               7/8" 50 Ohms
+-------------------------------------------------------------------------
+PU Basse Frequence SD72
+Pick-up box 71
+-------------------------------------------------------------------------
+WB electrostatic SD95
+  MCR         11643        HM7 Al  75 Ohms
+   CB         .....        HM7 Al  75 Ohms
+-------------------------------------------------------------------------
+Coupleur exponentiel SPS     SD98
+                          .    Sig: 11617          7/8" 50 Ohms
+PS ring -> MCR (MR181)    .   DelR: 11619          7/8" 50 Ohms
+                          .   DelV: 11620          7/8" 50 Ohms
+-------------------------------------------------------------------------
+WB position 150 MHz  SD98
+...... designation ....  PS ring ......... CB ........... MCR ......
+   Mains 220 V           Box 97           11099
+  Gain controle          Box 1        11116 - 11715       MCR (MR181)
+Sig (7/8" 50 Ohms)       11618                          11618 (MR181)
+DelR(7/8" 50 Ohms)       11640                          11640 (MR181)
+DelV(7/8" 50 Ohms)       11638                          11638 (MR181)
+-------------------------------------------------------------------------
+ 
+ 
+ 
+/////////////////////////////////////////////////////////////////////////
+ 
+6) CONNECTIONS UTILISATEURS SPECIFIQUES
+-------------------------------------------------------------------------
+Roberto CAPPI ( MCR )
+ 
+Date        type                source                   destination
+.........................................................................
+07.06.89    DelR 63 CODD        11762 *                  11762 **
+07.06.89    DelR 67 CODD        11763 *                  11763 **
+13.06.89    DelV 63 CODD        11764 *                  11764 **
+13 06.89    DelV 67 CODD        11766 *                  11766 **
+nb: * CB ( bas du rack test CODD)
+    ** MCR  MR181
+/////////////////////////////////////////////////////////////////////////
+ 
+7) Emplacements des chassis electroniques CODD et assimiles.
+ 
+section droite         numero chassis            observations
+-------------------------------------------------------------------------
+00                     27                        CODD
+03                     41                        CODD
+05                     02                        CODD
+07                     09                        CODD
+10                     43                        CODD
+13                     34                        CODD
+15                     07                        CODD
+17                     08                        CODD
+20                     01                        CODD
+23                     47                        CODD
+25                     40                        CODD
+27                     49                        CODD
+30                     42                        CODD
+32                     50                        Transverse Feedback
+33                     PU BF                     Transverse Feedback
+33                     23 (chassis test longue duree radiations)  CODD
+35                     23                        CODD
+37                     07                        CODD
+40                     45                        CODD
+43                     44                        CODD
+45                     35                        CODD
+47                     29                        CODD
+50                     38                        CODD
+53                     28                        CODD
+55                     37                        CODD
+57                     21                        CODD
+60                     24                        CODD
+63                     22                        CODD
+65                     26                        CODD
+67                     31                        CODD
+70                     36                        CODD
+73                     17                        CODD
+75                     18                        CODD
+77                     39                        CODD
+80                     13                        CODD
+83                     10                        CODD
+85                     14                        CODD
+87                     11                        CODD
+90                     12                        CODD
+93                     32                        CODD
+95                     03                        CODD
+97                     05                        CODD
+ 
+=========================================================================
+8) Materiel en salle d'equipement SD27.
+---------------------------------------
+nb: Ce materiel est generalement radioactif.
+ 
+     -) 1 PU compacte standard (electrode.38/bride 48). les electrodes
+            1 et 3 semblent etre en c/c.
+     -) 1 PU compacte standard (electrode.36/bride 24) en ordre. Les
+            contacts de ferrite sont montes inverses (contrainte de
+            l'ancien emplacement).
+     -) 1 bati de tete (capacites de test KO).
+     -) 1 lot de douilles isolantes pour montage d'electrodes standard.
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

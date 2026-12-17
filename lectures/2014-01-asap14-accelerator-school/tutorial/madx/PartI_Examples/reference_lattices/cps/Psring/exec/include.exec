@@ -1,0 +1,46 @@
+/* INCLUDE EXEC                       T.Risselada / PS       */
+/* systematic insert of text after a specified search string */
+/* --------------------------------------------------------- */
+ 
+arg fn ft fm '(' file
+if file = '' then file = fn
+ 
+times=35
+search ='CN    $INCLUDE'
+search1='C-----$BEGIN'
+search2='C-----$END'
+ 
+/* change RECFM to Fixed; uncomment 'CI' lines - save in X ft A */
+push 'FFILE X' ft 'F'
+push 'DELETE *'
+push '-/!STOP/'
+push '-/!STOP/'
+push 'BOT'
+push 'zone 1 *'
+push 'all'
+push 'SET RECFM F'
+push 'Change /CI/  / *'
+push 'all /CI/'
+push 'zone 1 2'
+ 
+if 'FEXIST'(file 'COMMON A') then do
+    set cmstype ht
+    do i = 1 to times
+       push 'delete /'search2'/'
+    end
+    push '/'search2'/'
+    do i = 1 to times
+        push 'UP 1'
+        push '-/'search1'/'
+        push 'GET' file 'COMMON'
+        push '/'search'/'
+    end
+    push 'TOP'
+end
+push 'SET AUTOSAVE OFF'
+push 'SET MSGM     OFF'
+'XEDIT' fn ft
+set cmstype rt
+ 
+/*'XEDIT X' ft 'A'*/
+exit

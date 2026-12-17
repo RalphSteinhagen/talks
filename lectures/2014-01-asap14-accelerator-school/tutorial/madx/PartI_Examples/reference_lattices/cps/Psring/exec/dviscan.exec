@@ -1,0 +1,54 @@
+/* DVISCAN: just an interface to DVITYPE to give a very rough */
+ 
+arg fn .
+ 
+'CLRSCRN'
+'EXEC TEXENV ON'
+say 'Please be patient while I execute and prepare the DVISCAN file.'
+say
+ 
+    queue '1'       /* stack responses for DVITYPE */
+    queue ' '
+    queue ' '
+    queue '240/1'
+    queue ' '
+'SET CMSTYPE HT'
+'DVITYPE 'fn       ;if rc^=0 then exit
+'ERASE 'fn' DVISCAN'
+'FILEDEF * CLEAR'
+'SET CMSTYPE RT'
+ 
+    queue 'TOP'         /* stack XEDIT commands to remove all the junk */
+    queue 'set msgmode off'
+    queue 'set stay on'
+    queue 'set case mixed ignore'
+    queue 'set zone 1 40'
+    queue 'ALL/ beginning of page /'
+    queue 'change //[ * * ================>  / * '
+    queue 'set zone 1 1 '
+    queue 'ALL ^/[/ '                          /* to us this is junk   */
+    queue 'set zone 1 *'
+    queue 'delete * '
+    queue 'ALL'
+ 
+    queue 'TOP'
+    queue 'change/[// *'
+    queue 'change/]   //  *'
+    queue 'SSAVE' fn 'DVISCAN F'
+    queue 'ERASE 'fn' DVITYPE'
+    queue 'set prefix off'
+    queue 'set curline on 7 '
+    queue 'set msgline on 2 10 overlay'
+    queue 'set cmdline b '
+    queue 'set scale off'
+    queue 'TOP'
+    queue 'SET PF1 BEFORE locate/beginning/ '
+    queue 'SET PF2 before locate-/beginning/'
+    queue   'set PF13 BEFORE MACRO PAR CURSOR 1 70 (NOJUST'
+    queue 'set msgmode on long'
+    queue 'EMSG  ***** PF1 => next page,    PF2 => previous page   ****'
+ 
+ 
+'XEDIT 'fn' DVITYPE (NOPROF '
+ 
+exit

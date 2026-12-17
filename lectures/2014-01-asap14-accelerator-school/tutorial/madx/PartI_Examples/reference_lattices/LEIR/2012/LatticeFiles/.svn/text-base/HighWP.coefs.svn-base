@@ -1,0 +1,94 @@
+Lattice with a high wirking point close to coupling
+
+Nominal Parameter :
+  Horizontal Tune      :  1.8500
+  Vertical Tune        :  2.8300
+  Dispersion at Cooler :   .0000
+  Hor. beta at Cooler  :  5.0000
+  Vert. beta at Cooler :  5.0000
+
+Gradients without Perturbations : 
+  K0D1030 = -1.154760
+  K0F1030 =   .913249
+  K0F2040 =   .324165
+  K0D2040 = -1.368581
+  K0F2344 =   .764012
+  K0FT20  =   .000000
+  K0DT20  =   .000000
+  K0FT23  =   .000000
+  K0FT24  =   .000000
+  K0SK21  =   .000000
+  K0SK22  =   .000000
+
+Optics Adjustment :
+    par              QH         QV         DEC        BetHEC     BetVEC     CoupRe     CoupIm     2QVRe      2QVIm
+  dKD1030/d(par)   -.096857   -.135933   -.003723   -.005696   -.010898      .0000      .0000      .0000      .0000
+  dKF1030/d(par)    .036043    .050586    .012504    .002120    .004055      .0000      .0000      .0000      .0000
+  dKF2040/d(par)   -.051546    .171316    .000817   -.042067   -.002818      .0000      .0000      .0000      .0000
+  dKD2040/d(par)   -.514286   -.373638    .004993    .010737    .017757      .0000      .0000      .0000      .0000
+  dKF2344/d(par)   1.245051    .089063   -.014883    .038876   -.005890      .0000      .0000      .0000      .0000
+  dKFT20/d(par)     .000000    .000000    .000000    .000000    .000000      .0000      .0000      .0000      .0000
+  dKDT20/d(par)     .000000    .000000    .000000    .000000    .000000      .0000      .0000      .0000      .0000
+  dKFT23/d(par)     .000000    .000000    .000000    .000000    .000000      .0000      .0000     2.6640     -.7786
+  dKFT24/d(par)     .000000    .000000    .000000    .000000    .000000      .0000      .0000     2.6640      .7786
+  dKSK21/d(par)     .000000    .000000    .000000    .000000    .000000     1.1693   -46.5075      .0000      .0000
+  dKSK22/d(par)     .000000    .000000    .000000    .000000    .000000     1.1693    46.5075      .0000      .0000
+
+Coupling Correction :
+  d2KD1030/dMs2       1.6758
+  d2KF1030/dMs2       -.6246
+  d2KF2040/dMs2      11.1294
+  d2KD2040/dMs2      -4.8593
+  d2KF2344/dMs2      -6.7942
+  d2KFT20/dMs2      -21.8390
+  d2KDT20/dMs2       24.4977
+  d2KFT23/dMs2      -13.1939
+  d2KFT24/dMs2      -13.1939
+  dKSK21/dMs           .8328
+  dKSK22/dMs          -.8328
+
+Correction for Ramp induced quadrupolar Components :
+  dKD1030/dkEddy     -4.8394       d2KD1030/dkEddy2      46.554
+  dKF1030/dkEddy      1.3363       d2KF1030/dkEddy2     -22.563
+  dKF2040/dkEddy    -29.6893       d2KF2040/dkEddy2    -665.809
+  dKD2040/dkEddy     17.3987       d2KD2040/dkEddy2     527.379
+  dKF2344/dkEddy      2.4444       d2KF2344/dkEddy2    -103.691
+  dKFT20/dkEddy        .0000       d2KFT20/dkEddy2         .000
+  dKDT20/dkEddy        .0000       d2KDT20/dkEddy2         .000
+  dKFT23/dkEddy        .0000       d2KFT23/dkEddy2         .000
+  dKFT24/dkEddy        .0000       d2KFT24/dkEddy2         .000
+  dKSK21/dkEddy        .0000       d2KSK21/dkEddy2         .000
+  dKSK22/dkEddy        .0000       d2KSK22/dkEddy2         .000
+
+Sextupolar Coefficients without correction :
+  SXFW01 =       .0000
+  SXFW02 =       .0000
+  SXDN11 =       .9261
+  SXFN11 =      -.8537
+  SXFN12 =      -.8537
+  SXDN12 =       .9261
+  SXDN31 =       .9261
+  SXFN31 =      -.8537
+  SXFN32 =      -.8537
+  SXDN32 =       .9261
+  SXFL41 =       .0000
+  SXSK41 =       .0000
+  SXFL42 =       .0000
+  SXSK42 =       .0000
+
+Corrections (for the moment only chromaticity, later on may-be resonances) :
+    par              QHprime    QVprime 
+  dSXFW01/d(par)    .0000       .0000
+  dSXFW02/d(par)    .0000       .0000
+  dSXDN11/d(par)    .1270       .1220
+  dSXFN11/d(par)   -.2056      -.0783
+  dSXFN12/d(par)   -.2056      -.0783
+  dSXDN12/d(par)    .1270       .1220
+  dSXDN31/d(par)    .1270       .1220
+  dSXFN31/d(par)   -.2056      -.0783
+  dSXFN32/d(par)   -.2056      -.0783
+  dSXDN32/d(par)    .1270       .1220
+  dSXFL41/d(par)    .0000       .0000
+  dSXSK41/d(par)    .0000       .0000
+  dSXFL42/d(par)    .0000       .0000
+  dSXSK42/d(par)    .0000       .0000

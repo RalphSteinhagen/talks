@@ -1,0 +1,43 @@
+/* Polynomial LSQ fit to magnetic gradient measurements    */
+/* T.Risselada / PS                 23.1.1987              */
+/* ------------------------------------------------------- */
+ 
+arg name type mode
+ 
+/* create scratch disk 'F' if not already accessed */
+if 'QDISK'('F','ACCESSED') = 0  then  'EXEC GIME 5 F'
+else say 'F-disk already there'
+ 
+/* change RECord ForMat of input data file to 'F' */
+if mode ^= ' F1 ' then copy = 1
+if copy = 1 then do
+   length = 'QFILE'(name type mode ,'LRECL')
+   if length < 80 then length = 80
+   'COPYFILE' name type mode name type 'F (REPLACE RECFM F LRECL' length
+end
+else do
+     say 'is file' name mode type 'in fixed format (RECFM=F)? type Y/N'
+     pull yn
+     if yn = ' N ' then 'CLRSCRN'
+     if yn = ' N ' then exit
+end
+ 
+if ^'FEXIST'('LSQFIT TAPE3 F')  then
+'COPYFILE LSQFIT TAPE3 * LSQFIT TAPE3 F'
+'FILEDEF 1 DISK' name type 'F'
+'FILEDEF 2 DISK LSQFIT OUTPUT F (LRECL 133'
+'FILEDEF 3 DISK  LSQFIT TAPE3 F'
+'FILEDEF 5 TERMINAL (BLKSIZE 80'
+'FILEDEF 6 TERMINAL (BLKSIZE 141'
+'GLOBAL LOADLIB VSF2LOAD'
+'LSQFITX'
+if copy =1 then 'ERASE' name type 'F'
+'FILEDEF * CLEAR'
+push 'SET PREFIX OFF'
+'XEDIT LSQFIT OUTPUT F'
+ 
+/*say 'print OUTPUT?  type Y/N  (CR = no)'
+pull yn
+if yn = ' Y ' then 'XPRINT LSQFIT OUTPUT F (CC'      */
+ 
+exit

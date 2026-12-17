@@ -1,0 +1,43 @@
+/* call CALC exec on LEP disk                             T. Risselada */
+/* ------------------------------------------------------------------- */
+ 
+arg list
+ 
+/* is LEP disk already linked? */
+drop = ''
+lepm = ''
+if 'FEXIST'('RUN_IT EXEC') then lepm = 'QFILE'('RUN_IT EXEC','FMODE')
+lepm = substr(lepm,1,1)
+ 
+/* link to LEP disk */
+if lepm = '' then do
+  'EXEC GIME PMG 195 (STACK QUIET'
+  pull lepm rest
+  drop = 'DROP'
+  'DROPBUF'
+end
+ 
+ 
+if ^'FEXIST'('CALC EXEC' lepm) then exit
+ 
+/* execute CALC from LEP disk */
+'EXECLOAD CALC EXEC' lepm
+'EXEC CALC' list
+'EXECDROP CALC EXEC'
+ 
+/* drop links */
+if drop = 'DROP' then 'EXEC DROP' lepm '(QUIET'
+if 'FEXIST'('MATHS HISTORY') then do
+    lepm = 'QFILE'('MATHS HISTORY','FMODE')
+    lepm = substr(lepm,1,1)
+    'EXEC DROP' lepm '(QUIET'
+end
+ 
+exit
+ 
+  /* avoid GIME warning */
+  'set cmstype HT'
+  'CP LINK TO PMG 195 202 RR'
+  'ACCESS 202 W'
+  'set cmstype RT'
+  lepm = 'W'

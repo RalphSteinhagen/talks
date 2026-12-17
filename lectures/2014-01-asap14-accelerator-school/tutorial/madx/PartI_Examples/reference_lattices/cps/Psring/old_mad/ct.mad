@@ -1,0 +1,36 @@
+TITLE, "PS ring   -   14 GeV/c  -  CT"
+
+CALL,     PS
+CALL,     TT2
+
+CALL,     A          ! cycle
+CALL,     HEA        ! working point
+CALL,     CT         ! operation
+CALL,     D3         ! destination
+
+PSCT2: LINE = (2*PSCT0)
+USE,      PSCT2   ! PSCT0
+PRINT,    SMH16
+PRINT,    SES31
+SAVEBETA, LABEL  = TWIS1, PLACE = #E
+TWISS,    DELTAP = DPP
+
+USE,      PSCT1
+PRINT,    SMH16
+PRINT,    SES31
+PRINT,    SEPTUM31
+PRINT,    SEPTUM16
+SAVEBETA, LABEL = TWIS2, PLACE  = #E
+TWISS,    BETA0 = TWIS1, DELTAP = DPP
+
+USE,      FT16
+PRINT,    FULL
+SAVEBETA, LABEL = TWIS3, PLACE  = #E
+TWISS,    BETA0 = TWIS2, DELTAP = DPP,  &
+          X = TWIS2[X] - .075, PX = TWIS2[PX] - .0023
+
+USE,      TT2
+PRINT,    TYPE  = MSG
+TWISS,    BETA0 = TWIS3
+
+STOP

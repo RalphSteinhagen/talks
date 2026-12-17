@@ -1,0 +1,35 @@
+
+The AD ring
+
+---------------------------------------------------------------
+
+There is one optics for anti-protons @ 3.57 GeV/c' - this is called high energy HE
+This file is for the anti-protons just produced by the 26 GeV/c proton beam
+
+---------------------------------------------------------------
+
+Further information:
+http://cern-accelerators-optics.web.cern.ch/cern-accelerators-optics/AD/defaultAD.htm
+
+---------------------------------------------------------------
+
+Make MADX calculations with: >madx < 2010_AD_HE.madx
+
+---------------------------------------------------------------
+
+ The structure of the files are:
+    <>.ele   Element  file.  The definition of the elements/equipments
+    <>.seq   Sequence file.  The layout of the elements
+    <>.str   Strength files. The strength or currents of the elements - depends on operation mode.
+    <>.dbx   Aperture file.  The apertures of the vacuum chambers.
+    <>.madx  MADX     files. Set-up of a particular operation mode.
+
+ Display plot (in the /out directory):  >gv ad01.eps
+
+
+ NB! The extension for the MADX files is <>.madx and not <>.mad.
+     The reason is that when the files are read via the web, the
+     .mad extension is taken as Microsoft Access module and not
+     as a text file. By using .madx extension, the files are inter-
+     preted as text files on the web.
+

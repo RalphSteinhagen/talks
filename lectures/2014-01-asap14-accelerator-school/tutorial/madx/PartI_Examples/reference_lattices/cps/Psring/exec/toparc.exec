@@ -1,0 +1,13 @@
+/* Send copy of file to PaRC                              T.Risselada */
+/* to be typed in PREFIX area of FILELIST                             */
+/*                                                                    */
+/* Please make a private copy of this file with a short name          */
+/*                                                                    */
+/* N.B.:   nickname "PB" must exist in file MYF NAMES                 */
+/*         (see example in MYF SPECIMEN)                              */
+/* ------------------------------------------------------------------ */
+ 
+arg fn ft fm
+ 
+'EXEC TO PB' fn ft fm
+exit

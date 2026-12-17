@@ -1,0 +1,26 @@
+ 
+Le disque PSRING contient les EXECs suivants:
+ 
+execname  action
+ 
+ARC      :  archive ou de-archive des fichiers
+BONSOIR  :  communications, news, courrier recu etc.
+CALC     :  calculatrice (execute CALC exec sur LEP-disk)
+CANC     :  annule votre dernier BATCH job
+COMPILE  :  editer, compiler et executer un programme en FORTRAN
+F        :  montre filelist d'autres disques ou utilisateurs
+MEV,MEVC :  conversion MeV <===> MeV/c
+GEV,GEVC :  conversion GeV <===> GeV/c
+PAGE     :  imprime un texte, avec possibilite de mise en pages
+PP       :  donne numero de telephone d'apres group NAMES file
+RUNEX    :  programme la touche PFK10 pour passer MAD, MAGNET, POISSON,
+            SCEPTRE, ORBCOR, GKSTV, SGML, TEX etc.
+RUNMETAF :  plots graphiques (GKS) sur terminal et imprimante 3812
+RUNTEX   :  preparer un texte avec TEX
+SG       :  preparer un texte avec accents francais pour SGML
+SPAT     :  creation d'un minidisque temporaire
+TO       :  envoie un fichier a un autre disk ou un autre utilisateur VM
+ 
+La commande 'HELP execname' donne une description de chaque EXEC.
+ 
+ 

@@ -1,0 +1,52 @@
+/* LALICE: la liste des publications.............JYH*/
+ Xnam = "ALICE"
+ B  =  ''; A = ''; W = ''; K = ''; E = ''; TV = 'V'
+/*DEFAULTS_SUPPORTED*/
+ Address 'COMMAND'
+"GLOBALV SELECT *EXEC GET" Xnam
+ Xdf = "VALUE"(Xnam)
+ PARSE VAR Xdf "\" B "\" A "\" W "\" K "\" E "\"
+ 
+ store_mode = "TYPEMODE"('HT')
+ 
+ Do Forever
+   "IOS3270" Xnam "PANEL * ;SCREEN ( CLEAR"
+      Select
+         When iosk = 'PF01'   Then do
+            Call Runt
+            Iterate
+            End
+         When iosk = 'PF03'   Then do
+             Lvr = '\'||B||'\'||A||'\'||W||'\'||K||'\'||E||'\'
+            "GLOBALV SELECT *EXEC SETPL" Xnam Lvr
+             Return
+             End
+      Otherwise Iterate
+ r1 = ''; r2 = ''
+ End
+/*.............................................*/
+RUNT:
+  z  = ''
+  c  = 'EXEC XTELL QALICE@VXLIB  base'
+  if B  = ''  then    B  = 'PREP'
+  if B ^= ''  then    c  = c B';f'
+  if A ^= ''  then do
+                      if B = 'PREP' then c = c 'wau='A'?'
+                      if B = 'BOOK' then c = c 'bau='A'?'
+                      z  = 'and '
+                   end
+  if W ^= ''  then do
+                      c  = c' 'z'wti='W'?';  z = 'and '
+                   end
+  if K ^= ''  then do
+                      c  = c' 'z'kw='K'?' ;  z = 'and '
+                   end
+  if E ^= ''  then do
+                      c  = c' 'z'exp='E'?';  z = 'and '
+                   end
+  c  = c';show'
+  if TV = 'V' then c  = c' f'
+  r1 = '          .....Results from search will be mailed to you......'
+  r2 = '               Zero result leads to incorrect output list'
+  c
+return

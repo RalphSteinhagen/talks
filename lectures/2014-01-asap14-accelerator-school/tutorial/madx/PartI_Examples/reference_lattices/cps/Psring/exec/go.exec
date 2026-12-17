@@ -1,0 +1,105 @@
+/* GOne (hold                                             T. Risselada */
+/* and propose / edit default message                                  */
+/*                                                                     */
+/* calling syntax:                                                     */
+/*                                                                     */
+/*     GO <message>                                                    */
+/* or                                                                  */
+/*     GO <number_of_minutes>                                          */
+/* ------------------------------------------------------------------- */
+address command
+gonefile = 'GONE DISPLAY A1'
+'CLRSCRN'
+ 
+ 
+parse arg mygone '(' opt
+mygone = strip(mygone)
+ 
+ 
+/* replace abbreviations */
+if mygone = 'M' | mygone = 'm' then mygone = 'to Main Control Room 6677'
+if mygone = 'C' | mygone = 'c' then mygone = 'for coffee'
+if mygone = 'L' | mygone = 'l' then mygone = 'for lunch'
+ 
+ 
+/* argument is a number:  GONE for ... minutes */
+if length(mygone) < 4 & mygone >  0  then do
+    hh = substr(TIME(),1,2)
+    mm = substr(TIME(),4,2)
+ 
+    if mygone > 9 then do
+        /* round off to 5 minutes */
+        m1 = substr(mm,1,1)
+        m2 = substr(mm,2,1)
+ 
+        if m2 >  7 then m1 = m1 + 1
+        if m2 <  3 then m2 = 0
+        if m2 >  7 then m2 = 0
+        if m2 >  0 then m2 = 5
+ 
+        mm = m1''m2
+    end
+ 
+    mm = mm + mygone
+ 
+    do while mm > 59
+        hh = hh +1
+        mm = mm - 60
+    end
+ 
+    if mm < 10 then mm = '0'mm
+    if hh > 23 then hh = hh - 24
+    mygone = 'away, I expect to be back around' hh':'mm
+end
+ 
+/*!NEWPAGE*/
+ 
+/* no message is specified:  propose default message */
+if mygone = ''  then do
+    def = 'yes'
+    'GLOBALV SELECT *EXEC GET MYGONE'
+    if mygone = ''  then mygone = "I'll be back in a minute"
+end
+else def = ''
+ 
+ 
+if opt ^= 'NOASK' then do
+   say;say 'The following message will be left behind when you are GONE:'
+   say;say '     GONE' mygone;say;say;say
+end
+ 
+ 
+/* propose default message to be edited  */
+if def = 'yes' then do
+    pop = 'CPUSH'('PFK')
+    'CP SET PF6' mygone
+    say 'Type new message (or press PF6 to edit present message)';say
+    say '     or RETURN to keep present message        ========>';say
+    parse pull yn
+ 
+    if yn = '' then say mygone
+ 
+    else do    /* update default message in LASTING GLOBALV */
+        say;say
+        'GLOBALV SELECT *EXEC SETPL MYGONE' yn
+    end
+ 
+    pop = 'CPOP'('PFK')
+end
+ 
+ 
+if opt ^= 'NOASK' then do
+    say;say 'Your terminal will now be disconnected.'
+    say;say '     O.K. ?    type Y / N      (RETURN = yes)       ======>'
+    pull yn;yn = strip(yn);yn = substr(yn,1,1)
+    if yn = 'N' then exit
+end
+ 
+'CLRSCRN'
+'CP QUERY TIME'
+say;say;say
+'EXECIO 1 DISKW' gonefile 1 '(FINIS STRING' mygone
+'EXEC ACTITEST EXEC GONE (HOLD' mygone
+ 
+ 
+exit

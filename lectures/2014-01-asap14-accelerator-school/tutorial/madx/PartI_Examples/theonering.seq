@@ -1,0 +1,78 @@
+// demo sequence file -- may have some resemblance with CERN-SPS lattice
+// Note: use of _thick_ lenses!
+circum           = 6912.0;     // define the total length
+ncell            = 108;        // define number of cells
+nSextupolesCells = 2;          // define number of cells with sextupoles
+lcell            = circum/ncell;
+
+
+lengthBPM        = 0.1;
+lengthQuad       = 1.0;
+lengthSextupole  = 1.0;
+lengthMB         = 0.9*0.5*lcell - lengthQuad-lengthSextupole-lengthBPM;    // two bends per cell, 90% fill factor
+
+// some generic field strength
+angleMB     = 2.0*pi/(2*ncell); // fixed, we want a circular accelerator
+KQF         = +4.36588E-02;
+KQD         = -4.36952E-02;
+KSF         = +0.02;
+KSD         = -0.04;
+
+// all magnets as multipoles
+MB:  SBEND, l=lengthMB, angle= angleMB;   // equivalent to: MB: multipole, l=lengthMB, knl := {angleMB};
+MQF: QUADRUPOLE, L=lengthQuad, K1 := KQF; // equivalent to: MQF: multipole, knl := {0.0, KQF};
+MQD: QUADRUPOLE, L=lengthQuad, K1 := KQD; // equivalent to: MQD: multipole, knl := {0.0, KQD};
+MSF: multipole, knl := {0.0, 0.0, KSF};
+MSD: multipole, knl := {0.0, 0.0, KSD};
+BPM: MONITOR;
+
+
+// sub-sequence declaration
+cellIndex = 0; // use 'C' type counting: first cell is '0', last is 'ncell-1'
+cell_start := cellIndex*lcell;        // note use of ':='
+cell_mid   := cell_start+0.5*lcell;   // note use of ':='
+cell_end   := cell_start+1.0*lcell;   // note use of ':='
+
+//FODO cell without sextupoles
+FoDo1: SEQUENCE, REFER=ENTRY, L=lcell;
+  BPM: BPM,      at = 0.0*lcell;
+  MQF: MQF,      at = 0.0*lcell +1.0*lengthBPM;
+  MB:  MB,       at = 0.0*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole;
+    
+  BPM: BPM,      at = 0.5*lcell;
+  MQD: MQD,      at = 0.5*lcell +1.0*lengthBPM;
+  MB:  MB,       at = 0.5*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole;
+ENDSEQUENCE;
+
+//FODO cell with sextupoles
+FoDo2: SEQUENCE, REFER=ENTRY, L=lcell;
+  BPM: BPM,      at = 0.0*lcell;
+  MQF: MQF,      at = 0.0*lcell +1.0*lengthBPM;
+  MSF: MSF,      at = 0.0*lcell +1.0*lengthBPM +1.0*lengthQuad;
+  MB:  MB,       at = 0.0*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole;
+    
+  BPM: BPM,      at = 0.5*lcell;
+  MQD: MQD,      at = 0.5*lcell +1.0*lengthBPM;
+  MSF: MSF,      at = 0.5*lcell +1.0*lengthBPM +1.0*lengthQuad;
+  MB:  MB,       at = 0.5*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole;
+ENDSEQUENCE;
+
+
+// SEQUENCE declaration;
+
+TheOneRing: SEQUENCE, REFER=ENTRY, L=circum;
+  cellIndex = 0;
+  while (cellIndex < (ncell-nSextupolesCells)) {
+    value, cell_end; value, cellIndex; value, circum; value, lengthMB;
+    FoDo1, at = cell_start;
+    cellIndex = cellIndex + 1;
+  } 
+
+  // cells with sextupoles
+  while (cellIndex < ncell) {
+    print, text="added cell with sextupoles";
+    FoDo2, at = cell_start;
+    cellIndex = cellIndex + 1;
+  }
+
+ENDSEQUENCE;

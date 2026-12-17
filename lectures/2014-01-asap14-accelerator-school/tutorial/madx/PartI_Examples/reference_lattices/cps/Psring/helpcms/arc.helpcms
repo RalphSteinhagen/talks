@@ -1,0 +1,17 @@
+ARC exec                                                     T. Risselada
+-------------------------------------------------------------------------
+ 
+Utile quand on  commence a manquer d'espace sur son  (ses) disque(s).  On
+peut  creer une  copie  d'un fichier  dans les  archives  VM, apres  quoi
+l'original (sur disque) peut etre efface.
+ 
+La PREFIX-commande:
+                     'ARC'
+tapee devant un fichier dans FILELIST  cree une copie du fichier dans les
+archives.
+ 
+La commande:
+                     'ARC'
+montre la  liste des fichiers mis  en archive et offre  la possibilite de
+les purger ou de les rappeler en utilisant les touches PFK.
+ 

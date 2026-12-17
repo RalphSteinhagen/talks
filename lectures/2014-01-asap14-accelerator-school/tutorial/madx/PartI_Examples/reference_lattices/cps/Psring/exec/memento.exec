@@ -1,0 +1,122 @@
+/* computerized agenda                                    T. Risselada */
+/* reads files 'MEMENTO NOTE' on A and PSRING disks                    */
+/*                                                                     */
+/* type: 'MEMENTO n'     (default n = 3)                               */
+/* to display agenda items during n days until their nominal date      */
+/*                                                                     */
+/* 'MEMENTO *' displays all messages                                   */
+/*                                                                     */
+/* 'MEMENTO'  displays agenda and calls PROFILE NEWS                   */
+/* ------------------------------------------------------------------- */
+ 
+/* statistics: is anybody using this program ?  */
+program = 'memento'
+myuser = 'LHCRING'
+'EXECIO 1 CP (SKIP VAR rc STRING Q' myuser
+if rc = 0 then 'CP MSG' myuser '*'upper(program)
+ 
+arg number
+ 
+if number = '' then do
+    prof = 'YES'
+    number = 3
+end
+else prof = ''
+ 
+if number = '*' then do
+    number = 0
+    all = 'ALL'
+    next = ''
+end
+else do
+    all   = ''
+    next = 'concerning the next' number 'days'
+end
+ 
+pm = 'QFILE'('PSRING NAMES','FMODE')
+push 'FFILE MEMENTO TEMP A0'
+ 
+if 'FEXIST'('MEMENTO NOTE A') then push 'GET MEMENTO NOTE A'
+else do
+    'COPYFILE MEMENTO SPECIMEN * MEMENTO NOTE A'
+    say 'file MEMENTO NOTE A created'
+    say 'you may use this file to enter your personal agenda:';say
+end
+set cmstype HT
+'XEDIT MEMENTO NOTE' pm
+set cmstype RT
+found = ''
+ 
+do  i = 0 to number
+    dax = DATE(E)
+    weekday = DATE(W)
+    parse upper var dax dd '/' mm '/' yy
+    day = XDATE(E,dax,C)
+    tim = TIME()
+    lline = 'your agenda items' next 'are:'
+    day = day +i
+    call READMEM
+end
+ 
+if found = 'found' then do
+    say; say copies('-',80)
+end
+else do
+    say; say 'No items in MEMENTO NOTE valid for today' weekday dax
+    say copies('-',80); say
+end
+ 
+'ERASE MEMENTO TEMP A'
+say 'type "YES" if you wish to update your agenda,';say
+say 'if not press ENTER or RETURN       =========>'
+pull yn
+if substr(yn,1,1) = 'Y' then 'XEDIT MEMENTO NOTE'
+if rc = 3 then exit
+ 
+if prof = 'YES' then do
+    if yn = '3' then exit
+    say;say "une seconde, je regarde s'il y a des nouvelles fraiches";say
+    if yn = '6' then action = 'EXEC PROFILE ALLNEWS'
+    else             action = 'EXEC PROFILE NEWS'
+    'EXEC ACTITEST' action
+end
+ 
+exit
+ 
+READMEM:
+eof=''
+'EXECIO 1 DISKR MEMENTO TEMP A 1'
+parse pull headerline
+do while eof = ''
+    'EXECIO 1 DISKR MEMENTO TEMP A'
+    if rc ^= 0 then eof = 'eof'
+    else do
+        parse pull dat message
+        parse upper var dat df'/'mf'/'yf
+        if mf = '**' then do
+            if df > 3 then dat = df'/'mm'/'yy
+            else dat = df'/'mm+1'/'yy
+        end
+ 
+        mesday = XDATE(E,dat,C)
+        meswday = substr(XDATE(E,dat,W),1,9,' ')
+        if df = '**' then mesday = -1
+        if df = '**' then dat = '********'
+        if mesday = '' then dat     = ''
+        if mesday = '' then message = ''
+        doit = 'no'
+        if mesday = day | all    = 'ALL' then doit = 'yes'
+        if i      = 0   & mesday = -1    then doit = 'yes'
+        if doit = 'yes' then do
+            if found = '' then do
+                'CLRSCRN'
+                say 'MEMENTO:   today is' weekday dax', time is' tim
+                say '          ' lline
+                say copies('-',80);say
+            end
+            found = 'found'
+            say meswday dat ' ' message
+        end
+    end
+end
+return

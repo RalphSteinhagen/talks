@@ -1,0 +1,1 @@
+/*   */ arg fn ft fm;'EXEC F *' ft substr(fm,1,1);exit

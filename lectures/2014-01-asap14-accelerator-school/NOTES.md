@@ -23,4 +23,15 @@ January 2014, ASAP'14 Australian Synchrotron, Melbourne, Australia · Ralph J. S
 - Introduction to the Scientific Method: ([slides](https://github.com/RalphSteinhagen/talks/releases/download/2014/ASAP14_ScientificMethod.odp), [pdf](https://github.com/RalphSteinhagen/talks/releases/download/2014/ASAP14_ScientificMethod.pdf))
 - Introduction to the Scientific Method - Tutorial: ([slides](ASAP14_ScientificMethod_Tut.odp), [pdf](ASAP14_ScientificMethod_Tut.pdf))
 
+## Tutorial material
+
+- MAD-X: [`tutorial/madx/`](tutorial/madx/) — the tutorial's example scripts, sequences and reference lattices, the manual and primer, and the MAD-X executables and sources.
+  Over 10 MB, as release assets: [`ASAP14_MADX_PartII_Examples_madx`](https://github.com/RalphSteinhagen/talks/releases/download/2014/ASAP14_MADX_PartII_Examples_madx), [`ASAP14_MADX_bin_madx-linux32`](https://github.com/RalphSteinhagen/talks/releases/download/2014/ASAP14_MADX_bin_madx-linux32), [`ASAP14_MADX_bin_madx-linux32-dev`](https://github.com/RalphSteinhagen/talks/releases/download/2014/ASAP14_MADX_bin_madx-linux32-dev), [`ASAP14_MADX_bin_madx-linux64`](https://github.com/RalphSteinhagen/talks/releases/download/2014/ASAP14_MADX_bin_madx-linux64), [`ASAP14_MADX_bin_madx-macosx64`](https://github.com/RalphSteinhagen/talks/releases/download/2014/ASAP14_MADX_bin_madx-macosx64), [`ASAP14_MADX_bin_madx-macosx64-dev`](https://github.com/RalphSteinhagen/talks/releases/download/2014/ASAP14_MADX_bin_madx-macosx64-dev), [`ASAP14_MADX_bin_madx-src.tgz`](https://github.com/RalphSteinhagen/talks/releases/download/2014/ASAP14_MADX_bin_madx-src.tgz).
+- Beam signals as sound, BBQ examples: [`tutorial/bbq/`](tutorial/bbq/).
+- Pictures: [`tutorial/pictures/`](tutorial/pictures/).
+- Students' projects: [`students-projects/`](students-projects/).
+  Over 10 MB, as release assets: [`ASAP14_StudentsProjects_ASAPTalk_WineAccelerator_KaitlinPaulTom.pdf`](https://github.com/RalphSteinhagen/talks/releases/download/2014/ASAP14_StudentsProjects_ASAPTalk_WineAccelerator_KaitlinPaulTom.pdf), [`ASAP14_StudentsProjects_GRAPE2_Accelerator.mp4`](https://github.com/RalphSteinhagen/talks/releases/download/2014/ASAP14_StudentsProjects_GRAPE2_Accelerator.mp4), [`ASAP14_StudentsProjects_cantenna_VID_20140123_190722.mp4`](https://github.com/RalphSteinhagen/talks/releases/download/2014/ASAP14_StudentsProjects_cantenna_VID_20140123_190722.mp4).
+
+Over 20 MB, and not included: `2012-10-05_fill3133_LHC_sound_extract.mp3` (53 MB), `Accelerator_ramping.MOV` (60 MB).
+
 Licence: [CC-BY-NC-4.0](https://creativecommons.org/licenses/by-nc/4.0/) unless noted; third-party logos and pictures keep their owners' terms.

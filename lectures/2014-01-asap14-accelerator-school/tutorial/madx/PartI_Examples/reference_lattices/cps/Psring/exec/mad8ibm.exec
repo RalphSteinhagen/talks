@@ -1,0 +1,215 @@
+/* EXEC to execute MAD version 8 on the IBM               T. Risselada */
+/*                                                                     */
+/* Variables 'problem' and 'scratch' are used by the MAD program:      */
+/*      CALL file input is read from file:   problem name scratch      */
+/*      TAPE output will be written to file: problem .... scratch      */
+/* ------------------------------------------------------------------- */
+signal on novalue
+address command
+ 
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* general defaults, file names and disks                              */
+/* ------------------------------------------------------------------- */
+ 
+ 
+dict      = 'MAD8'            /* MAD command dictionary                */
+module    = 'MAD8X'           /* MAD module without plotting           */
+ 
+maddisk   = 'MAD'             /* contains MAD module and dictionary    */
+main      = 'A'               /* main disk                             */
+scratch   = 'F'               /* temporary disk                        */
+any       = '*'               /* no disk specified                     */
+ 
+ 
+parse upper arg fileid '(' opt
+parse var fileid fn problem fm
+problem = strip(problem)
+ 
+ 
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* define scratch disk                                                 */
+/* ------------------------------------------------------------------- */
+ 
+if opt  = 'BATCH' then do
+    'ACCESS 291 B'
+    'EXEC GIME LHCRING L (QUIET'
+    scratch  =  main
+    fm       = 'A'            /* main input file is SENT in BATCH mode */
+end
+ 
+else if 'QDISK'(scratch,'ACCESSED') = 0 then 'EXEC GIME 40' scratch
+ 
+ 
+'EXEC EXTEST'
+pull test
+ 
+/* make temporary copy of MAD MADSAVE */
+if 'FEXIST'('MAD MADSAVE' main) then
+    'COPYFILE MAD MADSAVE' main 'OLDMAD MADSAVE' scratch '(REPLACE'
+ 
+/*!NEWPAGE*/
+ 
+/* ------------------------------------------------------------------- */
+/* check that 16 MegaBytes of storage are available                    */
+/* ------------------------------------------------------------------- */
+ 
+mega = 32
+'QUERY STORAGE (STACK'
+ 
+pull sto1 '=' storsize 'M'
+if storsize < mega then do
+    'CLRSCRN';say
+    say '    MAD requires' mega'M of storage. ',
+            'Your present virtual storage is' storsize'M.';say
+    say '    Type :'
+    say '              "DEFI STORAGE 'mega'M"';say
+    say '              "SET  MACHINE XC'      ;say
+    say '    and :'
+    say '              "DIRM STORAGE 'mega'M"';say
+    say '              "DIRM MACHINE XC'      ;say
+    say '    and try again';say
+    xx = 'DOCONS'('HOLD')
+    exit
+end
+'DROPBUF'
+ 
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* Insert filetype in CALL commands (if not specified), so as to be    */
+/* compatible with earlier versions. Copy input to MAD INPUT$.         */
+/*                                                                     */
+/* MAD8 reads all input files in VARIABLE FORMAT.  CALL files do no    */
+/* longer have to be copied.                                           */
+/* ------------------------------------------------------------------- */
+ 
+if fm ^= '' then do
+    if substr(problem,1,3) = 'MAD' then ft = 'MAD'
+    else do
+        ft = problem
+        problem = 'MAD'
+    end
+ 
+    if test = 0 then push 'FFILE' problem 'INPUT$' scratch
+    push 'CALLS'
+    push 'CHANGE /jobjob/'fn'/ 3 1'
+    push 'TOP'
+    push 'SET MSGM OFF'
+    'XEDIT' fn ft fm
+    if rc ^= 0 then do
+        if 'FEXIST'('MAD OUTPUT   A') then 'ERASE MAD OUTPUT   A'
+        if 'FEXIST'('MAD MADECHO  F') then 'ERASE MAD MADECHO  F'
+        exit
+    end
+ 
+    /* private editing of job file */
+    'EXEC MYMADCRA' problem 'INPUT$' scratch
+    if rc ^= 0 then exit
+end
+ 
+else problem = 'MAD'                                /* interactive run */
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* link to MAD (module and dictionary) disk                            */
+/* ------------------------------------------------------------------- */
+ 
+'EXEC GIME' maddisk '(STACK QUIET'
+if rc = 0 then pull madid .
+else madid = '0'
+'DROPBUF'
+ 
+/*!NEWPAGE*/
+ 
+/* ------------------------------------------------------------------- */
+/* FILEDEFinitions                                                     */
+/* ------------------------------------------------------------------- */
+ 
+'FILEDEF * CLEAR'
+ 
+/* input */
+'FILEDEF 5        DISK' problem 'INPUT$'   scratch '(RECFM U'
+'FILEDEF DICT     DISK' dict    'DICT'     any     '(RECFM U'
+ 
+/* output */
+'FILEDEF PRINT    DISK' problem 'OUTPUT'   main    '(RECFM VBA LRECL 137'
+'FILEDEF 6        DISK' problem 'MADECHO'  scratch '(RECFM VBA LRECL 137'
+'FILEDEF METAFILE DISK' problem 'METAFILE' scratch '(RECFM F LRECL  80'
+'FILEDEF TABLE    DISK' problem '$TABLE$'  scratch '(RECFM F LRECL 2048',
+                                                   ' XTENT 1000'
+ 
+/* interactive run */
+if fn = '' then do
+     say '           input will be read from terminal';say
+    'FILEDEF 5    TERMINAL'
+    'FILEDEF 6    TERMINAL'                        '(LRECL 133'
+end
+ 
+ 
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* start MAD8 module                                                   */
+/* ------------------------------------------------------------------- */
+ 
+say time() '  MAD8 running';say
+ 
+ 
+if test = 0 then do
+    if 'FEXIST'('MAD OUTPUT   A') then 'ERASE MAD OUTPUT   A'
+    if 'FEXIST'('MAD MADECHO  F') then 'ERASE MAD MADECHO  F'
+    if 'FEXIST'('MAD METAFILE F') then 'ERASE MAD METAFILE F'
+    if fm ^= '' then 'SET CMSTYPE HT'
+ 
+    'EXEC CERNLIB'
+    'SET CMSTYPE RT'
+    'MAD8X'
+ 
+end
+ 
+else say 'MAD8X'
+ 
+say time() '  MAD8 finished'
+ 
+/*!NEWPAGE*/
+ 
+/* ------------------------------------------------------------------- */
+/* group output files and clean up                                     */
+/* ------------------------------------------------------------------- */
+ 
+'EXEC DROP' madid '(QUIET'
+if 'FEXIST'(problem 'OUTPUT' main) | fn = '' then rrcc = 0
+else rrcc = 4
+ 
+if 'FEXIST'('MAD SAVE' scratch) then do
+   'COPYFILE MAD SAVE' scratch 'MAD MADSAVE' main '(REPLACE'
+   'ERASE    MAD SAVE' scratch
+end
+ 
+if fm ^= '' then do
+    'ERASE' problem 'INPUT$' scratch
+ 
+    /* append INPUT to OUTPUT, inserting CC characters */
+    push '1-80 2'
+    'COPYFILE' fn 'MAD' fm problem 'OUTPUT' main ,
+    '(APPEND NOPROMP SPECS FROM 1 FOR 1 FILL 1'
+ 
+    push '1-80 2'
+    'COPYFILE' fn 'MAD' fm problem 'OUTPUT' main ,
+    '(APPEND NOPROMP SPECS FROM 2'
+end
+ 
+'DROPBUF'
+'FILEDEF * CLEAR'
+ 
+ 
+ 
+exit rrcc
+ 
+/*  -----------------------------------------------------------------  */
+/*  end MAD8IBM                                                        */
+/*  -----------------------------------------------------------------  */

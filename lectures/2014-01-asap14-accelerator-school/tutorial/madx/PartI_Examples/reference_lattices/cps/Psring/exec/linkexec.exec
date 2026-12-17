@@ -1,0 +1,42 @@
+/* call YYY exec on XXX disk with options ZZZ             T. Risselada */
+/* ------------------------------------------------------------------- */
+ 
+arg execname list '/' disk '\' options
+ 
+disk = strip(disk)
+if disk = 'LEP' then disk = 'PMG 195'
+drop = ''
+mode = ''
+ 
+/* try to link to XXX disk anyway */
+'EXEC GIME' disk '(STACK QUIET' options
+if rc = 0 then do
+    pull mode rest
+    drop = 'DROP'
+end
+else do
+    xx = 'DOCONS'('HOLD')
+    'EXEC GIME' disk '(' options
+end
+'DROPBUF'
+ 
+if  mode = '' then do
+    /* new link fails; let's hope disk was already linked */
+    if 'FEXIST'(execname 'EXEC') then
+    mode = 'QFILE'(execname 'EXEC','FMODE')
+    else do
+         xx = 'DOCONS'('HOLD')
+        say 'Exec' execname 'not found'
+         exit
+    end
+    mode = substr( mode,1,1)
+end
+ 
+/* execute exec from disk */
+'EXECLOAD' execname 'EXEC' mode
+'EXEC' execname list
+'EXECDROP' execname 'EXEC'
+ 
+ 
+if drop = 'DROP' then 'EXEC DROP'  mode '(QUIET'
+exit

@@ -1,0 +1,118 @@
+// demo Chasman-Green Double Bend Achromat Lattice
+// Note: use of _thick_ lenses!
+ncell            = 4;            // define number of cells
+lcell            = 15;           // define length of cell
+circum           = lcell*ncell;  // total length
+
+
+lengthInsertion  = 5;
+lengthBPM        = 0.1;
+lengthQuad       = 0.2;
+lengthBend       = 2.0;
+bendSeparation   = 1.5;
+quadSpacing      = 1.0;
+lengthSextupole  = 0.1;
+angle            = 2*PI/(2*ncell);
+
+// some generic field strength
+// initial starting values:
+/*
+KQ1         = +1.22e0; //6e-1
+KQ2         = -0.71e0; //5e-1
+KQ3         = +2.4171875e0; //4e-1
+*/
+
+// one possible solution for bendSeparation=1.5
+KQ1         = +1.22e0; //6e-1
+KQ2         = -0.71e0; //5e-1
+KQ3         = +2.4171875e0; //4e-1
+
+// one possible solution for bendSeparation=7 & lcell = 20
+/*
+KQ1         = +1.186366008;
+KQ2         = -0.6692188971;
+KQ3         = +2.308886463;
+*/
+
+KSF         = +0.0;
+KSD         = -0.0;
+
+//KMBQ = 1e-2;
+
+if (1==1) {
+    // thick lenses
+    MB1: RBEND, L=lengthBend, ANGLE := angle;
+    MB2: RBEND, L=lengthBend, ANGLE := angle;
+    MQ1: QUADRUPOLE, L=lengthQuad, K1 := KQ1;
+    MQ2: QUADRUPOLE, L=lengthQuad, K1 := KQ2;
+    MQ3: QUADRUPOLE, L=lengthQuad, K1 := KQ3;
+} else {
+    // thin lenses
+    MB1: multipole, knl := {angle, 0.0, 0};
+    MB2: multipole, knl := {angle, 0.0, 0};
+    MQ1: multipole, knl := {0.0, KQ1};
+    MQ2: multipole, knl := {0.0, KQ2};
+    MQ3: multipole, knl := {0.0, KQ3};
+}
+MSF: multipole, knl := {0.0, 0.0, KSF};
+MSD: multipole, knl := {0.0, 0.0, KSD};
+BPM: MONITOR;
+
+
+// sub-sequence declaration
+cellIndex = 0; // use 'C' type counting: first cell is '0', last is 'ncell-1'
+cell_start := cellIndex*lcell;        // note use of ':='
+cell_mid   := cell_start+0.5*lcell;   // note use of ':='
+cell_end   := cell_start+1.0*lcell;   // note use of ':='
+cell_centre   := lcell/2;
+
+
+//DBA cell with sextupoles
+DBACell: SEQUENCE, REFER=CENTRE, L=lcell;
+  CELL_START:MARKER at=0.0;  
+
+  MQ1: MQ1,       at = 0.0*lcell+lengthInsertion/2+lengthQuad/2;
+  MQ2: MQ2,       at = 0.0*lcell+lengthInsertion/2+lengthQuad/2+quadSpacing;
+  
+
+
+  MSD: MSD,       at := cell_centre-bendSeparation/2-lengthBend-lengthSextupole/2;
+  MB1: MB1,       at := cell_centre-bendSeparation/2-lengthBend/2;
+
+  MSF: MSF,       at = cell_centre - 0.5*lengthQuad - 0.5*lengthSextupole;
+  MQ3: MQ3,       at = cell_centre;
+  MSF: MSF,       at = cell_centre + 0.5*lengthQuad + 0.5*lengthSextupole;
+
+  
+  MB2: MB2,       at := cell_centre+bendSeparation/2+lengthBend/2;
+  MSD: MSD,       at := cell_centre+bendSeparation/2+lengthBend+lengthSextupole/2;
+  
+  MQ2: MQ2,       at = 1.0*lcell-lengthInsertion/2-lengthQuad/2-quadSpacing;
+  MQ1: MQ1,       at = 1.0*lcell-lengthInsertion/2-lengthQuad/2;
+
+  CELL_END:MARKER at=lcell;
+ENDSEQUENCE;
+
+
+DBACellSub: SEQUENCE, REFER=CENTRE, L=lcell;
+  CELL_START:MARKER at=0.0;
+  MB1: MB1,       at := cell_centre-bendSeparation/2-lengthBend/2;
+
+  MQ3: MQ3,       at = cell_centre;
+
+  MB2: MB2,       at := cell_centre+bendSeparation/2+lengthBend/2;  
+  CELL_END:MARKER at=lcell;
+ENDSEQUENCE;
+
+
+
+// SEQUENCE declaration;
+
+DABRing: SEQUENCE, REFER=ENTRY, L=circum;
+  cellIndex = 0;
+  while (cellIndex < ncell) {
+    DBACell, at = cell_start;
+    cellIndex = cellIndex + 1;
+
+  }
+ENDSEQUENCE;

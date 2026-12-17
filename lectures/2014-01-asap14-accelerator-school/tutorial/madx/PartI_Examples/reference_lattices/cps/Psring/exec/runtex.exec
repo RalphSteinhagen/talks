@@ -1,0 +1,127 @@
+/* text processsing with TEX                              T. Risselada */
+/* To be called with PF10 on files with type = 'TEX'                   */
+/* ------------------------------------------------------------------- */
+parse value '0 0 0' with linenumber lf cf
+ 
+arg fileid '(' opt
+parse var fileid fn .
+ 
+if 'QDISK'('F','ACCESSED') = 0 then 'GIME 40 F'
+ 
+ 
+'EXECIO 1 DISKR' fileid '1'
+pull line
+if index(line,'!CURSOR') > 54 then
+    parse var line '!CURSOR' linenumber lf cf .
+ 
+parse var line with . 'GIME' user .
+if strip(user) ^= '' then do
+  'EXEC GIME' user '(STACK QUIET'
+  if rc = 0 then pull lmod .
+  else do
+     'DROPBUF'
+     lmod = ''
+  end
+end
+else lmod = ''
+ 
+/*!NEWPAGE*/
+AGAIN:
+ 
+if lf < 1 | cf < 1 then push 'CURSOR CMDLINE'
+else push 'CURSOR FILE' lf cf
+if linenumber > 0 then push 'LOCATE :'linenumber
+ 
+/* set up and label PF keys */
+/* default terminal type */
+'GLOBALV SELECT *EXEC GET RUNMETAF'
+if runmetaf = '' then term = ''
+else parse var runmetaf '\'term'\' .
+ 
+if term = '3270' then line1 = '1 = Help   ',
+          '3 = Quit    5 = Next section    9 = Ghostview    10 = Run TeX'
+else  line1 = '1 = Help    3 = Quit     5 = Next section    10 = Run TeX'
+ 
+push 'SET PF1  LAT'
+push 'SET PF3  TRPF quit'
+push 'SET PF5  GETPAGE'
+push 'SET PF9  TRPF noprint'
+push 'SET PF10 TRPF latex'
+ 
+push 'SET RESERVED -3' 'nohigh'
+push 'SET RESERVED -2' 'nohigh    ' line1
+push 'SET CMDLINE BOT'
+push 'SET CURLINE ON 2'
+ 
+'XEDIT' fileid
+if queued() > 0 then pull runmode linenumber . . lf cf '(' opt
+else runmode = 'QUIT'
+'DROPBUF'
+ 
+runmode    = upper(strip(runmode))
+ 
+if runmode = 'QUIT' then do            /* HERE */
+    'EXECIO 1 DISKR' fileid '1 (FINIS'
+    if rc = 0 then parse pull topline
+    if index(topline,'!CURSOR') > 54 then do
+        topline = substr(topline,1,53) '!CURSOR' linenumber lf cf
+        push 'FILE'
+        push 'INPUT' topline
+        push 'TOP'
+        push 'DELETE 2'
+        push 'TOP'
+        'XEDIT' fileid
+    end
+ 
+    call exit
+end
+ 
+if runmode = 'NOPRINT' then do
+    dviopt = '( NOPRINT'
+    runmode = 'LATEX'
+end
+else dviopt = ''
+ 
+'CLRSCRN'
+'COPYFILE' fileid 'OLD TEX F (REPLACE'
+'EXEC ACTITEST EXEC LATEX' fileid
+rrcc = rc
+if rrcc = 4 then rrcc = 0  /* pas grave */
+ 
+/*!NEWPAGE*/
+/* move scratch files to scratch disk */
+'SET CMSTYPE HT'
+'COPYFILE' fn '  TEXLOG   A = = F ( REPLACE'
+'COPYFILE' fn '  AUX      A = = F ( REPLACE'
+'COPYFILE' fn '  TOC      A = = F ( REPLACE'
+'COPYFILE' fn '  LOF      A = = F ( REPLACE'
+'COPYFILE' fn '  DVI      A = = F ( REPLACE'
+'ERASE'    fn '  TEXLOG   A'
+'ERASE'    fn '  AUX      A'
+'ERASE'    fn '  TOC      A'
+'ERASE'    fn '  LOF      A'
+'ERASE'    fn '  DVI      A'
+'SET CMSTYPE RT'
+'CLRSCRN'
+'CP  SET MSG ON'
+'CP  SET EMSG TEXT'
+ 
+ 
+if rrcc = 0 then 'EXEC RUNDVI' fn 'DVI F' dviopt
+ 
+signal again
+exit
+ 
+ 
+EXIT:
+if strip(lmod) ^= '' then 'EXEC DROP' lmod '(QUIET'
+ 
+QedInt=Queued()
+"QUERY DISK (STACK LIFO"
+Do Queued()-QedInt
+   Pull label . fm . ; fm = substr(strip(fm),1,1)
+   If substr(label,1,3) ="TEX" Then "EXEC DROP" fm "(QUIET"
+   If substr(label,1,3) ="LTX" Then "EXEC DROP" fm "(QUIET"
+End
+ 
+exit 0

@@ -1,0 +1,39 @@
+AUTOMESH EXEC: preparation de donnees pour POISSON    (on SPS group disk)
+-------------------------------------------------------------------------
+ 
+ 
+Preparation des donnees:
+------------------------
+ 
+Pour le maillage automatique du programme POISSON,  le mode d' emploi est
+le suivant :
+ 
+On  ecrit un  fichier  type AUT  (j'ai fait  un  exemple,pour le  format,
+concernant le  profil hyperbolique  d'une unite  PS de  type "F"  avec le
+fichier PSUNITF  AUT qui se  trouve sur le  disque du groupe  PSRING), en
+utilisant:
+ 
+              POINT NLINE   = 1     pour un  segment de droite
+              POINT NLINE   = 2     pour un  arc de cercle
+              POINT NLINE   = 3     pour un  arc d' hyperbole
+              POINT NLINE   = 0     pour le dernier point d'une ligne
+ 
+              REGION NUMBER = 0     pour la derniere region
+ 
+Execution:
+----------
+Dans le FILELIST on positionne le curseur devant le fichier ..  AUT et on
+appuie sur  le PFK  10 ("RUN").   Si le disque  PSRING n'est  pas attache
+automatiquement par  le PROFILE EXEC (PFK  10 = 'BROWSE') on  tape RUNAUT
+dans l'espace Cmd.
+ 
+Apres 2 minutes ,  on obtient dans le RDR le fichier de  meme nom mais de
+type  DEF ou le  maillage est  realise, il suffit  de  faire RECEIVE  (au
+raccordement des courbes,  il apparait parfois le message  -TROUBLE- , ou
+bien des  points apparaissent 2 fois  , ces lignes inutiles  doivent etre
+supprimees  pour  l'introduction  de  bonnes donnees  dans  le  programme
+POISSON definitif.
+ 
+Bon succes pour les eventuels utilisateurs !
+ 
+                             Didier Cornuet

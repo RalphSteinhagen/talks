@@ -1,0 +1,323 @@
+/* Fast FIND, FETCH and FILELIST                          T. Risselada */
+/* Helps you to find any file on any disk in the IBM (and elsewhere)   */
+/*                                                                     */
+/* Please do not keep private copies of this EXEC, as the evolution    */
+/* of the VM-CMS environment requires frequent updates.                */
+/*                                                                     */
+/* Parameters: name, type, mode (disk                                  */
+/*                                                                     */
+/* name [and type [and mode]] may be left out (default: *)             */
+/* option: (disk              may be left out (default: A-disk)        */
+/*                                                                     */
+/* 'F' without parameters means FILELIST     *     *     *             */
+/*                                                                     */
+/* mode = 1 or 2 characters means FILELIST of my own disks:            */
+/*      F A2,       F EXEC A                                           */
+/*                                                                     */
+/* mode =     >2 characters means FILELIST of user 'mode':             */
+/*      F RISS,     F RISS (192                                        */
+/*                                                                     */
+/* type = '='  prints list of LINKS to a minidisk:                     */
+/*      F = M,      F = RISS                                           */
+/*                                                                     */
+/*                                                                     */
+/* 4 NAMES files are scanned:                                          */
+/* userid NAMES, LHCRING NAMES (LHCRING disk), MYF NAMES (A-disk) and  */
+/* GROUPF NAMES (LHCRING disk)                                         */
+/*                                                                     */
+/* if mode = nickname : filemode = USERID                              */
+/*                      filename = NAM                                 */
+/*                      filetype = TYP                                 */
+/*                      disk nr  = ADDR     (default: 191)             */
+/*                                                                     */
+/* in MYF and GROUPF files it is further possible to specify:          */
+/*                                                                     */
+/*    :NODE.node  calls <EXEC FROMnode name type mode>                 */
+/*                                                                     */
+/*    :LIST.list  calls <EXEC name list>  if name is specified         */
+/*                calls <EXEC FD list>    if name is NOT specified     */
+/*                calls <CP  list>        if name = CP                 */
+/*                calls <CMS list>        if name = CMS                */
+/*                                                                     */
+/* ------------------------------------------------------------------- */
+signal on novalue
+address command
+ 
+parse arg name type mode '(' disk
+ 
+name = strip(name)
+type = strip(type)
+mode = strip(mode)
+ 
+node   = ''
+list   = ''
+modenr = ''
+pers   = ''
+myself = 'XNAME'('USERID')
+ 
+ 
+/*!NEWPAGE*/
+ 
+/* ------------------------------------------------------------------- */
+/* shift parameters (name ---> type ---> mode) from left to right,     */
+/* filling up with '*'                                                 */
+/* ------------------------------------------------------------------- */
+ 
+do while mode = ''
+    mode = type
+    type = name
+    name = '*'
+end
+ 
+ 
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* decode nicknames                                                    */
+/* ------------------------------------------------------------------- */
+ 
+/* if mode is NAMES-nickname: replace by username                      */
+'NAMEFIND :NICK' mode '(STACK FILE' myself 'FILE LHCRING)'
+if rc = 0 then do
+    do i= 1 to queued()
+        pull line
+                parse var line item value
+                if item= ':USERID' then mode = strip(value)
+                if item= ':NAME'   then pers = strip(value)
+                if item= ':NODE'   then node = strip(value)
+                if item= ':LIST'   then list = mode   /* list of names */
+                if item= ':LIST'   then name = 'QBIT'
+    end
+    'DROPBUF'
+end
+ 
+/* if mode = F-nickname: redefine name, type, mode and disk            */
+else do
+    'NAMEFIND :NICK' mode '(STACK FILE MYF FILE GROUPF'
+    if rc = 0 then do
+        do i= 1 to queued()
+            parse pull line
+            parse var line item value
+            if item= ':nam'     then name = strip(value)
+            if item= ':typ'     then type = strip(value)
+            if item= ':userid'  then mode = strip(value)
+            if item= ':addr'    then disk = strip(value)
+            if item= ':node'    then node = strip(value)
+            if item= ':list'    then list = value
+        end
+    end
+    'DROPBUF'
+end
+ 
+/*!NEWPAGE*/
+ 
+/* ------------------------------------------------------------------- */
+/* special cases and exceptions                                        */
+/* ------------------------------------------------------------------- */
+ 
+/* disk is non-numeric: stands for node  */
+if disk ^= '' & disk < 0 then node = disk
+ 
+if node = 'CERNVM' then node = ''
+if mode = myself   then mode = 'A'
+if type = '/'      then type = '='                 /* list links       */
+if type = '?'      then type = '='
+if mode = 'names'  then mode = 'NAMES'
+if mode = 'NAMES'  then type = 'NAMES'             /* avoid QBIT NAMES */
+if mode = 'NAMES'  then mode = '*'
+ 
+if type = '=' then do                              /* avoid Q LINKS P */
+    if mode = 'p' | mode = 'P' then type = '*'
+    if mode = 'q' | mode = 'Q' then type = '*'
+    if mode = 's' | mode = 'S' then type = '*'
+    if mode = 'x' | mode = 'X' then type = '*'
+    if mode = 'y' | mode = 'Y' then type = '*'
+end
+ 
+/* ------------------------------------------------------------------- */
+/* disk = G: link to group disk                                        */
+/* ------------------------------------------------------------------- */
+ 
+if disk = 'G' | disk = 'g' then do
+    if mode = '*' then mode = ''
+    account = 'XACCOUNT'(mode)
+    group   = 'RIGHT'(account,2)
+    mode    = 'PUB'group
+    disk    = '197'
+    node    = ''
+end
+else group  = ''
+ 
+ 
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* node is specified:    execute 'FROM'node name type mode             */
+/* list is specified:    execute name list                             */
+/* ------------------------------------------------------------------- */
+ 
+if node ^= '' | list ^= '' then do
+ 
+    if 'FEXIST'('FROM'node 'EXEC')
+    then action = 'EXEC FROM'node name type mode
+ 
+    else action = 'EXEC QBIT' mode'@'node
+ 
+    if list ^= '' then do
+        if name = '*'   then name = 'FILEDIR'
+        if name = 'CP' | name = 'CMS' then action = name
+        else action  = 'EXEC' name
+    end
+ 
+    'EXEC ACTITEST' action list
+ 
+    exit
+end
+ 
+/*!NEWPAGE*/
+ 
+/* ------------------------------------------------------------------- */
+/* single file or list of files?   look at mode number                 */
+/* ------------------------------------------------------------------- */
+ 
+if index(name||type||mode,'*') > 0 then xed = 0
+else xed = 1
+modenr = substr(mode,2,1)
+if length(mode) > 2 then modenr =   "X"
+ 
+if length(mode) = 2 then do
+    /* modenr = '*' : FILELIST,   modenr = '=' : XEDIT */
+    if modenr = '*' then xed = 0
+    if modenr = '=' then xed = 1
+ 
+    if modenr = '*' | modenr = '=' then do
+        mode = substr(mode,1,1)
+        say 'mode =' mode
+        modenr = ''
+    end
+ 
+    if modenr > 6 then modenr = 'X'             /* invalid mode number */
+end
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* list files on my disk mode                                          */
+/* ------------------------------------------------------------------- */
+ 
+if modenr = '' | modenr ^< 0  then do
+    /* valid mode has 1 letter or 1 letter + 1 digit */
+    if xed = 1 then do
+        trunc = 'QFILE'(name type mode,'LRECL')
+        if trunc > 72  then push 'SOF'
+        action ='XEDIT'
+    end
+    else action = 'EXEC FILELIST'
+ 
+    if type = '=' then do
+        vdev = 'QDISK'(mode,'ADDRESS')
+        'EXEC ACTITEST EXEC QLINKS' vdev mode
+    end
+    else 'EXEC ACTITEST' action name type mode
+ 
+    exit
+end
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* mode has more than 2 characters: is it a userid?   try 'GIME' mode  */
+/* ------------------------------------------------------------------- */
+ 
+disk = strip(disk)
+if disk = '' then disk = '191'
+'EXEC ACTITEST EXEC QBIT' mode
+'EXEC ACTITEST EXEC GIME' mode disk '(STACK QUIET'
+rrcc = rc
+/*!NEWPAGE*/
+ 
+/* ------------------------------------------------------------------- */
+/* mode is a valid userid: list files of user mode                     */
+/* ------------------------------------------------------------------- */
+ 
+if rrcc = 0 then do
+    pull lmode vdev .
+ 
+    /* list LINKS */
+    if type = '=' then 'EXEC ACTITEST EXEC QLINKS' vdev mode
+ 
+    /* XEDIT or FILELIST */
+    else do
+        if xed = 1 then do
+            trunc = 'QFILE'(name type lmode,'LRECL')
+            if trunc > 72 then push 'SOF'
+            'XEDIT' name type lmode
+        end
+ 
+        else do
+            if name ^= '*' | type ^= '$DISPLAY' then
+                'EXEC FILELIST' name type lmode
+        end
+    end
+ 
+    /* diplay message generated by GO .. command    */
+    /* is user mode not logged off or disconnected? */
+    'CP  SET EMSG TEXT'
+    'EXECIO 1 CP (VAR QUE STRING Q USER' mode
+    parse var que . . cn .
+    if cn = 'DSC' | cn = 'logged' then do
+        if 'FEXIST'('GONE DISPLAY' lmode) then do
+            dtime = 'QFILE'('GONE DISPLAY' lmode, 'DATE')
+            time  = substr(dtime,10)
+            dat   = substr(dtime,1,8)
+            day   = 'XDATE'('O',dat,'W')
+            date  = day 'XDATE'('O',dat)
+            'EXECIO 1 DISKR GONE DISPLAY' lmode '1'
+            if rc = 0 then do
+                parse pull line
+                say;say 'On' date 'at' time
+                if strip(pers) = '' then pers = 'user' upper(mode)
+                say '    ' pers 'is GONE "'line'"'
+            end
+        end
+    end
+ 
+    /* show disk LASTMOD time and DROP disk */
+    dtime = 'QDISK'(lmode,'LASTMOD')
+    time  = substr(dtime,10)
+    dat   = substr(dtime,1,8)
+    day   = 'XDATE'('O',dat,'W')
+    date  = day 'XDATE'('O',dat)
+    say;say 'Disk' mode disk 'was last modified on' date 'at' time; say
+    'EXEC DROP' lmode '(QUIET'
+'CP SLEEP 1 SEC'
+end
+ 
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* mode is neither a valid filemode nor a userid                       */
+/* does mode indicate a filetype or filename rather than a filemode?   */
+/* ------------------------------------------------------------------- */
+ 
+else  do
+   /* recover from GIME -  can't find or link to user "mode"           */
+   'DROPBUF'
+ 
+   /* if not LINK problem (rc > 1000), call GIME again to print error  */
+   if rrcc <  1000 then 'EXEC GIME' mode disk '(NONOTICE'
+ 
+   /* if mode is not a user,  could it have been a filetype? */
+   'EXEC FILELIST' type mode '*'
+ 
+   /* if not,  could it have been a filename then? */
+   if rc ^= 0 then 'EXEC FILELIST' mode '* *'
+ 
+   /* I give up; use FIND to search */
+   if rc ^= 0 then 'EXEC XFIND' mode
+end
+ 
+ 
+ 
+/*  -----------------------------------------------------------------  */
+/*  end F EXEC                                                         */
+/*  -----------------------------------------------------------------  */
+exit

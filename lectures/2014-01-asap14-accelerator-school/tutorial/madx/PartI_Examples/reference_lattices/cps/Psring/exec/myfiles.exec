@@ -1,0 +1,13 @@
+/* update FILELIST containing 1 entry for each filetype   T. Risselada */
+/* and dispay FILELIST of all FILELIST files                           */
+/* ------------------------------------------------------------------- */
+arg disk
+if disk = '' then disk = 'A'
+ 
+push 'FFILE' disk'-DISK'
+push 'TYPELIST'
+push 'STYPE'
+'EXEC FILELIST * *' disk
+ 
+'EXEC FILELIST * FILELIST *'
+exit

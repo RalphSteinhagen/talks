@@ -1,0 +1,51 @@
+/* run AUTOMESH                                           T. Risselada */
+/* FORTRAN and EXEC on SPS group disk                                  */
+/* ------------------------------------------------------------------- */
+signal on novalue
+address command
+ 
+arg fn ft fm
+say;say 'RUNAUT exec'
+'COPYFILE' fn ft fm  'TEMP AUT A (RECFM F LRECL 80 REPLACE'
+ 
+/* is SPS disk already linked? */
+drop = ''
+spsm = ''
+if 'FEXIST'('AUTOMESH EXEC') then spsm='QFILE'('AUTOMESH EXEC','FMODE')
+spsm = substr(spsm,1,1)
+ 
+/* link to SPS disk */
+if spsm = '' then do
+  'EXEC GIME PUBSA 197 (STACK QUIET'
+  if rc = 0 then pull spsm rest
+  drop = 'DROP'
+  'DROPBUF'
+end
+ 
+/* create AUTO exec file */
+'EXECIO 10 DISKR AUTOMESH EXEC' spsm
+queue 'FILEDEF 5 DISK TEMP AUT A'
+queue 'FILEDEF 4 DISK ' fn ' DEF A'
+'EXECIO 10 DISKR AUTOMESH EXEC' spsm
+queue "'ERASE * LISTING A'"
+'EXECIO * DISKR AUTOMESH EXEC' spsm  '(FINIS'
+Queue ''                                             /* eof marker */
+'EXECIO * DISKW AUTO EXEC A'             /* save as temporary file */
+'DROPBUF'
+ 
+/* submit */
+say;say 'do you want to run AUTOMESH using datafile' fn ft fm '?'
+say;say 'type Y/N   (RETURN = yes) ========================>';say
+pull yn
+if yn ^= 'N' then do
+    say 'Results will be in your reader in approximately 2 minutes'
+    'EXEC BATCH SUBMIT (SEND "TEMP AUT A") AUTO'
+    say 'O.K. to continue'
+end
+ 
+/* clean-up */
+If FEXIST('AUTO EXEC A') Then 'ERASE AUTO EXEC A'
+If FEXIST('TEMP AUT  A') Then 'ERASE TEMP AUT  A'
+if drop = 'DROP' then 'EXEC DROP' spsm '(QUIET'
+ 
+exit

@@ -1,0 +1,70 @@
+// option, -echo,-info,-warn;
+title, "FODO lattice test";
+
+option, -echo, -info;
+call,file="theonering.seq"; // note: special modified sequence with thin lenses aka. MULTIPOLE definitions
+//call,file="theonering_thin.seq"; // note: special modified sequence with thin lenses aka. MULTIPOLE definitions
+option, info,echo,warn;
+
+BEAM, PARTICLE=proton, NPART=1.1E11, ENERGY=450, EXN=1e-6, EYN=1e-6, SIGT=0.3,SIGE=1e-3;
+USE, sequence=TheOneRing;
+
+
+// match tune
+call,file="match_tune.job"
+
+// match chromaticity
+//call,file="match_chromaticity.job"
+
+// match tune and chromaticity
+call,file="match_QQp.job"
+
+// compute twiss functions
+print, text="********* compute twiss  *********";
+!select, flag=twiss, class=full, column=name,s,keyword,betx,bety,mux,muy,alfx,alfy,dx,dy,k0l,k1l,k2l; // select all element
+!select, flag=twiss, pattern="BPM", column=name,s,keyword,betx,bety,mux,muy,alfx,alfy,dx,dy,k0l,k1l,k2l; // select only BPMs
+select, flag=twiss, pattern=".", column=name,s,keyword,betx,bety,mux,muy; // reduced optics info
+
+twiss, file=test_output.twiss;
+
+
+// plot beta functions
+print, text=" ********* plot beta function  *********";
+setplot, post=2; // 1: 'ps', 2 for 'eps' files
+plot, haxis=s, vaxis1=betx, bety, vaxis2=dx, vmin=0,0,vmax=150,4, colour=100, hmin=0, hmax=200, file=beta_functions, noversion;
+resplot;
+
+USE, sequence=TheOneRing;
+print, text=" ********* track some sample particles  *********";
+// track particles
+npart = 0; i=0;
+ptc_create_universe;
+ptc_create_layout, model=2, method=6, nst=10,exact;
+  !ptc_start, x= 2e-2, px=0, y= 2e-2, py=0;
+  !ptc_start, x= 4e-2, px=0, y= 4e-2, py=0;
+  !ptc_start, x= 6e-2, px=0, y= 6e-2, py=0;
+  !ptc_start, x= 8e-2, px=0, y= 8e-2, py=0;
+  npart = 0;
+  while (npart < 7) {
+   i = 1;
+   while (i < 10) {
+    ptc_start, x= i*1e-8*(10^npart), px=0, y= i*1e-8*(10^npart), py=0;
+    i = i + 1;
+   }
+   npart = npart +1;
+  }
+
+ptc_track,icase=6,closed_orbit,dump, // plotting done with MAD-X
+//ptc_track,icase=6,closed_orbit,dump, onetable, // alternate but may need the supplied ROOT 'plot_tracking.C' script to plot tracks
+  // radiation, radiation_energy_loss, radiation_quad, // disable this line for synchrotron light energy losses
+turns=1024,ffile=1, norm_out, norm_no=1;
+
+// plot trajectories
+setplot, post=2; // 1: 'ps', 2 for 'eps' files
+title, "FODO phase-space test";
+plot, file="ptc_track", table=track, haxis=x, vaxis=px, particle=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19 , style=0, colour=1000, multiple, symbol=1, noversion;
+plot, file="ptc_track", table=track, haxis=y, vaxis=py, particle=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19 , style=0, colour=1000, multiple, symbol=1, noversion;
+ptc_end;
+
+// the end
+print, text="********* the end  *********";

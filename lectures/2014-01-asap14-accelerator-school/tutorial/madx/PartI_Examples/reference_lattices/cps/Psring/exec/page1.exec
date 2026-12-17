@@ -1,0 +1,33 @@
+/* LEP / SPS 'Page 1' display                             T. Risselada */
+/* ------------------------------------------------------------------- */
+ 
+spsdisk = 'LEPPAGE1 191'
+pagfile = 'PAGE1    TXT'
+sl1file = 'SPSPAGE1 TXT'
+sl2file = 'LEPPAGE1 TXT'
+ 
+ 
+'EXEC GIME' spsdisk '(STACK QUIET'
+if rc = 0 then pull mode .
+else do
+    'DROPBUF'
+    exit
+end
+ 
+if 'FEXIST'(sl1file) = 0 then sl1file = pagfile
+ 
+queue 'SET MSGM OFF'
+queue 'SOF'
+queue 'BOT'
+queue 'INPUT' copies('=',80)
+queue 'BOT'
+queue 'GET' sl2file
+queue 'SET PF3 QQUIT'
+queue 'SET PF5 DO 26'
+queue 'SET CURLINE ON 3'
+queue 'TOP'
+queue 'DO2'
+'XEDIT' sl1file
+ 
+'EXEC DROP' mode '(QUIET'
+exit

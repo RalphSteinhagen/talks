@@ -1,0 +1,124 @@
+ORBCOR - a general purpose orbit correction program          T. Risselada
+-------------------------------------------------------------------------
+ 
+Run ORBCOR by  moving the cursor in  front of a file with  type ORBCOR in
+the FILELIST display  and press PFK10.  If PFK10 is  not marked 'RUN'  or
+'RUN_IT' you may type RUNORBCO or RUNEX in the prefix area.
+ 
+The  plane  H/V,  and  the  mode  BUMP/CALC/MICADO/MINIMO/HARMON  may  be
+selected with the PK keys.  The cursor is automatically positioned in the
+field of parameter ITER.
+ 
+The following  files must exist  either on your A  disk, or on  any other
+disk that you have READ-ACCESS to:
+ 
+name OPERFILE mode:   the OPERATOR input containing directives
+name ORBCOR mode  :   the ORBIT to be corrected (selected with cursor)
+twissfile         :   the MAD OPTICS file containing the optics data
+corfile           :   the list of CORRECTORS to be used
+ 
+The default  name for OPERFILE is  ORBCOR OPERFILE A.  If  this file does
+not exist on your  A disk a specimen file will be copied  to your A disk.
+Please do not delete it.  Be careful:  this file is read in fixed format,
+so you must respect the existing  file layout.  If anything is wrong with
+the copy on your A disk, you just  delete it and next time you run ORBCOR
+it will make you a new (and correct) copy on your A disk.
+ 
+The names twissfile and  corfile are to be specified in lines  2 and 3 of
+OPERFILE.  A short  description of these files is given  in the following
+note.
+ 
+Since this note was written a new option HARMON has been added to ORBCOR.
+This mode  performs a  Fourier transformation  of the  orbit measurement.
+The harmonic coefficients are written  on ORBCOR HARMONIC F.  ORBCOR then
+transforms this back into positions,  using only harmonics between Q-ITER
+and Q+ITER, where 0 < ITER < 99.  Small values of ITER (typically 4 or 5)
+reduce  the random  noise, while  leaving the  physical component  of the
+trajectory.  The filtered orbit  is written on CALCORB ORBCOR F,  and may
+be used in subsequent ORBCOR runs, for example in mode MICADO.
+ 
+ 
+                                                T.R.   31.07.89
+ 
+-------------------------------------------------------------------------
+ 
+ 
+ 
+         Utilisation de la nouvelle version du programme ORBCOR
+         ------------------------------------------------------
+ 
+ 
+ 
+ 
+Une nouvelle  version du programme  ORBCOR a  ete installee dans  le user
+PSRING de l'IBM.   Le rapport CERN/PS 87-90 (PSR)  presente cette version
+et donne les  details des nouveaux modes de correction  MINIMO et IMPOSE.
+Des details concernant  les formats des fichiers  sont donnes ci-dessous,
+ainsi que quelques exemples.
+ 
+ 
+ 
+1. OPERFILE
+-----------
+Trois lignes au  debut d'OPERFILE determinent les  noms de respectivement
+ORBITfile, TWISSfile et H/VCORFILE.
+ 
+Une option IMPOSE est en preparation, elle permet d'imposer des positions
+exactes a plusieurs endroits de  la machine.  Ceci servira notamment dans
+le  calcul de  bumps dans  des machines  ou les  correcteurs ne  sont pas
+locaux (plusieurs aimants branches sur la meme alimentation)
+ 
+exemple d'OPERFILE
+------------------------------------------------------------------------
+ORBIT ORBCOR A
+MAD TWISS M
+HDIP CORFILE
+plane (H/V)   =H  debug (Y/N) =N
+P=1.463123456789  izero (Y/N) =Y
+PS  ..MICADO      interm(Y/N) =Y
+ptop =0.10000   rms =0.0100000
+ireset(Y/N) =  N         iter=03
+P05      1.0   0.0
+P23             -10.000
+P15             +10.000
+------------------------------------------------------------------------
+ 
+ 
+2. HCORFILE/VCORFILE
+--------------------
+Dans HCORFILE/VCORFILE  il y a  maintenant une deuxieme ligne  de header,
+qui definit  les unites (Amps, mm,  mrad) dans lesquelles on  exprime les
+valeurs (CCV, Imax, Ifinal etc.) des correcteurs:
+ 
+UNITS=Amps   : kick = value * 1000 * calibration /Brho
+UNITS=mm     : kick = value * calibration
+UNITS=mrad   : kick = value
+ 
+Si UNITS=Amps  tous les aimants  branches sur une meme  alimentation sont
+groupes  pour former  un  seul correcteur.   Les  aimants et  correcteurs
+peuvent etre specifies dans n'importe quel ordre.
+ 
+exemple de HCORFILE/VCORFILE
+------------------------------------------------------------------------------
+MAGNET            PSNAME         DIS . IMAX (AMPS)   CCV (AMPS)    TESLA.M/AMP
+UNITS=Amps
+D01               PI.BHZ01        00 .10000000E+01 .00000000E+00 .10000000E+00
+D03               PI.BHZ03        00 .10000000E+01 .00000000E+00 .10000000E+00
+D05               PI.BHZ05        00 .10000000E+01 .00000000E+00 .10000000E+00
+D07               PI.BHZ07        00 .10000000E+01 .00000000E+00 .10000000E+00
+D09               PI.BHZ09        00 .10000000E+01 .00000000E+00 .10000000E+00
+D11               PI.BHZ11        00 .10000000E+01 .00000000E+00 .10000000E+00
+D13               PI.BHZ13        00 .10000000E+01 .00000000E+00 .10000000E+00
+etc
+ 
+------------------------------------------------------------------------------
+ 
+ 
+3. TWISS file
+-------------
+Le TWISS  file est le  fichier produit par  MAD avec l'option  OPTICS qui
+doit contenir tous les moniteurs,  tous les correcteurs et eventuellement
+l'element ou on veut appliquer un bump.
+ 
+ 
+                                Thys Risselada 3309

@@ -1,0 +1,408 @@
+ 
+ 
+        4.2  Merging PostScript Pictures with Text in LaTeX
+ 
+                          Michel Goossens
+ 
+Including pictures into LaTeX is one of the areas where users seem to have
+a lot of problems. The basic remark that has to be made in this respect is
+that TeX itself does not inlcude any support for inclusion of graphics
+material, beyond the generic command \special, which allows any user to
+put whatever string he wants into the dvi-file. The problem of including
+external graphics material thus is handed down to the dvi-driver. The
+format of graphics files depends very much on the program with which they
+we generated and even more on the target output device on which they are
+supposed to be output. A bitmap image obtained from a workstation or IBM
+PC screen is no use on a 3812 printer, unless it is transformed into a
+format that the latter output device understands.
+ 
+At CERN (and in most other places in the world), we have decided to use
+the PostScript language as the common denominator between all the
+different formats, since most computer vendors now support directly that
+language for their printers. Moreover, proprietry or public domain
+previewers are available for almost any graphics output device to
+transform PostScript input into an output image on that device; the the
+most popular DVI translators support PostScript. In particular at CERN we
+have standardized on the dvips program for transforming DVI files into
+PostScript, since it also supports the virtual font mechanism, allowing
+the use of native PostScript fonts in documents in a straightforward way.
+ 
+PostScript is a fully-fledged programming language, and in order that it
+does not disturb the image already present on a given page, some
+precautions have to be taken. Adobe, the inventors of PostScript, have
+published a set of rules which have to be followed to "encapsulate" a
+PostScript file safely and generally into a PostScript program. This
+so-called "Encapsulated PostScript" (EPS) format is described in
+appendix H of the second edition of "The PostScript Language Reference
+Manual", published by Addison and Wesley and which can be obtained with a
+stores card from the Computer Documentation Office in building 513.
+ 
+The most important part of the EPS file format is the "BoundingBox"
+statement, which will be discussed below. This statement is used to
+determine the size of the box occupied by the graphics material in
+question and thus lies at the basis of the calculations allowing the
+automatic inclusion of EPS files inside LaTeX documents.
+What is a bounding box?
+ 
+ 
+In order to be able to translate and scale a figure properly, TeX must
+know its "intrinsic" size and position on the page; this information is
+present in what is called the bounding box of a PostScript program. The
+bounding box is an outer limit to the marks created by a program, and is
+specified as four coordinates of a rectangle: the lower-left x coordinate
+(bbllx), the lower-left y coordinate (bblly), the upper-right x coordinate
+(bburx), and the upper-right y coordinate (bbury). Adobe uses the
+convention that the bounding box of a PostScript program must be contained
+in a "bounding box comment" if the file is to be used as an Encapsulated
+PostScript figure. It is a line of the form:
+ 
+ 
+  %%BoundingBox:  bbllx bblly bburx bbury
+ 
+ 
+All coordinate values must be given in so-called Big Points (72 big points
+equal one inch, or 1cm = 28.35 big points), e.g. the bounding box
+corresponding to an A4 (210 mm by 297 mm) is
+ 
+ 
+  %%BoundingBox: 0 0 595 842
+ 
+ 
+To find the parameters of the BoundingBox for any plain PostScript
+picture, print it separately on a PostScript printer, draw a rectangle
+around it and measure the (x,y) coordinates of the lower left-hand and
+upper right-hand corners of that rectangle (with respect to the lower
+left-hand corner of the physical sheet of paper). These four numbers
+should then be converted to big points and entered on a BoundingBox
+comment line in the order given above.
+ 
+Many utilities in use at CERN, like PAW or GRCONV, can generate
+Encapsulated PostScript files. Other picture formats should first be
+transformed to PostScript before inclusion into LaTeX. Several public
+domain programs exist to transform popular picture formats into
+PostScript, e.g. gif2ps and tgifps for gif, f2ps for fig, pgmtops for a
+portable graymap and ppmtops for a portable pixmap (colour is supported).
+Moreover, the utility XtoPS dumps an image of an X-window as Encapsulated
+Postscript. The image can be colour or grayscale.
+ 
+Inclusion of Encapsulated PostScript files with the epsfig command
+ 
+ 
+The style option epsfig facilitates the inclusion of Encapsulated
+PostScript figures into TeX documents. It extracts the information about
+the bounding box of the figure from the file and positions it
+automatically, properly scaled according to the user's wishes on+the page,
+leaving the proper amount of space. Custom characters such pretze"eand
+cm.e" can be freely used throughout a document, or figures can be
+presented as traditional broken-out displays:
+                          +-----------------+
++----------+              |                 |
+|          |              |                 |
+| zip.eps  |              |  piechart.eps   |
+|          |              |                 |
++----------+              |                 |
+                          +-----------------+
+ 
+ 
+ 
+To include Encapsulated PostScript pictures with dvips the style option
+epsfig must be specified as follows:
+ 
+     \documentstyle[epsfig,...]{...}
+ 
+ 
+The command \epsfig is then defined with the following parameters:
+ 
+ 
+\epsfig{figure=fn,height=ht,width=wd,%
+ bbllx=blx,bblly=bly,bburx=brx,bbury=bry}
+ 
+figure The file name of the Encapsulated PostScript file.
+file   Alias for figure=, i.e. the file name of the Encapsulated
+       PostScript figure.
+height The desired height of the picture (in any of the accepted TeX
+       units). If this parameter is not specified, then the picture will
+       be printed with its "natural" height, i.e. the one specified on
+       the BoundingBox line inside the PostScript file. When a width is
+       specified (see below) and no height, the latter is scaled in the
+       same proportion as the width.
+width  The desired width of the picture (in any of the accepted TeX
+       units). If this parameter is not specified, the picture will be
+       printed with its "natural" width, i.e. the one specified on the
+       BoundingBox line inside the PostScript file. When a height is
+       specified (see above) and no width, the latter is scaled in the
+       same proportion as the height.
+bbllx  The x-coordinate of the lower left hand corner of the BoundingBox
+       of the PostScript picture.
+bblly  The y-coordinate of the lower left hand corner of the BoundingBox
+       of the PostScript picture.
+bburx  The x-coordinate of the upper right hand corner of the BoundingBox
+       of the PostScript picture.
+bbury  The y-coordinate of the upper right hand corner of the BoundingBox
+       of the PostScript picture.
+ 
+ 
+When the BoundingBox parameters are specified in front of the figure=
+specifier on the epsfig command, then the ones inside the PostScript file
+are ignored. This facility is useful if the BoundingBox parameters are
+absent from the PostScript file or are wrong. This facility should not be
+used to obtain specific scaling or translation effects on the page. The
+width= parameter and/or the \makebox command should be used in those
+cases. The \epsfig macro is (unfortunately) sensitive to whitespace, and
+will be confused by any extra spaces or newlines in its argument.
+Simple figures
+ 
+ 
+The code below shows the simplest way of including an Encapsulated
+PostScript file with epsfig.
+ 
+\documentstyle[epsfig]{article}
+\begin{document}
+     .... some  text ....
+\epsfig{figure=input-file}
+     .... some more text ....
+\end{document}
+ 
+ 
+A more realistic example would include an EPS picture (e.g. generated with
+PAW) and specify the desired height on the output page (if we do not
+specify any dimensions, the "natural" dimensions of the picture are
+taken, as read on the BoundingBox line in the file, corresponding to the
+size shown when the picture is printed separately on a PostScript
+printer). The upper edge of the picture will be located at the point where
+the command epsfig is issued. The graphic will be scaled to the desired
+width (or height), but it will be scaled by the same factor horizontally
+and vertically (if only one of the parameters height or width are
+specified). The actual commands typed are given below.
+ 
+\begin{figure}
+ \begin{center}
+  \fbox{\epsfig{file=tac2dim.eps,height=5cm}}
+ \end{center}
+ \caption{A single centered figure}
+ \label{fig:simple}
+\end{figure}
+ 
+ 
+Figure 0.3 shows the resulting picture, with the height of the picture
+equal to 5cm. It was put inside a framed box (fbox) and centered using a
+center environment.
+ 
+ 
+ 
+                       +--------------------------+
+                       |                          |
+                       |                          |
+                       |                          |
+                       |                          |
+                       |                          |
+                       |                          |
+                       |        tac2dim.eps       |
+                       |                          |
+                       |                          |
+                       |                          |
+                       |                          |
+                       +--------------------------+
+ 
+ 
+                   Figure 0.3: A single centered figure
+ 
+ 
+Other options are discussed in the manual "TeX at CERN".
+Rotating material with dvips
+ 
+ 
+The rotating style file (by S. Rahtz) defines three environments which
+make it possible to rotate information in LaTeX documents in a simple way.
+The style option must be specified on the \documentstyle command as a
+minor style
+ 
+ 
+     \documentstyle[..,rotating,..]{article}
+ 
+ 
+"Rotate" provides a generalised rotation environment, where the text
+will be rotated (clockwise, as is normal in PostScript) by the number of
+degrees specified as a parameter to the environment, but no special
+arrangement is made to find space for the result. Note the % at the end of
+\begin{rotate}{56}% --- this is vital to prevent a space getting into the
+rotated text.
+ 
+           Figure 0.4: An example of rotating tabular material
+ 
+Start here CEnd,hereeis obtained by:
+ 
+Start here
+  \begin{rotate}{56}%
+   CERN, Geneva
+  \end{rotate}
+End here
+ 
+ 
+As seen, the rotate environment does not inform LaTeX about the space it
+occupies, and hence special effects can be obtained ("overprinting" in
+this case).
+ 
+If the user desires LaTeX to leave space for the rotated box, then
+"turn" should be used:
+ 
+ 
+ 
+ 
+ 
+ 
+Start here CERN, Genend here is obtained by:
+ 
+ Start here \begin{turn}{-56}%
+   CERN, Geneva
+  \end{turn} end here
+ 
+ 
+The environment "sideways" is a special case, setting the rotation to
+-90, and leaving the correct space for the rotated box.
+ 
+Start here CERN, Geneva  End here is obtained by:
+ 
+Start here
+\begin{sideways}%
+   CERN, Geneva
+\end{sideways}
+End here
+ 
+ 
+Rotating tabular material
+ 
+ 
+A complex table with nested rotations and the use of zero width or zero
+height rules to control the spacing is shown in Figure 0.4.
+ 
+Rotating a figure
+ 
+ 
+Figures can also be rotated using a similar procedure.
+ 
+Figure 0.5 shows how an EPS file incorporated using the \epsfig command
+can be rotated at will. Please note the position of the current line,
+shown by the emdash.
+ 
+Now let us consider some real world examples. The figures below not only
+ 
+    Figure 0.5: A normal, turned and sideways picture within a figure
+ 
+illustrate how to include various pictures on a page wuth the minipage
+environment, but they also show how to rotate Encapsulated PostScript
+pictures in various ways. Figure 0.6 shows the picture of an elephant,
+ 
+                                              o
+originally in portrait mode. It is rotated 90   counterclockwise together
+with its caption. Figure 0.7 shows the map of pre-1092 Europe and is
+placed inside the right-hand minipage environment at the top of the figure
+environment. The bottom part contains Fig. 0.8, which had to be turned
+   o
+90   counterclockwise, since originally it was in landscape mode.
+ 
+\begin{figure}[p]
+\vfill
+\begin{minipage}{.495\linewidth}
+ \begin{sideways}
+  \begin{minipage}[b]{\textwidth}
+   \begin{center}
+    \mbox{\epsfig{figure=elephant.eps,height=6.6cm}}
+   \end{center}
+   \caption{Large, rotated picture of an elephant}
+   \label{fig:rot1}
+  \end{minipage}
+ \end{sideways}
+\end{minipage}%
+\hfill
+\begin{minipage}{.495\linewidth}
+ \begin{center}
+ \mbox{\epsfig{figure=euromap.eps,width=.85\linewidth}}
+ \end{center}
+ \caption{Map of Europe in Spring 1991}
+ \label{fig:rot2}
+\end{minipage}
+\vfill
+\begin{center}
+ \mbox{\begin{turn}{-90}%
+  \epsfig{figure=usamap.eps,width=.55\textwidth}
+ \end{turn}}\\ % end of turn and mbox
+ \caption{The United States of America}
+ \label{fig:rot3}
+ \end{center}
+\vfill
+\end{figure}
+ 
+ 
+ 
+ 
+ 
+ 
+                                       +-------------------------------+
++--------------------------------------++                              |
+|                                      ||                              |
+|                                      ||                              |
+|                                      ||                              |
+|                                      ||                              |
+|                                      ||                              |
+|                                      ||                              |
+|                                      ||                              |
+|             elephant.eps             ||         euromap.eps          |
+|                                      ||                              |
+|                                      ||                              |
+|                                      ||                              |
+|                                      ||                              |
+|                                      ||                              |
+|                                      ||                              |
++--------------------------------------++                              |
+                                       |                               |
+                                       +-------------------------------+
+Figure 0.6: Large, rotated picture
+of an elephant
+ +----------------------------------------+
+                                     Figure 0.7: Map of Europe in Spring
+                      |
+                                     1991                    |
+                      |
+                                                             |
+                      |
+                                                             |
+                      |
+                                                             |
+                      |
+                                                             |
+                      |
+                                                             |
+                      |
+                                                             |
+                      |
+                                                             |
+                      |
+                                                             |
+                      |
+                                                             |
+ usamap.eps               |
+                                                             |
+                      |
+                                                             |
+                      |
+                                                             |
+                      |
+                                                             |
+                      |
+                                                             |
+                      |
+                                                             |
+                      |
+                                                             |
+                      |
+                                                             |
+                      |
+                                                             |
+                      |
+                                                             |
+                      |
+ 
+ +----------------------------------------+
+ 
+                 Figure 0.8: The United States of America

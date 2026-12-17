@@ -1,0 +1,13 @@
+Write and print a text using (LA)TEX                         T. Risselada
+-------------------------------------------------------------------------
+ 
+(LA)TEX may be called from FILELIST using PFK10 on files with type 'TEX'.
+The file will be  processed and may be sent to  the printer.  The printer
+default (for Laser Writers see below) may be changed by typing:
+              'DEFAULTS SET XTEX'
+ 
+Printing on Laser Writers may be selected by inserting a comment:
+              %TEX LWPRINT
+in line 1 of the file.
+ 
+                       Thys Risselada     RISS@CERNVM     27 March 1991

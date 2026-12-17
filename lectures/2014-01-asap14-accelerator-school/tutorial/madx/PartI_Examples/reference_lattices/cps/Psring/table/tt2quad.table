@@ -1,0 +1,71 @@
+                       ****************************
+                       *      TT2 QUADRUPOLES     *
+                       ****************************
+ 
+                             1 - LIST
+                                 ----
+ 
+ OLD NAME    NEW NAME        TYPE        LENGHT(M)   POW. SUPPLY MAX CUR.(A)
+ ===========================================================================
+ QF101       FT16.QFO105     SLIM        0.645       700
+ QD102         " .QDE120     FL          1.20        350
+ QF103         " .QFO135     "            "           "
+ QD104         " .QDE150     "            "           "
+ QF105         " .QFO165     "            "           "
+ QD106         " .QDE120     "            "           "
+ QF107         " .QFO205     "            "           "
+ QD208         " .QDE210     D           0.82        350 ‡
+ QD210         " .QDE220     FS          0.80         "  ‡
+ QD212         " .QDE230     "            "           "  )
+ QD214         " .QDE240     D           0.82         "  ‡
+ QD216         " .QDE250     "            "           "  ‡
+ QD218         " .QDE260     "            "           "  ‡
+ QD220         " .QDE270     "            "           "  ‡ 14 Magnets in serie
+ QD222         " .QDE280     "            "           "  ‡
+ QD224         " .QDE310     "            "           "  ‡
+ QD226         " .QDE320     "            "           "  ‡
+ QD228         " .QDE330     "            "           "  ‡
+ QD230         " .QDE350     "            "           "  ‡
+ QD332         " .QDE370     "            "           "  ‡
+ QD334         " .QDE380     "            "           "  ‡
+ 
+ QF209       FT16.QFO215     FS          0.80        350 ]
+ QF211         " .QFO225     "            "           "  ]
+ QF213         " .QFO235     "            "           "  ]
+ QF215         " .QFO245     "            "           "  ]
+ QF217         " .QFO255     "            "           "  ]
+ QF219         " .QFO265     "            "           "  ]
+ QF221         " .QFO275     "            "           "  ] 14 Magnets in serie
+ QF223         " .QFO285     "            "           "  ]
+ QF225         " .QFO315     "            "           "  ]
+ QF227         " .QFO325     "            "           "  ]
+ QF229         " .QFO345     "            "           "  ]
+ QF231         " .QFO365     "            "           "  ]
+ QF333         " .QFO375     "            "           "  ]
+ QF335         " .QFO385     "            "           "  ]
+ 
+                             2 - FORMULAE
+                                 --------
+ 
+                             K=G/B*r
+                Where        K = Focal constant [1/m2]
+                             G = Gradient [T/m]
+                             b*r = Particle rigidity = 3.3356*P[Gev/c] for proto
+ 
+                             G=s*I/L
+                Where        s = Slope of GL(I) curve - Ref Memo ISR-OP/PB/ls 28
+                             I = Current [A]
+                             L = Lenght of Quadrupole [m]
+ 
+                             K=h*I/P
+                Whith        h = s/3.3356*L (See h values in Quadrupoles Data)
+                             I = Current [A]
+                             P = Momentum [Gev/c]
+ 
+                             3 - DATA
+                                 ----
+ 
+ SLIM QUADRUPOLE             s=0.0210 T/A ; L=0.645 m -> h=0.009761
+ FL       "                  s=0.0513 T/A ; L=1.20  m -> h=0.012816
+ FS       "                  s=0.0348 T/A ; L=0.80  m -> h=0.013041
+ D        "                  s=0.0356 T/A ; L=0.82  m -> h=0.013015

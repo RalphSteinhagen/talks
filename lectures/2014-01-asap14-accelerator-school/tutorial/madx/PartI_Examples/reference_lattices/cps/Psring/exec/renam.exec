@@ -1,0 +1,62 @@
+/* change filename [and filetype [and file mode]]         T. Risselada */
+/* to be called as PREFIX command in FILELIST                          */
+/* ------------------------------------------------------------------- */
+input =''
+arg name type mode new
+if mode = '' then exit
+if new ^= '' then do
+    input = name
+    name = type
+    type = mode
+    mode = new
+end
+ 
+if input = '' then do
+    say 'filename =' name type mode
+    say;say;say;say;say;say
+    say 'type new NAME [new TYPE [new MODE]]'
+    say '("=" to leave a parameter unchanged)';say
+    say 'or press PF6 to edit present name'
+pop='CPUSH'('PFK')
+    'CP SET PF6 DELAY' name type mode
+    pull  newname newtype newmode
+pop='CPOP'('PFK')
+end
+else do
+    newname = input
+    newtype = ''
+    newmode = ''
+end
+ 
+if newname = ''  then exit
+if newtype = ''  then newtype = '='
+if newmode = ''  then newmode = '='
+ 
+if newname = '=' then newname = name
+if newtype = '=' then newtype = type
+if newmode = '=' then newmode = mode
+say;say;say 'old name = ' name type mode
+say 'new name = ' newname newtype newmode
+say;say 'type RETURN to confirm or N to cancel  =============>'
+pull yn ; yn = strip(yn) ; yn = substr(yn,1,1)
+if yn = 'N' then exit
+ 
+/*  -----------------------------------------------------------------  */
+/*  OVERWRITE ?                                                        */
+/*  -----------------------------------------------------------------  */
+ 
+if 'FEXIST'(newname newtype newmode) then do
+    say '    file' newname newtype newmode 'already exists.';say
+    say '    do you want to overwrite it?';say
+    say '    type  Y/N  (RETURN = NO    ====>)';say
+    pull yn ; yn = strip(yn) ; yn = substr(yn,1,1)
+    if yn = 'Y' then 'ERASE' newname newtype newmode
+end
+ 
+/*  -----------------------------------------------------------------  */
+/*  RENAME                                                             */
+/*  -----------------------------------------------------------------  */
+ 
+'RENAME' name type mode newname newtype newmode
+ 
+exit

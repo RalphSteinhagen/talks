@@ -1,0 +1,67 @@
+/* Phone number using PA group NAMES file                T. Risselada  */
+/* arg = vmid or name or nickname in user or group NAMES file          */
+/* ------------------------------------------------------------------- */
+ 
+arg name
+phone = ''
+naam  = ''
+ 
+/* no argument: display HELP file */
+/* ------------------------------ */
+if name = '' then 'HELP PP'
+if name = '' then exit
+ 
+/* if name is nickname: replace by VMid */
+/* ------------------------------------ */
+'NAMEFIND :NICK  'name' :NAME  :PHONE :LIST (STACK)'
+if rc = 0 then do
+    parse pull naam
+    pull phone
+        pull list        /* nickname stands for a list of users */
+        if list ^= '' then do forever
+            parse var list nom rest
+            'EXEC PP' nom
+            list = rest
+            if list = '' then exit
+        end  /* list */
+        nam1 = substr(name,1,4)':'
+        nam2 = substr(naam,1,25)':'
+    say nam1 nam2 'phone' phone
+    exit
+ end
+'DROPBUF'
+ 
+/* not found in user's NAMES file: try PSRING NAMES  */
+/* ------------------------------------------------- */
+if phone = '' then do
+    'NAMEFIND :NICK  'name' :NAME :PHONE :LIST (FILE PSRING STACK)'
+    if rc = 0 then do
+        parse pull naam
+        pull phone
+        pull list        /* nickname stands for a list of users */
+        if list ^= '' then do
+            'CLRSCRN'
+        end
+        if list ^= '' then do forever
+            parse var list nom rest
+            'EXEC PP' nom
+            list = rest
+            if list = '' then exit
+        end  /* list */
+        nam1 = substr(name,1,4)':'
+        nam2 = substr(naam,1,25)':'
+        say nam1 nam2 'phone' phone
+        exit
+    end
+    'DROPBUF'
+end
+ 
+/* not found in PSRING NAMES either: try CERN phone directory */
+/* ---------------------------------------------------------- */
+if phone = '' then do
+    if naam ^= '' then name = naam
+    'EXEC WHO' name
+    'EXEC DROP O (QUIET'
+end
+ 
+exit

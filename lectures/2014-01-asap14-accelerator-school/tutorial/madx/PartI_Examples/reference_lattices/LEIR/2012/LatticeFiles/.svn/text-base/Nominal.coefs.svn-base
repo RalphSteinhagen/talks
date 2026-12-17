@@ -1,0 +1,94 @@
+Nominal lattice
+
+Nominal Parameter :
+  Horizontal Tune      :  1.8200
+  Vertical Tune        :  2.7200
+  Dispersion at Cooler :   .0000
+  Hor. beta at Cooler  :  5.0000
+  Vert. beta at Cooler :  5.0000
+
+Gradients without Perturbations : 
+  K0D1030 = -1.133244
+  K0F1030 =   .905200
+  K0F2040 =   .308665
+  K0D2040 = -1.308926
+  K0F2344 =   .712589
+  K0FT20  =   .000000
+  K0DT20  =   .000000
+  K0FT23  =   .000000
+  K0FT24  =   .000000
+  K0SK21  =   .000000
+  K0SK22  =   .000000
+
+Optics Adjustment :
+    par              QH         QV         DEC        BetHEC     BetVEC     CoupRe     CoupIm     2QVRe      2QVIm
+  dKD1030/d(par)   -.112122   -.240251   -.004998   -.006383   -.018282      .0000      .0000      .0000      .0000
+  dKF1030/d(par)    .042179    .090383    .016095    .002401    .006877      .0000      .0000      .0000      .0000
+  dKF2040/d(par)   -.173837    .170004    .000305   -.049368   -.003790      .0000      .0000      .0000      .0000
+  dKD2040/d(par)   -.567259   -.266284    .007450    .007447    .027100      .0000      .0000      .0000      .0000
+  dKF2344/d(par)   1.442780    .049891   -.019247    .052449   -.009338      .0000      .0000      .0000      .0000
+  dKFT20/d(par)     .000000    .000000    .000000    .000000    .000000      .0000      .0000      .0000      .0000
+  dKDT20/d(par)     .000000    .000000    .000000    .000000    .000000      .0000      .0000      .0000      .0000
+  dKFT23/d(par)     .000000    .000000    .000000    .000000    .000000      .0000      .0000     2.6494     -.7724
+  dKFT24/d(par)     .000000    .000000    .000000    .000000    .000000      .0000      .0000     2.6494      .7724
+  dKSK21/d(par)     .000000    .000000    .000000    .000000    .000000     1.1655   -49.7575      .0000      .0000
+  dKSK22/d(par)     .000000    .000000    .000000    .000000    .000000     1.1655    49.7575      .0000      .0000
+
+Coupling Correction :
+  d2KD1030/dMs2       2.3675
+  d2KF1030/dMs2       -.8926
+  d2KF2040/dMs2      11.8505
+  d2KD2040/dMs2      -7.2047
+  d2KF2344/dMs2      -6.3218
+  d2KFT20/dMs2      -24.4386
+  d2KDT20/dMs2       29.0619
+  d2KFT23/dMs2      -13.7291
+  d2KFT24/dMs2      -13.7291
+  dKSK21/dMs           .8302
+  dKSK22/dMs          -.8302
+
+Correction for Ramp induced quadrupolar Components :
+  dKD1030/dkEddy     -5.2276       d2KD1030/dkEddy2      39.368
+  dKF1030/dkEddy      1.4963       d2KF1030/dkEddy2     -20.603
+  dKF2040/dkEddy    -30.1541       d2KF2040/dkEddy2    -683.105
+  dKD2040/dkEddy     18.6613       d2KD2040/dkEddy2     595.477
+  dKF2344/dkEddy      2.0311       d2KF2344/dkEddy2    -132.016
+  dKFT20/dkEddy        .0000       d2KFT20/dkEddy2         .000
+  dKDT20/dkEddy        .0000       d2KDT20/dkEddy2         .000
+  dKFT23/dkEddy        .0000       d2KFT23/dkEddy2         .000
+  dKFT24/dkEddy        .0000       d2KFT24/dkEddy2         .000
+  dKSK21/dkEddy        .0000       d2KSK21/dkEddy2         .000
+  dKSK22/dkEddy        .0000       d2KSK22/dkEddy2         .000
+
+Sextupolar Coefficients without correction :
+  SXFW01 =       .0000
+  SXFW02 =       .0000
+  SXDN11 =      1.0064
+  SXFN11 =      -.9435
+  SXFN12 =      -.9435
+  SXDN12 =      1.0064
+  SXDN31 =      1.0064
+  SXFN31 =      -.9435
+  SXFN32 =      -.9435
+  SXDN32 =      1.0064
+  SXFL41 =       .0000
+  SXSK41 =       .0000
+  SXFL42 =       .0000
+  SXSK42 =       .0000
+
+Corrections (for the moment only chromaticity, later on may-be resonances) :
+    par              QHprime    QVprime 
+  dSXFW01/d(par)    .0000       .0000
+  dSXFW02/d(par)    .0000       .0000
+  dSXDN11/d(par)    .1442       .1450
+  dSXFN11/d(par)   -.2206      -.0969
+  dSXFN12/d(par)   -.2206      -.0969
+  dSXDN12/d(par)    .1442       .1450
+  dSXDN31/d(par)    .1442       .1450
+  dSXFN31/d(par)   -.2206      -.0969
+  dSXFN32/d(par)   -.2206      -.0969
+  dSXDN32/d(par)    .1442       .1450
+  dSXFL41/d(par)    .0000       .0000
+  dSXSK41/d(par)    .0000       .0000
+  dSXFL42/d(par)    .0000       .0000
+  dSXSK42/d(par)    .0000       .0000

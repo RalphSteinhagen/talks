@@ -1,0 +1,21 @@
+/*  exec to reverse sequence of lines in a file          T. Risselada  */
+/*  output in REVERSE FILE A                                           */
+/*  -----------------------------------------------------------------  */
+signal on novalue
+address command
+ 
+arg fileid '(' option
+ 
+leng = 'QFILE'(fileid,'RECNO')
+fileod = 'REVERSE FILE A'
+ 
+do i = 1 to leng
+    linr = leng + 1 - i
+    'EXECIO 1 DISKR' fileid linr
+    parse pull line
+    if linr = 1 then 'EXECIO 1 DISKW' fileod '(FINIS STRING' line
+    else 'EXECIO 1 DISKW' fileod '(STRING' line
+end
+ 
+if option ^= 'NOX' then 'XEDIT' fileod
+exit

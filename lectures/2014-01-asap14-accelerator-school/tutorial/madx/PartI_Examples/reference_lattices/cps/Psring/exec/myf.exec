@@ -1,0 +1,11 @@
+/* display items in MYF NAMES file                        T. Risselada */
+/* ------------------------------------------------------------------- */
+text = 'position cursor and press PF10 to select item'
+arg nik
+nik = strip(nik)
+push 'LOCATE /:nick.'nik'/'
+push 'SET PF5  MYF TEST'
+push 'SET PF10 MYF'
+push 'MSG *****           ' text '           *****'
+'XEDIT MYF NAMES A'
+exit

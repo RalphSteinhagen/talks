@@ -1,0 +1,55 @@
+execution of the MAD program                                 T. Risselada
+-------------------------------------------------------------------------
+ 
+An easy way to run MAD.
+-----------------------
+The MAD program may be run using  the PF10 key: in FILELIST, position the
+cursor in front of a file with type 'MAD' and press PF10.  This activates
+the RUNMAD exec, which prepares the  data and links to the disks required
+to execute MAD, either interactively or in batch mode.
+ 
+If you wish to run MAD by typing  all input on your terminal you may type
+"RUNMAD" while in CMS.
+ 
+ 
+Execution in interactive or batch mode.
+---------------------------------------
+Before the execution starts the input  file will be displayed in order to
+make last minute changes.  Press PF10  (RUN) to execute (on cernvm) short
+MAD jobs like  TWISS, SURVEY etc.  For long jobs  like TRACK, MATCH, CELL
+etc. you  may press PF9 to  run batch jobs  on the CERN PaRC  system (see
+your divisional representative if you are not a registered PaRC user).
+ 
+ 
+The current version: MAD8
+-------------------------
+Version 8  is since August  1990 the default version.   The corresponding
+Users  Reference Manual  CERN/SL/90-13  (AP) is  available  and has  been
+distributed to the  regular users.
+ 
+The PF5 key  is programmed by RUNMAD  to view the MAD  DICTionary, a data
+file which is used  to decode all MAD input commands.   If PF5 is pressed
+while the  cursor is in  front of a MAD  keyword, the dictionary  will be
+searched  for this  keyword.   The  use of  PF5  is strongly  recommended
+whenever you are not sure about the syntax of a command.
+ 
+ 
+CALL files
+----------
+Alternate input files  ("CALL files") may be used to  store blocks of MAD
+commands  or data.   These files  are accessed  automatically by  the MAD
+program whenever  a line  "CALL, ..."  is encountered  in the  main input
+file.  If the filetype is not  specified a default type 'VER..' (example:
+(VER01, VER02, etc. ) will be  assumed by RUNMAD.  While editing your MAD
+input file  in the RUNMAD  environment you may  display the content  of a
+CALL file by selecting the line "CALL, ... " with the cursor and pressing
+PF4.
+ 
+A link to another user's minidisk  containing CALL files may be requested
+in line 1 (for example '!MAD8  GIME RISS' or '!MAD8 GIME RISS_192').  The
+link will be dropped on exit  from the RUNMAD program.
+ 
+ 
+ 
+                       Thys Risselada     RISS@CERNVM    10 November 1993
+ 

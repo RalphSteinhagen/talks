@@ -1,0 +1,45 @@
+!MAD8                                                  CURSOR 1 -1 -1
+TITLE, "FE58L  -  3.5 GeV/c  -  BSW58 = 314 A"
+
+system, "ln -s /afs/cern.ch/group/pz/cps/Psring/ver01 l"
+system, "ln -s /afs/cern.ch/group/pz/cps/Psring k"
+
+call,  filename = "k/PS.VER01"
+call,  filename = "l/tt70.ver01"
+
+call,  filename = "l/e.ver01"        !E cycle
+call,  filename = "l/nohe.ver01"     !nohe working point
+call,  filename = "l/fe58l.ver01"    !fast ejection fe58l
+call,  filename = "l/fts.ver01"  !fts      !destination sps
+
+BSW58 := 314
+
+! circulating beam
+USE,   PSBAR
+PRINT, SMH16, SMH58
+SAVEB, LABEL = TWIS1, PLACE = #E
+TWISS, DELTA = DPP
+
+! ejection trajectory
+USE,   FE58
+CALL,  NOHE9
+SAVEB, LABEL = TWIS2, PLACE = #E
+TWISS, DELTA = DPP, BETA0 = TWIS1
+
+! septum to point R
+USE,   FA58
+PRINT, FULL
+SAVEB, LABEL = TWIS3, PLACE = #E
+TWISS, DELTA = DPP, BETA0 = TWIS2,  &
+       X = TWIS2[X] - .075, PX = TWIS2[PX] - .00136
+
+! transfer line
+USE,   TT70
+PRINT, TYPE = MSG
+PRINT, CPSTT70
+TWISS, DELTA = DPP, BETA0 = TWIS3! X = 0, PX = 0
+
+system, "rm l"
+system, "rm k"
+
+STOP

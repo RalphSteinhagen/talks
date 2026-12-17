@@ -1,0 +1,87 @@
+/* EDIT, COMPILE and RUN a FORTRAN Program                            */
+/* input data in file: name type mode                                 */
+/*                                                                    */
+/* file 1 = terminal input                                            */
+/* file 2 = terminal output                                           */
+/* file 5 = input data file                                           */
+/* file 6 = output data file                                          */
+/*--------------------------------------------------------------------*/
+signal on novalue
+ 
+arg name type mode
+ 
+if mode = '' then do    /* called without input data */
+    source   = name
+    datafile = ''
+    outfile  = name 'OUPUT A'
+    bla      = 'without input data'
+end
+else do                 /* called as PREFIX with input data */
+    source   = type
+    datafile = type 'FORTRAN A'
+    outfile  = type 'OUPUT A'
+    bla      = 'with' name type mode 'as input data'
+end
+ 
+/* confirm program name */
+/* -------------------- */
+say copies('*',32) 'COMPILE Exec' copies('*',32);say
+say '    the proposed job is: ';say
+say 'compile program' source 'and run it' bla
+say;say copies('*',80);say;say 'type RETURN if you agree';say
+say 'if not, type program name   (E = exit )'
+pull yn
+if yn = 'E' then exit
+if yn ^= '' then source = yn
+program = source 'FORTRAN A'
+ 
+/* change RECord ForMat of input data file to 'F' */
+/* ---------------------------------------------- */
+push 'FILE'
+push 'SET RECFM F'
+'XEDIT' datafile
+ 
+do forever
+ 
+/* change RECord ForMat of FORTRAN source file to 'F' */
+/* -------------------------------------------------- */
+push 'SET RECFM F'
+push 'SET LRECL 80'
+'XEDIT' program
+ 
+say 'do you want to compile the program?  type Y/N  (RETURN = yes) ====>'
+pull yn
+if yn = ' N ' then exit
+ 
+/* compilation */
+/* ----------- */
+say 'calling compiler';say
+'FORTVS2' source
+ 
+'FILEDEF * CLEAR'
+'FILEDEF 1 DISK' datafile
+'FILEDEF 2 DISK' outfile '(LRECL 133'
+'FILEDEF 5 TERMINAL'
+'FILEDEF 6 TERMINAL (LRECL 133'
+'EXEC CERNLIB GENLIB KERNLIB'
+ 
+'LOAD X'
+'CLRSCRN'
+say 'do you want to run the program?  type Y/N  (RETURN = yes) ====>'
+pull yn
+ 
+/* execution */
+/* --------- */
+if yn ^= 'N' then 'START * NOXUFLOW'
+'FILEDEF * CLEAR'
+ 
+/* look at output */
+/* -------------- */
+'XEDIT' outfile
+'ERASE LOAD MAP A5'
+ 
+say 'AGAIN  (Y/N) ?    (RETURN = yes)  ===>'
+pull yn
+if yn=' N ' then exit
+ 
+end /*forever*/

@@ -1,0 +1,7 @@
+element   bottom    top      to be used in BOX option of PLOTMAD
+          95                 center line
+*         93        97       default
+QF        95        97
+QD        93        95
+HB        93        97
+VB        94        96

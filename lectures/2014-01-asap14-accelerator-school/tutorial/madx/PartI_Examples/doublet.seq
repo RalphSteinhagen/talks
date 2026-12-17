@@ -1,0 +1,62 @@
+// demo doublet lattice
+// Note: use of _thick_ lenses!
+ncell            = 10;           // define number of cells
+lcell            = 64;           // define length of cell
+circum           = lcell*ncell;  // total length
+
+
+lengthBPM        = 0.1;
+lengthQuad       = 3.0;
+quadSpacing      = 0;
+lengthSextupole  = 0.2;
+
+// some generic field strength
+KQF         = +4.36588E-02/lengthQuad;
+KQD         = -4.36952E-02/lengthQuad;
+KSF         = +0.02;
+KSD         = -0.04;
+alpha       = 0.47;
+
+// all magnets as multipoles
+MQF: QUADRUPOLE, L=lengthQuad, K1 := KQF; // equivalent to: MQF: multipole, knl := {0.0, KQF};
+MQD: QUADRUPOLE, L=lengthQuad, K1 := KQD; // equivalent to: MQD: multipole, knl := {0.0, KQD};
+MSF: multipole, knl := {0.0, 0.0, KSF};
+MSD: multipole, knl := {0.0, 0.0, KSD};
+BPM: MONITOR;
+
+
+// sub-sequence declaration
+cellIndex = 0; // use 'C' type counting: first cell is '0', last is 'ncell-1'
+cell_start := cellIndex*lcell;        // note use of ':='
+cell_mid   := cell_start+0.5*lcell;   // note use of ':='
+cell_end   := cell_start+1.0*lcell;   // note use of ':='
+
+
+//FODO cell with sextupoles
+Doublet1: SEQUENCE, REFER=CENTRE, L=lcell;
+  cell_quarter1 := lcell*alpha;
+  cell_centre   := lcell/2;
+  cell_quarter2 := lcell*(1-alpha);
+
+  BPM: BPM,      at = cell_quarter1 -1.0*lengthQuad - 1.0*lengthSextupole - 0.5*lengthBPM;
+  MSF: MSF,      at = cell_quarter1 -1.0*lengthQuad - 0.5*lengthSextupole;
+  MQF: MQF,      at = cell_quarter1 -0.5*lengthQuad;
+
+  MQD: MQD,      at = cell_quarter2 +0.5*lengthQuad;
+  MSD: MSD,      at = cell_quarter2 +1.0*lengthQuad + 0.5*lengthSextupole;
+  BPM: BPM,      at = cell_quarter2 +1.0*lengthQuad + 1.0*lengthSextupole + 0.5*lengthBPM;
+
+
+ENDSEQUENCE;
+
+
+// SEQUENCE declaration;
+
+DoubletRing: SEQUENCE, REFER=ENTRY, L=circum;
+  cellIndex = 0;
+  while (cellIndex < ncell) {
+    Doublet1, at = cell_start;
+    cellIndex = cellIndex + 1;
+
+  }
+ENDSEQUENCE;

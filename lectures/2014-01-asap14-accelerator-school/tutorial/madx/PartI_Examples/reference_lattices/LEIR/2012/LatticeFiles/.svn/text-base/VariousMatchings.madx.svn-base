@@ -1,0 +1,178 @@
+  TITLE, "Run to generate Lattice Files for magnetic cycle editing";
+
+! Read Data for this run - from a mathematica generated File
+  CALL, FILE = "LatticeParams.madx"; 
+
+! LSSH = ((25.-2*4.17)*Pi - .0052)/8. ! To have a circumf. of 25 Pi m
+  LSSH = 6.5422;                      ! From fit to survey data
+  DFD = 0.;  !  Flag, if 1 DFD, if 0 FDF
+
+! Read lattice definitions 
+  CALL, FILE = "../LEIR_lattice.madx";
+
+! Beam properties at injection and lattice selection - make rel. beta 1 -> irrealistic high energy 
+  BEAM, PARTICLE=Pb54, MASS=0.931494*(207.947/208.), CHARGE=54./208.,  ! Beam properties at injection 
+        ENERGY=0.931494*(207.947/208.) + .0042 + 10000.;
+  USE, PERIOD = LEIR;
+
+! Matching of lattice without perturbation (even coupling)
+  TuneH  = TuneHnom;
+  TuneV  = TuneVnom;
+  DisEC  = DisECnom;
+  BetHEC = BetHECnom; 
+  BetVEC = BetVECnom;  
+  TuneHp = 0.;
+  TuneVp = 0.;
+  CALL, FILE = "../MatchNoCoup.madx";
+  ASSIGN, ECHO = "Nomks.kas";
+  VALUE, kD1030, kF1030, kF2040, kD2040, kF2344, dkFT20, dkDT20, dkFT23, kSk1, sD1030, sF1030;
+  ASSIGN, ECHO = "Temp.echo";  ! Don't get crap on file "Nomks.out"
+
+  USE, PERIOD = LEIR;
+! Generate File with lattice functions around the ring
+  SELECT, FLAG=TWISS, CLEAR;
+  SELECT, FLAG=TWISS, 
+    COLUMN=KEYWORD, NAME, PARENT,
+           L, K0L, K1L, K2L, K3L, S,
+           BETX, BETY, DX, DY, X, Y, ALFX, ALFY, MUX, MUY, DPX, PX, PY;
+  TWISS, FILE=Lattice.lat, CENTRE;
+
+! Add additional equipments to the LEIR lattice definition and produce another lattice file
+  CALL, FILE = "../AddDamper.madx";      ! Add PUs and Kicker of the Damper
+  CALL, FILE = "../AddBIPM.madx";        ! Add Beam Ionization Monitors (BIPMs)
+  CALL, FILE = "../AddSchottkyPUs.madx"; ! Add (centres of) Schottky Pick-ups
+
+  USE, PERIOD = LEIR;
+  SELECT, FLAG=TWISS, CLEAR;
+  SELECT, FLAG=TWISS, COLUMN=NAME, L, S, BETX, ALFX, MUX, BETY, ALFY, MUY, DX;
+  TWISS, FILE=Lattice.out, CENTRE;
+
+! Negative offset of TuneH
+  TuneH = TuneHnom - dTune;
+  CALL, FILE = "../MatchNoCoup.madx";
+  ASSIGN, ECHO = "dTuneHm.kas";
+  VALUE, kD1030, kF1030, kF2040, kD2040, kF2344, dkFT20, dkDT20, dkFT23, kSk1, sD1030, sF1030;
+  ASSIGN, ECHO = "Temp.echo";  ! Don't get crap on file
+! Positive offset of TuneH
+  TuneH = TuneHnom + dTune;
+  CALL, FILE = "../MatchNoCoup.madx";
+  ASSIGN, ECHO = "dTuneHp.kas";
+  VALUE, kD1030, kF1030, kF2040, kD2040, kF2344, dkFT20, dkDT20, dkFT23, kSk1, sD1030, sF1030;
+  ASSIGN, ECHO = "Temp.echo";  ! Don't get crap on file
+
+! Negative offset of TuneV
+  TuneH = TuneHnom; TuneV = TuneVnom - dTune;
+  CALL, FILE = "../MatchNoCoup.madx";
+  ASSIGN, ECHO = "dTuneVm.kas";
+  VALUE, kD1030, kF1030, kF2040, kD2040, kF2344, dkFT20, dkDT20, dkFT23, kSk1, sD1030, sF1030;
+  ASSIGN, ECHO = "Temp.echo";  ! Don't get crap on file
+! Positive offset of TuneV
+  TuneV = TuneVnom + dTune;
+  CALL, FILE = "../MatchNoCoup.madx";
+  ASSIGN, ECHO = "dTuneVp.kas";
+  VALUE, kD1030, kF1030, kF2040, kD2040, kF2344, dkFT20, dkDT20, dkFT23, kSk1, sD1030, sF1030;
+  ASSIGN, ECHO = "Temp.echo";  ! Don't get crap on file
+
+! Negative offset of TuneHp
+  TuneV = TuneVnom; TuneHp = -dTunep;
+  CALL, FILE = "../MatchNoCoup.madx"; 
+  ASSIGN, ECHO = "dTuneHpm.kas";
+  VALUE, kD1030, kF1030, kF2040, kD2040, kF2344, dkFT20, dkDT20, dkFT23, kSk1, sD1030, sF1030;
+  ASSIGN, ECHO = "Temp.echo";  ! Don't get crap on file 
+! Positive offset of TuneHp
+  TuneHp = dTunep;
+  CALL, FILE = "../MatchNoCoup.madx";
+  ASSIGN, ECHO = "dTuneHpp.kas";
+  VALUE, kD1030, kF1030, kF2040, kD2040, kF2344, dkFT20, dkDT20, dkFT23, kSk1, sD1030, sF1030;
+  ASSIGN, ECHO = "Temp.echo";  ! Don't get crap on file
+
+! Negative offset of TuneVp
+  TuneHp = 0.;   TuneVp = -dTunep;
+  CALL, FILE = "../MatchNoCoup.madx";
+  ASSIGN, ECHO = "dTuneVpm.kas";
+  VALUE, kD1030, kF1030, kF2040, kD2040, kF2344, dkFT20, dkDT20, dkFT23, kSk1, sD1030, sF1030;
+  ASSIGN, ECHO = "Temp.echo";  ! Don't get crap on file
+! Positive offset of TuneVp
+  TuneVp = dTunep;
+  CALL, FILE = "../MatchNoCoup.madx";
+  ASSIGN, ECHO = "dTuneVpp.kas";
+  VALUE, kD1030, kF1030, kF2040, kD2040, kF2344, dkFT20, dkDT20, dkFT23, kSk1, sD1030, sF1030;
+  ASSIGN, ECHO = "Temp.echo";  ! Don't get crap on file
+
+! Negative dispersion offset :
+  TuneVp = 0.; TuneV = TuneVnom;  DisEC = DisECnom - dDisEC;
+  CALL, FILE = "../MatchNoCoup.madx";
+  ASSIGN, ECHO = "dDisECm.kas";
+  VALUE, kD1030, kF1030, kF2040, kD2040, kF2344, dkFT20, dkDT20, dkFT23, kSk1, sD1030, sF1030;
+  ASSIGN, ECHO = "Temp.echo";  ! Don't get crap on file
+! Positive dispersion offset :
+  DisEC = DisECnom + dDisEC; 
+  CALL, FILE = "../MatchNoCoup.madx";
+  ASSIGN, ECHO = "dDisECp.kas";
+  VALUE, kD1030, kF1030, kF2040, kD2040, kF2344, dkFT20, dkDT20, dkFT23, kSk1, sD1030, sF1030;
+  ASSIGN, ECHO = "Temp.echo";  ! Don't get crap on file
+
+! Negative offset of horizontal beta at cooler :
+  DisEC = DisECnom;   BetHEC = BetHECnom - dBetEC;
+  CALL, FILE = "../MatchNoCoup.madx";
+  ASSIGN, ECHO = "dBetHECm.kas";
+  VALUE, kD1030, kF1030, kF2040, kD2040, kF2344, dkFT20, dkDT20, dkFT23, kSk1, sD1030, sF1030;
+  ASSIGN, ECHO = "Temp.echo";  ! Don't get crap on file
+! Positive offset of horizontal beta at cooler :
+  BetHEC = BetHECnom + dBetEC;
+  CALL, FILE = "../MatchNoCoup.madx";
+  ASSIGN, ECHO = "dBetHECp.kas";
+  VALUE, kD1030, kF1030, kF2040, kD2040, kF2344, dkFT20, dkDT20, dkFT23, kSk1, sD1030, sF1030;
+  ASSIGN, ECHO = "Temp.echo";  ! Don't get crap on file
+
+! Negative offset of vertical beta at cooler :
+  BetHEC = BetHECnom;  BetVEC = BetVECnom - dBetEC;
+  CALL, FILE = "../MatchNoCoup.madx";
+  ASSIGN, ECHO = "dBetVECm.kas";
+  VALUE, kD1030, kF1030, kF2040, kD2040, kF2344, dkFT20, dkDT20, dkFT23, kSk1, sD1030, sF1030;
+  ASSIGN, ECHO = "Temp.echo";  ! Don't get crap on file
+! Positive offset of vertical beta at cooler :
+  BetVEC = BetVECnom + dBetEC;
+  CALL, FILE = "../MatchNoCoup.madx";
+  ASSIGN, ECHO = "dBetVECp.kas";
+  VALUE, kD1030, kF1030, kF2040, kD2040, kF2344, dkFT20, dkDT20, dkFT23, kSk1, sD1030, sF1030;
+  ASSIGN, ECHO = "Temp.echo";  ! Don't get crap on file
+
+! Compensate coupling due to cooler :
+  BetVEC = BetVECnom;
+  CALL, FILE = "../MatchNoCoup.madx";
+
+  Msol  = MsFit; 
+  MsolC =-MsFit*(2.08102/0.427); 
+  kSk1  = 0.;
+  CALL, FILE = "../CouplingCorrLocal.madx";   ! Only working point shifted back
+  CALL, FILE = "../CouplingCorrGlobal.madx";  ! Complete Rematching of the whole ring
+  ASSIGN, ECHO = "Msol.kas";
+  VALUE, kD1030, kF1030, kF2040, kD2040, kF2344, dkFT20, dkDT20, dkFT23, kSk1, sD1030, sF1030, MsolC;
+  ASSIGN, ECHO = "Temp.echo";  ! Don't get crap on file
+
+! Eddy current correction coefs
+  Msol = 0.;  Mkoef = 0.; MsolC = 0.; kSk1 = 0.;
+  dkFTr1 = 0.; dkDTr = 0.; dkFTr2 = 0.;
+  CALL, FILE = "../CouplingCorrGlobal.madx";
+  kEddy = kEddy1*(1./3);
+  CALL, FILE = "../MatchNoCoup.madx";
+  kEddy = kEddy1*(2./3);
+  CALL, FILE = "../MatchNoCoup.madx";
+  kEddy = kEddy1;
+  CALL, FILE = "../MatchNoCoup.madx";
+  ASSIGN, ECHO = "kEddy1.kas";
+  VALUE, kD1030, kF1030, kF2040, kD2040, kF2344, dkFT20, dkDT20, dkFT23, kSk1, sD1030, sF1030;
+  ASSIGN, ECHO = "Temp.echo";  ! Don't get crap on file
+  kEddy = kEddy1 + (kEddy2 - kEddy1)*(1./3.);
+  CALL, FILE = "../MatchNoCoup.madx";
+  kEddy = kEddy1 + (kEddy2 - kEddy1)*(2./3.);
+  CALL, FILE = "../MatchNoCoup.madx";
+  kEddy = kEddy1 + (kEddy2 - kEddy1);
+  CALL, FILE = "../MatchNoCoup.madx";
+  ASSIGN, ECHO = "kEddy2.kas";
+  VALUE, kD1030, kF1030, kF2040, kD2040, kF2344, dkFT20, dkDT20, dkFT23, kSk1, sD1030, sF1030;
+  ASSIGN, ECHO = "Temp.echo";  ! Don't get crap on file
+
+  STOP;
+

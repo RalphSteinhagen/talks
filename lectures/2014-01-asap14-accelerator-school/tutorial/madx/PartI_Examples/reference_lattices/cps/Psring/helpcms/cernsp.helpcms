@@ -1,0 +1,44 @@
+Replacement of the PSRING disk                               T. Risselada
+_________________________________________________________________________
+ 
+ 
+The PSRING disk on CERNVM  contains utilities (for printing, reading mail
+or running programs  like MAD, Poisson, LaTeX, TopDraw, etc.  ) which are
+used regularly or occasionally by  users in several accelerator divisions
+at CERN.
+ 
+The new  central system CERNSP  will replace  CERNVM.  Batch work  may be
+submitted  from CERNSP  to  run on  the PaRC  system,  which will  remain
+dedicated exclusively to engineering applications.  However, present PaRC
+users will be  encouraged to log in  on CERNSP in 1996.   PaRC and CERNSP
+run the  same UNIX operating system  (called AIX) and user  files will be
+accessible from both systems.
+ 
+To make  the transition from VM  to AIX easier the  utilities provided by
+PSRING have been copied (with some modifications) to a public area of the
+PaRC/CERNSP file system.  They are kept in two directories:
+ 
+    /afs/cern.ch/project/parc/rex
+    /afs/cern.ch/project/parc/rex/bin
+ 
+The presence  of these directories in  the users's "PATH" (i.e.  the UNIX
+equivalent of "GIME  PSRING" on CERNVM) allows the use  of REXX programs.
+The PATH is usually defined by a 'set path = ... ' command in file
+.tcshrc  in the  user's home  directory.  The  two mentioned  directories
+should be included there.  You may edit this file by typing:
+ 
+    /afs/cern.ch/project/parc/rex/bin/xedit .tcshrc
+ 
+The 'xedit'  editor on CERNSP is  almost identical to the  one on CERNVM,
+and uses macros  written in rexx.  A recently  written 'filelist' program
+combines the  advantages of rexx  and xedit, in a  similar way as  in the
+PSRING environment on CERNVM.
+ 
+Users  who would  like  to try  out these  facilities  are encouraged  to
+register on CERNSP  and link to the  'rexx/xedit' environment.  Utilities
+for transferring files are also  provided, see for example 'MYF SPECIMEN'
+in user PSRING on VM.  Please contact riss@afsmail if further information
+is required.  Comments are most welcome.
+ 
+ 
+                                                                01.12.95

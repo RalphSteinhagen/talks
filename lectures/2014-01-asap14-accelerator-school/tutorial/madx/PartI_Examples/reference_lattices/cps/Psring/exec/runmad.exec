@@ -1,0 +1,269 @@
+/* User-called EXEC to run MAD                            T. Risselada */
+/* May be typed as prefix or called by RUNEX using PFK10.              */
+/*                                                                     */
+/* Prepares job and calls MADUNIX EXEC to execute MAD on PaRC system.  */
+/* or calls MADnIBM to run on the IBM (batch or interactive), where    */
+/* n is the version. The default version is 8, but 7 may be forced     */
+/* by a specification in line 1 of the main data file. Links to a      */
+/* minidisk containing CALL files may be requested in the same line.   */
+/* Examples:  '!MAD7' or '!MAD8 GIME RISS'                             */
+/*                                                                     */
+/* Uses RUNMAD  XEDIT for definition of PF keys                        */
+/* Uses TRPF    XEDIT for PF and cursor transfer to RUNMAD             */
+/* Uses MADLIST XEDIT to display dictionary                            */
+/* Uses CALLIST XEDIT to display CALL files                            */
+/*                                                                     */
+/* 'RUNMAD' without parameters runs MAD reading input from terminal.   */
+/* ------------------------------------------------------------------- */
+madv     = 'MAD8'                        /* default MAD version number */
+header   = '*    RUNMAD EXEC     -     version 10.08.1994'
+author   = '    -     T. Risselada    *'
+ 
+signal on novalue
+address command
+ 
+ 
+arg fni fti fmi .
+ 
+if 'QDISK'('F','ACCESSED') = 0 then 'EXEC GIME 20 F'
+ 
+if fni = '' then filename = ''
+else do
+    if fti = '' then fti = 'MAD'
+    if fmi = '' then fmi = 'FMODE'(fni fti)
+    filename = fni fti fmi
+    filename = strip(filename)
+    parse value '0 0 0' with linenumber lff cff
+ 
+    /* no write access to disk containing input file:  */
+    /* continue with LOCAL copy on scratch disk        */
+    if 'QDISK'(strip(fmi),'ACCESS','RW') = 0 then do
+        fmi = 'F'
+        'COPYFILE' filename '= = F (REPLACE'
+        filename = fni fti fmi
+    end
+end
+ 
+parse value '' with link linkmode
+ 
+ 
+ 
+/* search line 1 of data file for VERSION or other specifications */
+call VERSION
+lf = lff
+cf = cff
+ 
+/*!NEWPAGE*/
+ 
+AGAIN:
+if filename = '' then runmode  = 'INTER'
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* EDIT input file and select execution mode                           */
+/* ------------------------------------------------------------------- */
+ 
+else do
+    if lf < 1 | cf < 1 then push 'CURSOR CMDLINE'
+    else push 'CURSOR FILE' lf cf
+    if linenumber > 0 then push 'LOCATE :'linenumber
+ 
+    /* set up and label PF keys */
+    push 'RUNMAD' madv
+    'XEDIT' filename
+ 
+    if queued() > 0 then pull runmode linenumber . . lf cf '(' opt
+    else runmode = 'QUIT'
+    runmode    = upper(strip(runmode))
+    'DROPBUF'
+ 
+    if runmode = 'QUIT' then do
+    'EXECIO 1 DISKR' filename '1 (FINIS'
+    if rc = 0 then parse pull topline
+        if index(topline,'!CURSOR') > 54 then do
+            topline = substr(topline,1,53) '!CURSOR' linenumber lf cf
+            push 'FILE'
+            push 'INPUT' topline
+            push 'TOP'
+            push 'DELETE 2'
+            push 'TOP'
+            'XEDIT' filename
+        end
+ 
+        if linkmode ^= '' then 'EXEC DROP' linkmode '(QUIET'
+        exit
+    end
+ 
+    call VERSION                   /* last minute change? */
+end
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* print header                                                        */
+/* ------------------------------------------------------------------- */
+ 
+lin1 = '*'copies(' ',71)'*'
+lin0 = '*'copies('*',71)'*'
+'CLRSCRN'
+/*say;say;*/say lin0;say lin1
+say header author
+say lin1;say lin0;say;say
+ 
+/*!NEWPAGE*/
+ 
+/* ------------------------------------------------------------------- */
+/* run MAD in batch mode on IBM                                        */
+/* ------------------------------------------------------------------- */
+ 
+if runmode = 'BATCH' then do
+    line = ''
+    'DROPBUF'
+    'STATE JOBID BATCH A0'                     /* get batch job number */
+    if rc = 0 then 'EXECIO 1 DISKR JOBID BATCH A0 1'
+    if rc = 0 then pull line
+    if line = '' then line = '   000'
+    numb=substr(line,4,3) + 1
+    if length(numb) < 3 then numb = '0'numb
+    if length(numb) < 3 then numb = '0'numb
+    job = 'MAD'numb
+ 
+    timeout='4:00'                    /* 4 minutes is day time maximum */
+    say 'Execution of' madv 'on IBM in BATCH mode.',
+    'All output files will have filename';say
+    say copies(' ',30) job
+    say;say 'Type estimated run time (minutes or mm:ss):';say
+    say '(E = exit,   RETURN = 'timeout') =======================>'
+ 
+    pop='CPUSH'('PFK')
+    'CP SET PF6 IMMED' timeout
+    'CP SET PF3 IMMED  E'
+    pull tmin
+    pop='CPOP'('PFK')
+    tmin = strip(tmin)
+ 
+    if substr(tmin,1,1)= 'E' then signal AGAIN
+    if tmin = '' then tmin = timeout
+ 
+    submitpar = 'PUN 200 TIME' tmin ,
+    ' STORAGE 32M MACHINE XC SEND "' filename '"'
+    if link ^= '' then submitpar = submitpar 'GIME "'link'"'
+    option = '(BATCH'
+    say; say 'just a second'
+ 
+    action = 'EXEC BATCH SUBMIT ('submitpar ')' madibm fni job fmi option
+    'EXEC ACTITEST' action
+    'CLRSCRN'
+    'EXEC BATCH QUERY'
+end
+ 
+/*!NEWPAGE*/
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* run MAD on UNIX system                                              */
+/* ------------------------------------------------------------------- */
+ 
+if runmode = 'MADUNIX' | runmode = 'MADLOADL' then
+    'EXEC ACTITEST EXEC' runmode filename '(' opt
+ 
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* run MAD on IBM (non BATCH)                                          */
+/* ------------------------------------------------------------------- */
+ 
+if runmode = 'INTER' then do
+    say TIME() '  execute' madv 'on IBM using data file' filename;say
+    action = 'EXEC' madibm filename
+    'EXEC ACTITEST' action
+    rrcc = rc
+    say;say TIME() '  end of RUNMAD exec';say
+    'DROPBUF'
+ 
+    if rrcc = 0 then do
+        if xedi ^= '' then push xedi        /* specified XEDIT command */
+        line1 = ' 1 = View ECHO file      4 = Print      5 = Next case  '
+        if 'FEXIST'('MAD METAFILE F') then do
+             push 'SET PF11 EXEC RUNMETAF MAD METAFILE F'
+             push 'SET RESERVED -2 nohigh' line1 '   11 = Plot MAD data'
+        end
+        else push 'SET RESERVED -2 nohigh               ' line1
+        push 'SET RESERVED -3 nohigh'
+        push 'SET PF1  XEDIT MAD MADECHO F'
+        push 'SET PF4  EXEC PAGE MAD OUTPUT A (NOPAGE'
+        push 'SET PF5  NEXTORB'
+        push 'SET CMDLINE BOT'
+        'XEDIT MAD OUTPUT A'
+        if filename = '' then exit
+    end
+ 
+    else 'XEDIT MAD MADECHO F'
+end
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* continue or stop?                                                   */
+/* ------------------------------------------------------------------- */
+ 
+signal AGAIN
+ 
+ 
+ 
+ 
+/*!NEWPAGE*/
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* search line 1 of data file for VERSION/GIME/XEDIT specifications    */
+/* ------------------------------------------------------------------- */
+ 
+VERSION:
+parse value 'MAD8' with madv version xedi
+ 
+if filename ^= '' then do
+    'EXECIO 1 DISKR' filename '1 (FINIS'
+    if rc = 0 then parse pull topline
+    parse var topline version firstline
+    firstline = strip(firstline)
+    'DROPBUF'
+    if index(topline,'!CURSOR') > 54 then
+        parse var topline '!CURSOR' linenumber lff cff .
+end
+else do
+    topline = ''
+    lff     = ''
+    cff     = ''
+end
+ 
+if substr(version,1,4) = '!MAD' then do
+    parse var firstline firstline '!' .
+    parse var firstline 'XEDIT' xedi .
+    xedi = 'XCHANGE'(xedi,'_',' ')
+ 
+    /* link to disk specified in version specification */
+    if linkmode ^= '' then 'EXEC DROP' linkmode '(QUIET'
+    parse var firstline 'GIME' link .
+    link = 'XCHANGE'(link,'_',' ')
+    parse var link link addr
+    if link ^= '' & addr = '' then addr = '191'
+    link = link addr
+ 
+    if link ^= '' then do
+        'EXEC GIME' link '(STACK QUIET'
+        if rc = 0 then pull linkmode vdev .
+        else do
+            pull linkmode vdev .
+            linkmode = ''
+        end
+        'DROPBUF'
+    end
+ 
+    if version = '!MAD7' then madv = 'MAD7'
+end
+ 
+ 
+madibm   = madv'IBM'
+dict     = madv'  DICT MAD'
+ 
+ 
+return

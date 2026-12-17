@@ -1,0 +1,91 @@
+/* Direct dial to Internet Newsgroups and WWW             T. Risselada */
+/*                                                                     */
+/* To run type:                                                        */
+/*                MYWWW [keyword]                                      */
+/*                                                                     */
+/* (see below for accepted keywords, default is Internet HOME page)    */
+/* ------------------------------------------------------------------- */
+int='http://www.w3.org/hypertext/DataSources/News/Groups/Overview.html'
+newsgroup = ''
+ 
+parse arg keyword
+ 
+if length(keyword) > 5 then do   /* apparently a full URL is specified */
+    'EXEC WWW' keyword
+    exit
+end
+ 
+else do                          /* apparently a nickname is specified */
+    keyword = substr(keyword,1,4)
+    keyword = upper(keyword)
+end
+ 
+subgroup = keyword
+ 
+ 
+/* Internet group nicknames */
+if keyword = 'ALT ' then subgroup = '  3'           /* alternative  */
+if keyword = 'BIT ' then subgroup = '  5'           /* bitnet       */
+if keyword = 'FRA ' then subgroup = ' 15'           /* francais     */
+if keyword = 'REC ' then subgroup = ' 29'           /* recreation   */
+if keyword = 'SCI ' then subgroup = ' 30'           /* science      */
+if keyword = 'SOC ' then subgroup = ' 31'           /* society      */
+ 
+ 
+/* Internet subgroup nicknames */
+if keyword = 'ACC ' then newsgroup = 'news:sci.physics.accelerators'
+if keyword = 'PHYS' then newsgroup = 'news:sci.physics.particle'
+if keyword = 'ASIS' then newsgroup = 'news:cern.asis'
+if keyword = 'MOD ' then newsgroup = 'news:fr.network.modems'
+if keyword = 'PARC' then newsgroup = 'news:cern.parc'
+if keyword = 'PART' then newsgroup = 'http://pdg.lbl.gov/'
+if keyword = 'REXX' then newsgroup = 'news:comp.lang.rexx'
+if keyword = 'UNIX' then newsgroup = 'news:cern.unix'
+ 
+ 
+/* CERN internal newsgroups */
+if keyword = 'CERN' then
+    newsgroup = 'http://www.cern.ch/'
+if keyword = 'TV'   then
+    newsgroup = 'http://vscoms.cern.ch:8000/'
+if keyword = 'REGI' then
+    newsgroup = 'http://wwwcn.cern.ch/regina/Welcome.regina'
+if keyword = 'MAD ' then
+    newsgroup = 'http://hpariel.cern.ch/fci/mad/mad.html'
+if keyword = 'SLAP' then
+    newsgroup = 'http://hpariel/Welcome.html'
+if keyword = 'MDSL' then
+    newsgroup = 'http://sl1-www.cern.ch/minutes/slpc/nextmd.txt'
+if keyword = 'LHC ' then
+    newsgroup = 'http://hpariel.cern.ch/lhc/WWW/lhc.html'
+if keyword = 'LHCH' then
+    newsgroup = 'http://www.cern.ch/CERN/LHC/LHCwelcome.html'
+ 
+ 
+if newsgroup = '' then do
+    /* push subgroup numbers */
+    do while subgroup ^= ''
+        parse var subgroup next subgroup
+        subgroup = strip(subgroup)
+        queue next
+    end
+end
+else int = newsgroup
+ 
+ 
+/* connect to WWW */
+'EXEC WWW' int
+ 
+ 
+/* drop WWW disk */
+'DROPBUF'
+QedInt=Queued()
+"QUERY DISK (STACK LIFO"
+do Queued()-QedInt
+     pull label . fm .
+     fm = substr(strip(fm),1,1)
+     if substr(label,1,3) ="WWW" then "EXEC DROP" fm "(QUIET"
+end
+ 
+'CLRSCRN'
+exit

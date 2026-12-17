@@ -1,0 +1,35 @@
+/* modify printer defaults                                T. Risselada */
+/* type PRINTAT printer to change defaults to printer                  */
+/* type PRINTAT printer INIT if no defaults exist                      */
+/* ------------------------------------------------------------------- */
+arg printer init
+ 
+'GLOBALV SELECT *EXEC GET PR3812'
+parse var pr3812 . printdef
+say;say 'your present printer default is: ' printdef ; say
+if  printer = '' then exit 0
+ 
+if init = 'INIT' then do
+    pm = 'FMODE'('PRINTS GLOBALV')
+    'COPYFILE PRINTS GLOBALV' pm 'LASTING GLOBALV A (APPEND'
+    'GLOBALV INIT'
+end
+ 
+/* common abbreviations */
+prtr = ''
+if  printer = 'M' then prtr = 'PR18A'      /* Meyrin    */
+if  printer = 'P' then prtr = 'PR865B'     /* Prevessin */
+if  printer = '6' then prtr = 'PS3812'     /* PS bldg 6 */
+if  prtr    = ''  then exit 3
+ 
+push 'FILE'
+push 'C /XXYYZZ/'prtr'/ * *'
+push 'C  /PR18A/XXYYZZ/ * *'
+push 'C /PR865B/XXYYZZ/ * *'
+push 'C /PS3812/XXYYZZ/ * *'
+push 'SET MSGM OFF'
+'XEDIT LASTING GLOBALV A0'
+ 
+'GLOBALV INIT'
+say;say 'printer defaults changed to: ' prtr ; say
+exit 0

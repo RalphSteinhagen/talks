@@ -1,0 +1,87 @@
+// option, -echo,-info,-warn;
+title, "Low-Beta Insertion";
+
+option, -echo, -info;
+call,file="theonering_beta.seq";
+
+
+BEAM, PARTICLE=proton, NPART=1.1E11, ENERGY=450, EXN=1e-6, EYN=1e-6, SIGT=0.3,SIGE=1e-3;
+//USE, sequence=TheOneRing;
+
+USE, sequence=FoDoARC;
+
+print, text=" ********* match global tune/cell phase advance *********";
+set_Qx = ncellTotal/6+0*0.31; // match cell phase advance to 60° for this DS scheme
+set_Qy = ncellTotal/6+0*0.32; // match cell phase advance to 60° for this DS scheme
+
+
+match,sequence=FoDoARC;
+  constraint,sequence=FoDoARC,range=#e,mux=60.0/360.0,muy=60.0/360.0;
+  vary, name=KQF, step=1.0E-6;
+  vary, name=KQD, step=1.0E-6;
+  lmdif,calls=5000,tolerance=1.e-21;
+endmatch;
+value,set_Qx; value, set_Qy;
+value, KQF; value, KQD;
+
+//USE, sequence=BetaStarInsertion1;
+
+Test: line=(FoDoARC,FoDoARC, FoDoARC, FoDoARC);
+use,period=Test;
+
+option, info,echo,warn;
+print, text=" ********* match beta* insertion *********";
+//savebeta,label=dsl_out1,place=M_DSL_OUT1;
+/*
+// the actual matching
+match, sequence=BetaStarInsertion1;
+ // quadrupole strengths we can change
+ vary, name=KQF1,  step=0.00001;
+ vary, name=KQF2,  step=0.00001;
+ vary, name=KQF3,  step=0.00001;
+ vary, name=KQD1,  step=0.00001;
+ vary, name=KQD2,  step=0.00001;
+ vary, name=KQD3,  step=0.00001;
+
+ //what we want to minimise
+   //constraint,sequence=BetaStarInsertion1, range=M_DSL_IN/M_DSR_IN, DX=0.0, DPX=0, DY=0, DPY=0;    
+  
+ // what we want to keep 
+   // keep all betas, alpha, outside of the DS (ie. towards the arc) except of the mu
+   //constraint,sequence=TheOneRing, range=M_DSL_OUT1, BETX=dsl_out1->betx, BETY=dsl_out1->bety, ALFX=dsl_out1->alfx, ALFY=dsl_out1->alfy, DX=dsl_out1->dx, DPX=dsl_out1->dpx, DY=dsl_out1->dy, DPY=dsl_out1->dpy; 
+   //constraint,sequence=TheOneRing, range=M_DSL_OUT2, BETX=dsl_out2->betx, BETY=dsl_out2->bety, ALFX=dsl_out2->alfx, ALFY=dsl_out2->alfy, DX=dsl_out2->dx, DPX=dsl_out2->dpx, DY=dsl_out2->dy, DPY=dsl_out2->dpy;
+   //constraint,sequence=TheOneRing, range=M_DSR_OUT1, BETX=dsr_out1->betx, BETY=dsr_out1->bety, ALFX=dsr_out1->alfx, ALFY=dsr_out1->alfy, DX=dsr_out1->dx, DPX=dsr_out1->dpx, DY=dsr_out1->dy, DPY=dsr_out1->dpy; 
+   //constraint,sequence=TheOneRing, range=M_DSR_OUT2, BETX=dsr_out2->betx, BETY=dsr_out2->bety, ALFX=dsr_out2->alfx, ALFY=dsr_out2->alfy, DX=dsr_out2->dx, DPX=dsr_out2->dpx, DY=dsr_out2->dy, DPY=dsr_out2->dpy;
+   // or:
+   constraint,sequence=BetaStarInsertion1, range=LSS1_START, BETX=105, BETY=35, DX=0, DPX=0,DY=0, DPY=0;
+   constraint,sequence=BetaStarInsertion1, range=LSS1_END,   BETX=105, BETY=35, DX=0, DPX=0,DY=0, DPY=0;
+   constraint,sequence=BetaStarInsertion1,range=#e,mux=6*60.0/360.0+1,muy=6*60.0/360.0+1;
+  // constraint,sequence=BetaStarInsertion1, range=IP1, BETX=105, DX=0, DPX=0,DY=0, DPY=0;
+
+Lmdif, calls=1000, tolerance=1.0e-21;
+endmatch;
+*/
+
+option, -info,-echo,warn;
+// compute twiss functions
+print, text="********* compute twiss  *********";
+!select, flag=twiss, class=full, column=name,s,keyword,betx,bety,mux,muy,alfx,alfy,dx,dy,k0l,k1l,k2l; // select all element
+!select, flag=twiss, pattern="BPM", column=name,s,keyword,betx,bety,mux,muy,alfx,alfy,dx,dy,k0l,k1l,k2l; // select only BPMs
+select, flag=twiss, pattern=".", column=name,s,keyword,betx,bety,mux,muy, dx, dpx; // reduced optics info
+
+twiss, file=test_output.twiss;
+
+
+// plot beta functions
+print, text=" ********* plot beta function  *********";
+setplot, post=2; // 1: 'ps', 2 for 'eps' files
+value, circum/4-100;
+plot, haxis=s, vaxis1=betx, bety, vaxis2=dx, vmin=0,0,vmax=150,10, colour=100, hmin=(ncellArc/4-5)*lcell, hmax=(ncellArc/4+ncellStraight/2+12)*lcell,file=beta_function_betastar, noversion;
+//plot, haxis=s, vaxis1=betx, bety, vaxis2=dx, vmin=0,-5,vmax=150,10, colour=100, file=beta_function_betastar, noversion;
+plot, haxis=s, vaxis1=betx, bety, vaxis2=dx, colour=100, file=beta_function_betastar, noversion;
+resplot;
+
+
+// the end
+print, text="********* the end  *********";
+

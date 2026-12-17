@@ -1,0 +1,3 @@
+! definition of link environment for PS ring
+
+  system, "ln -s /afs/cern.ch/user/m/martinim/public/mad/ver01 l"

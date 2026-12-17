@@ -1,0 +1,45 @@
+!ALS Lattice
+!example courtesy: Kent Wooton, Australian Synchrotron, 2010-12-14
+
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+! drift spaces
+D1: drift, L = 3.378695;
+D2: drift, L = 0.4345;
+D3: drift, L = 0.348698;
+D4: drift, L = 0.2156993;
+D5: drift, L = 0.3245;
+D6: drift, L = 0.1245;
+D7: drift, L = 0.6906981;
+
+! Quadrupoles
+QF:  quadrupole, L = 0.344, K1 = 2.2474;
+QD:  quadrupole, L = 0.187, K1 = -2.3368;
+QFA_K= 2.8856;
+QFA: quadrupole, L = 0.448, K1:= QFA_K;
+
+! Dipoles
+BEND_IN:  rbend, L = 0.43257, angle = 5.0*pi/180, k1 = -0.7787, e1 = 5.0*pi/180, e2 = 0.0;
+BEND_OUT: rbend, L = 0.43257, angle = 5.0*pi/180, k1 = -0.7787, e1 = 0.0,        e2 = 5.0*pi/180;
+
+! Sextupoles
+SF: sextupole, L = 0.203, K2 = 111.7452;
+SD: sextupole, L = 0.203, K2 = -82.9358;
+DN: drift, L = 0.203;
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Superperiod and lattice
+
+BEND: line = (BEND_IN, BEND_OUT);
+
+SUP: line = (D1, QF, D2, QD, D3, BEND, D4, SD, D5,
+             QFA, D6, SF, D7, BEND, D7, SF, D6, QFA,
+             D5, SD, D4, BEND, D3, QD, D2, QF, D1);
+
+ALS_RING: line = (SUP, SUP, SUP, SUP, SUP, SUP,
+              SUP, SUP, SUP, SUP, SUP, SUP);
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Beam
+BEAM, particle = electron, energy = 1.9;

@@ -1,0 +1,70 @@
+/* Set or query value of EXTEST in LASTING GLOBALV   T. Risselada / PS */
+/* which is to be used to debug EXEC programs.                         */
+/*                                                                     */
+/* The value of EXTEST may be used to set a test flag in EXEC programs */
+/* by means of the stack:                                              */
+/*     'EXEC EXTEST';pull test                                         */
+/*                                                                     */
+/* The value of EXTEST may shown or set as follows:                    */
+/*     'EXTEST Q'         :  prints the current value                  */
+/*     'EXTEST' value     :  sets test = value in LASTING GLOBALV      */
+/*                                                                     */
+/*     value may be:                                                   */
+/*       0:        test flag is always OFF                             */
+/*       1:        test flag is always ON                              */
+/*       execname: test flag is only ON in EXEC execname               */
+/* ------------------------------------------------------------------- */
+/*DEFAULTS_SUPPORTED*//*-----------------------------------------------*/
+signal on novalue
+address command
+ 
+arg value . '(' .
+value = strip(value)
+ 
+if value  = ''  then option = 'STACK'
+if value ^= ''  then option = 'SET'
+if value  = 'Q' then option = 'LIST'
+ 
+if value = 'ON'  then value = 1
+if value = 'OFF' then value = 0
+ 
+if option = 'STACK' then do
+    /* get name off calling EXEC */
+    execname = 'XCALL'('FILEID')
+    parse var execname caller x
+    caller = strip(caller)
+    if caller = '' then option = 'LIST'
+end
+ 
+/* get current value of EXTEST */
+'GLOBALV SELECT *EXEC GET EXTEST'
+test = strip(extest)
+if test = '' then test = 0
+ 
+/* Query or Set */
+if option  = 'LIST' then say 'test =' test
+if option  = 'SET'  then 'GLOBALV SELECT *EXEC SETPL EXTEST' value
+if option  = 'SET'  then 'EXEC EXTEST Q'
+if option ^= 'STACK' then exit
+ 
+/* called from other EXEC: decide what to do                           */
+if test < 0 then do         /* non-numeric value means name of an EXEC */
+    test1 = test
+    test2 = substr('RUN'test,1,8)
+    test  = 0
+    if caller = test1 then test = 1
+    if caller = test2 then test = 1
+end
+ 
+/* issue warning if test is active */
+if test ^= 0 then do
+    'CLRSCRN'
+    xx = 'DOCONS'('HOLD')
+    say '*******         WARNING:      test mode           *******'
+    say
+end
+ 
+/* transfer to calling EXEC */
+push test
+ 
+exit

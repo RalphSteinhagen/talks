@@ -1,0 +1,18 @@
+Mydefaults: PROTON PS     (keep this in line 1)
+ 
+The following lines contain data to be used by GEVC exec:
+ 
+* particle      E0        charge
+ELECTRON    0.0005109906     1
+PROTON      0.93827231       1
+DEUTERON    1.875            1
+ALPHA       3.75             2
+O16_8+     15.               8
+PB_53+    193.73            53
+ 
+* machine   circumference    bending_radius  gamma_t   harm_nr
+PS            628.318531           BGEV        6.1        20
+PSB           157.079633          8.2389       4.1         5
+SPS          6911.50384         741.25        23.2      4620
+LEP         26658.883          3066.9         50.9     31324
+LHC         26658.873          2567.8         58.7     35640

@@ -1,0 +1,108 @@
+/* convert a DVI file to PostScript format                T. Risselada */
+/* and/or print on LW printer                                          */
+/*                                                                     */
+/* Called by RUNTEX EXEC                                               */
+/* ------------------------------------------------------------------- */
+'EXEC MYHEAD'
+signal on novalue
+say '        version 10.1.95';say
+say 'be patient:  DVIPS running ...';say
+ 
+arg file '(' opt
+parse var file fn .
+ 
+/* default LW printer */
+'GLOBALV SELECT *EXEC GET RUNDVI'
+parse var rundvi with  '\'prtex'\' .
+if prtex = '' then prtex = '865-PR'
+ 
+/* DVI to PS */
+fileps = 'MYTEXT PS F'
+'EXEC ACTITEST EXEC DVIPS' file fileps
+ 
+'SET CMSTYPE HT'
+'COPYFILE' fn 'PS  A  MYTEXT PS  F (REPLACE'
+'ERASE' fn 'PS  A'
+'SET CMSTYPE RT'
+ 
+pop='CPUSH'('PFK')
+'SET PF3  IMMED NO'
+'SET PF9  IMMED TO$WS'
+'SET PF10 IMMED NO'
+ 
+if opt = 'NOPRINT' then do
+    'EXEC TOFTP' fileps 'myps ( MYWS'
+    call exit
+end
+ 
+AGAIN:
+/* choose printer */
+say;say
+say 'type name of LW printer or PF3 to cancel';say
+say '       example:  865-PR';say
+say '       RETURN =' prtex  '=======>'
+pull myprinter
+'CLRSCRN'
+ 
+myprinter = strip(myprinter)
+if myprinter = 'N'  then call exit
+if myprinter = 'NO' then call exit
+ 
+if myprinter = 'TO$WS' then do           /* send to workstation */
+    'EXEC TOFTP' fileps 'myps ( MYWS'
+    'SET PF9 IMMED N'
+    'CLRSCRN'
+    signal AGAIN
+end
+ 
+if myprinter = ''   then myprinter = prtex
+ 
+/* abbreviations */
+if myprinter = 'AP'   then myprinter = '865-AP'
+if myprinter = 'PR'   then myprinter = '865-PR'
+if myprinter = 'PUB'  then myprinter = '865-PUB'
+ 
+'GLOBALV SELECT *EXEC SETPL RUNDVI \'myprinter'\'
+say;say 'your LW defaults are being set'
+ 
+say '       be very patient: LWPRINT running ...';say
+'EXEC ACTITEST EXEC LWPRINT' fileps '(PRINTER' myprinter 'NOBANNER'
+if rc = 0 then say '       file 'file' sent to' myprinter
+'EXEC ACTITEST EXEC LWPRINT (PRINTER' myprinter 'QUEUE'
+xx = 'DOCONS'('HOLD')
+ 
+/* record print in log file */
+logfile = 'RUNDVI PRINTLOG F'
+ 
+head0 = ' '
+head1 = "RUNDVI exec  -  log of printed jobs",
+" -  (erase whenever you want)"
+head2 = 'printer dd:mmm:year hh:mm:ss'
+head2 = head2 'name'
+ 
+parse var file fn .
+datee = DATE()
+datee = right(datee,11,' ')
+log1 = substr(prtex,1,7) datee TIME()
+log2 = substr(fn,1,8)
+'EXECIO 1 DISKW' logfile '1 (      STRING' head1
+'EXECIO 1 DISKW' logfile '  (      STRING' head0
+'EXECIO 1 DISKW' logfile '  (FINIS STRING' head2
+'EXECIO 1 DISKW' logfile '  (FINIS STRING' log1 log2
+fm = 'FMODE'(fn 'TEX')
+if fm ^= '' then 'COPYFILE' fn 'TEX' fm 'LASTLWPR TEX F (REPLACE'
+call exit
+ 
+EXIT:
+pop='CPOP'('PFK')
+ 
+QedInt=Queued()
+"QUERY DISK (STACK LIFO"
+Do Queued()-QedInt
+   Pull label . fm . ; fm = substr(strip(fm),1,1)
+   If substr(label,1,3) ="DVI" Then "EXEC DROP" fm "(QUIET"
+   If substr(label,1,3) ="TEX" Then "EXEC DROP" fm "(QUIET"
+   If substr(label,1,3) ="LTX" Then "EXEC DROP" fm "(QUIET"
+end
+ 
+exit

@@ -1,0 +1,13 @@
+/* look up number of lines per page                       T. Risselada */
+/* to be used with PAGE program                                        */
+/* ------------------------------------------------------------------- */
+signal on novalue
+address command
+ 
+push 'SAVE'
+push 'SOF'
+push 'INPUT       page  starting        nr. of lines'
+push 'TOP'
+'XEDIT PAGE LINES'
+ 
+exit

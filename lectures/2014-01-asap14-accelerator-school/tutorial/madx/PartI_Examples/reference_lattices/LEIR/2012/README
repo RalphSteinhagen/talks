@@ -1,0 +1,60 @@
+
+ LEIR, low energy ion ring
+
+--------------------------------------------------------------------
+
+ There is one optics:
+ LEIR injection,  Lead ions, Pb54+, P=0.08856 GeV/c per nucleon or Ekin=4.2MeV/n and 208 nucleons - 2012_leir_basic.madx
+
+--------------------------------------------------------------------
+
+ Further information:
+ http://cern-accelerators-optics.web.cern.ch/cern-accelerators-optics/LEIR%20lines/defaultLEIRlines.htm
+
+--------------------------------------------------------------------
+
+ Excecute files from the "madx" directory, e.g.:
+
+  >madx < 2012_leir_basic.madx
+
+********************************************************
+
+
+* First version 2006 C. Carli.
+
+* Added aperture database: leir_2007.dbx  October 2007 O.Berrig
+
+* Removed files AddBIPM.madx, AddDamper.madx and AddSchottkyPUs.madx.
+  Added these instruments permanently into the LEIR sequence 8/11/2007 O.B.
+
+* The file: APERTURE_LEIR_2007.nb is a Mathematica file showing how the chambers
+  are approximated by MADX aperture types - generally ellipses. O.Berrig
+
+* The directory: LatticeFiles are carried over from 2006. I have not tested them O.Berrig
+
+* The aperture of KFH3234 was changed to +/- 75 mm
+
+
+ *******************************************************
+
+ The injection into LEIR lasts for 70 revolutions.
+ The beams are then cooled and a new injection is done.
+
+ *******************************************************
+
+
+ The structure of the files are:
+    <>.ele   Element  file.  The definition of the elements/equipments
+    <>.seq   Sequence file.  The layout of the elements
+    <>.str   Strength files. The strength or currents of the elements - depends on operation mode.
+    <>.dbx   Aperture file.  The apertures of the vacuum chambers.
+    <>.madx  MADX     files. Set-up of a particular operation mode.
+
+ Display plot:  >gv madx.ps
+
+
+ NB! The extension for the MADX files is <>.madx and not <>.mad.
+     The reason is that when the files are read via the web, the
+     .mad extension is taken as Microsoft Access module and not
+     as a text file. By using .madx extension, the files are inter-
+     preted as text files on the web.

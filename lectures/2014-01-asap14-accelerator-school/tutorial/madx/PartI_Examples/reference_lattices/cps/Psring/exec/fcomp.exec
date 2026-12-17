@@ -1,0 +1,77 @@
+/* list files that exist on more than 1 disk             T. Risselada  */
+/* disk 'mode' and disk 'othermode' are searched and compared          */
+/* found double file entries are displayed in FILELISTs                */
+/*  -----------------------------------------------------------------  */
+signal on novalue
+address command
+ 
+arg name type mode '(' othermode
+ 
+/* shift parameters (name -> type -> mode) from left to right   */
+do while mode = ''
+    mode=type
+    type=name
+    name='A'
+end
+name = '*'
+if type =    = 'A' then type      = '*'
+if othermode = ''  then othermode = 'M'
+if othermode = '*' then say 'not allowed'
+if othermode = '*' then call exit
+ 
+/* make stack of filenames */
+/* ----------------------- */
+mode = substr(mode,1,1)
+if mode = othermode then say 'mode = other mode'
+if mode = othermode then call exit
+'LFILE' name type mode '(STACK'
+nlines = QUEUED()
+say 'files existing on both' mode 'and' othermode 'disks are:';say
+item = 0
+ 
+/* look for copies on other disk */
+/* ----------------------------- */
+do iline = 1 to nlines
+    doit = 'no'
+    pull name type mod2
+    mod2 = strip(mod2)
+    mode = substr(mod2,1,1)
+    if 'FEXIST'(name type othermode) then doit = 'yes'
+    call EXCEP
+    if doit = 'yes' then do
+        item = item +1
+        typ1 =    type
+        say item name type mode''substr(mod2,2,1)
+        interpret "name"||item "=  name typ1"
+    end
+end
+nlines = item
+ 
+/*!NEWPAGE*/
+/* what next? */
+/* ---------- */
+'DROPBUF'
+if item = 0 then do
+    say '---  no double entries found';say
+    call exit
+end
+say;say;say 'type RETURN to FILELIST or Q to quit =====>'
+pull yn
+if yn ^= '' then call exit
+ 
+/* FILELIST calls */
+/* -------------- */
+do iline = 1 to nlines
+interpret "'EXEC FILELIST' name"||iline "'*'"
+end
+if 'FEXIST'('INST EXEC') then 'EXEC INST'
+call exit
+ 
+EXIT:
+Exit 0
+ 
+/* exceptions */
+/* ---------- */
+EXCEP:
+if mode = othermode  then doit = 'no'
+return

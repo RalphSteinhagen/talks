@@ -1,0 +1,36 @@
+/* Set or Query any variable in LASTING GLOBALV      T. Risselada / PS */
+/* ------------------------------------------------------------------- */
+signal on novalue
+address command
+'EXEC EXTEST (STACK'
+pull test
+ 
+pop='CPUSH'('PFK')
+'CP SET PF3  IMMED 3'
+'CP SET PF10 IMMED 3'
+ 
+do forever
+say
+say 'Type name of variable,  or PFK3 to exit ===>'
+pull vari
+if vari = '' | vari = '3' then do
+    'GLOBALV INIT'
+    pop='CPOP'('PFK')
+    exit
+end
+ 
+'GLOBALV SELECT *EXEC GET' vari
+valu = value(vari)
+'CP SET PF6  DELAY' valu
+say 'variable' vari ' has value:' valu ;say
+say 'type new value or use PFK 6 to edit old value';say
+say '                   (RETURN = unchanged) ====>'
+parse pull line
+if line = '3' then line = ''
+ 
+if line ^= '' then do
+    action = 'GLOBALV SELECT *EXEC SETPL' vari line
+    'EXEC ACTITEST' action
+end
+ 
+end /* forever */

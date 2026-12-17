@@ -1,0 +1,16 @@
+PP   exec                                                   T. Risselada
+-------------------------------------------------------------------------
+ 
+donne numero de telephone
+ 
+commande: PP   name
+ 
+avec name =
+            nom de famille (exemple: PP RISSELADA)
+            VM username    (exemple: PP RISS)
+            initiales      (exemple: PP TR)
+            PA             (tous les utilisateurs VM du groupe PS-PA)
+ 
+Le programme  reconnait seulement  les initiales  des utilisateurs  VM du
+groupe PS-PA.
+ 

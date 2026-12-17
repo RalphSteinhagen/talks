@@ -1,0 +1,43 @@
+F exec                                                       T. Risselada
+-------------------------------------------------------------------------
+EXEC to FILELIST various disks
+ 
+parameters: name, type, mode (disk
+name [and type [and mode]] may be left out (default: *)
+option: (disk              may be left out (default: A-disk)
+ 
+'F' without parameters means FILELIST * * *
+ 
+mode = 1 or 2 characters means filemode of my own disks:
+     F A2
+     F EXEC A
+ 
+mode =     >2 characters means disk 'disk' of user 'mode':
+     F RISS
+     F RISS (192
+     F EXEC RISS
+ 
+ 
+other useful commands recognized by F EXEC:
+-------------------------------------------
+ 
+   F PS, F SL to list files on group disks of each division
+   F LEP to list files on group disk of former LEP THEORY group
+ 
+   F CERN to give access to the CERN telephone list (used by WHO)
+   F SCHED   to display the current PS accelerator schedule(s)
+   F BULL    to display the agenda from the CERN weekly bulletin
+   F CONF    to display list of forthcoming conferences
+   F PREP    to display list of this week's preprints and reports
+ 
+   F JAPAN   Tsukuba conference notes
+   F CHICAGO Chicago conference notes
+   F ROME    Rome    conference notes
+   F NICE    Nice    conference notes
+ 
+   F LEPMD   :LEP MD schedules
+   F PSSROTA :PSS rota
+   F PU      :PS ring pick-up documentation
+   F AUX     :PS ring auxiliary magnet documentation
+   F PST     :PS ring straight section layout
+ 

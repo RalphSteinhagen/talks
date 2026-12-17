@@ -1,0 +1,18 @@
+/* Laser Writer Queue                                     T. Risselada */
+/* ------------------------------------------------------------------- */
+signal on novalue
+address command
+ 
+arg printer
+ 
+if printer = ''    then printer = '18-PSPA'
+if printer = 'PA'  then printer = '18-PSPA'
+if printer = 'LP'  then printer = '18-PSLP'
+if printer = 'RF'  then printer = '561-PSRF'
+if printer = 'AP'  then printer = '865-AP'
+if printer = 'PR'  then printer = '865-PR'
+if printer = 'MCR' then printer = '354-MCR'
+ 
+'EXEC LWPRINT (PRINTER' printer 'QUEUE'
+ 
+exit

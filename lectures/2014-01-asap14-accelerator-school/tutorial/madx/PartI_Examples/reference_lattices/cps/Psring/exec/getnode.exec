@@ -1,0 +1,70 @@
+/* find name of bitnet node in NODES file                 T. Risselada */
+/* search string may be specified as argument                          */
+/* ------------------------------------------------------------------- */
+signal on novalue
+address command
+earndisk = 'PFKDN   195'
+earnfile = 'BITEARN NODES'
+newfile  = 'NODES   LIST  F'
+tempfile = 'NODES   NAMES F'
+dent     = '     '
+ 
+ 
+arg name
+name = strip(name)
+ 
+ 
+if 'QDISK'('F','ACCESSED') = 0 then 'GIME 5 F'
+if 'FEXIST'(tempfile) then 'ERASE' tempfile
+'CLRSCRN';say;say;say 'please be very patient ....'
+say;say '--  connecting to EARN disk';say
+'EXEC GIME' earndisk '(QUIET'
+mode = 'QFILE'(earnfile,'FILEMODE')
+earnfile = earnfile mode
+ 
+ 
+/* select lines containing specified string */
+if name ^= '' then say '--  searching for string "'name'"'
+say;say
+push 'QQUIT'
+push 'PUT *' tempfile
+push 'ALL /'name'/'
+push 'SET CASE MIXED IGNORE'
+'XEDIT' earnfile '(NOPROF'
+'EXEC DROP' mode '(QUIET'
+ 
+ 
+/* decode NODES file information */
+if 'FEXIST'(newfile) then 'ERASE' newfile
+do i = 1 to  'QFILE'(tempfile,'RECNO')
+    'EXECIO 1 DISKR' tempfile i
+    parse pull line
+ 
+    if index(line,':node.') > 0 then do
+        'EXECIO 1 DISKW' newfile '(STRING'
+        parse var line ':' line
+        do while line ^= ''
+             parse var line tag'.' value ':'line
+             if tag = 'node' then
+             'EXECIO 1 DISKW' newfile '(STRING node:' value
+             if tag = 'site' then
+             'EXECIO 1 DISKW' newfile '(STRING' dent value
+             if tag = 'system' then
+             'EXECIO 1 DISKW' newfile '(STRING' dent 'system:' value
+             if tag = 'addr' then
+             do while value ^= ''
+                  parse var value addr';' value
+                 'EXECIO 1 DISKW' newfile '(STRING' dent addr
+             end
+        end
+    end
+end
+'FINIS' newfile
+'ERASE' tempfile
+ 
+ 
+/* display result of search */
+push 'SOF'
+'XEDIT' newfile
+ 
+exit

@@ -1,0 +1,13 @@
+print, text=" ********* match global chromaticity *********";
+set_Qpx = 2; // horizontal chromaticity reference
+set_Qpy = 2; // vertical chromaticity reference
+
+match,sequence=TheOneRing;
+  global, dQ1=set_Qpx,dQ2=set_Qpy;
+  vary, name=KSF, step=0.00001;
+  vary, name=KSD, step=0.00001;
+  lmdif, tolerance=1.0E-7, calls=100;
+endmatch;
+
+!value, KSF;
+!value, KSD;

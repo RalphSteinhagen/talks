@@ -1,0 +1,499 @@
+/*DEFAULTS_SUPPORTED*/
+/* ================================================================ */
+/*      Tool to run the TeX formatting system :main program         */
+/*                                                                  */
+/* Modified by Richard McConnell 05/28/90 - Exec now includes       */
+/* commands to monitor its usage.                                   */
+/*                                                                  */
+/* ================================================================ */
+Address Command
+Signal on Halt
+Signal on Novalue
+/********************************************************************/
+/*                  initialise variables                            */
+/********************************************************************/
+ 
+Parse Source . .  execname .
+/* REMOVE WARNING
+Say '     =============================================================='
+Say '      '
+Say '           Dear User of XTEX, please read this carefully           '
+Say '      '
+Say '      The XTEX panel interface to TeX will disappear in a few      '
+Say '      weeks.   Users can then use their own simple exec, which     '
+Say '      allows to run TeX or LaTeX (twice if needed) and issue a     '
+Say '      call to DVIPS to transform the DVI file into a PostScript    '
+Say '      file, or DVI3812 to transform it into a file printable on    '
+Say '      a 3812 printer. Users are however advised to use PostScript  '
+Say '      printers as much as possible, since the quality is generally '
+Say '      superior and there are also much more PostScript printers    '
+Say '      available on site. Moreover PostScript is the standard       '
+Say '      output format used on all other platforms at CERN.           '
+Say '                                                                   '
+Say '      If for some reasons you want to continue using this exec,    '
+Say '      you will have to copy the files XTEX PANEL and XTEX EXEC     '
+Say '      from the P disk to your own or your group minidisk.          '
+Say '      There is however NO guarantee that the XTEX facility will    '
+Say '      continue to function correctly in the future.                '
+Say '        '
+Say '      Michel Goossens (GOOSSENS AT CERNVM)                         '
+Say '         '
+Say '              If you have read this hit ENTER to continue          '
+Say '     =============================================================='
+  'CP SLEEP' */
+Parse Value "" With fni fti fmi message options nam3812 pap3812 for3812,
+                    d1 macropack yyo mmo ddo hho mno sso yyn mmn ddn hhn,
+                    mnn ssn answer old_dvi new_dvi pri3812 o3812 run_ok,
+                    panmacro pgstart nbpages toptions nokeep
+ 
+set=0;list=0;pass=1
+panmacro="&LPLAIN" /* get &LPLAIN displayed in IOS3270 */
+run_ok="false"     /* will be true if ran successful through TeX, as   */
+                   /* long as it is false the XTEX panel will reappear */
+                   /* to allow for modifications                       */
+Call Activate_defaults
+ 
+/********************************************************************/
+/*                  set TeX environment on                          */
+/********************************************************************/
+"SET CMSTYPE HT"
+"EXEC TEXENV ON"
+"SET CMSTYPE RT"
+ 
+/********************************************************************/
+/*                        Parse command line                        */
+/********************************************************************/
+Parse Upper Arg args '(' opts ')' .
+ 
+If args = "?" Then "HELP CMS"  execname  /* user needs help */
+loop=0                                   /*first loop is going to start*/
+Do While run_ok="false"
+loop=loop+1
+If (args="" | args="?" | loop>1) & opts/="LIST" & opts/="SET" Then Do
+ 
+/********************************************************************/
+/*                  no command-line parameters                      */
+/********************************************************************/
+/* Do not run interactively if exec is called from batch programs   */
+   If ^"QCONSOLE"("DISCO")  Then Do
+/*  for full screen terminals, set up the panel                     */
+      If "QCONSOLE"("GRAPHIC") Then Do
+         iosopt="(0001";repeat="x"
+         Do While repeat^=""
+            "IOS3270" execname "PANEL ;MENU1" iosopt /* Call the panel */
+            saverc=rc;repeat="";message=""
+            Select
+               When iosd="HELP" Then Do
+                  "HELP CMS"  execname           /* user needs help */
+                  repeat="x"
+               End
+               When iosd="XEDIT" Then Do
+                  "XEDIT"  fni fti fmi   /* user edits input file with */
+                  repeat="x"           /* modified CMS translate tables*/
+               End
+               When iosd="LATEX" Then Do /* user needs &LPLAIN macropac*/
+                  macropack="&LPLAIN"
+               End
+               Otherwise Nop /* user hits PF3 or PF9 or <ENTER>        */
+            End
+/*       check  wether the data is acceptable                          */
+            If saverc=0 & repeat/="x" Then Call Data_Test("interactif")
+         End
+      End
+      Else Do
+         "EXECIO 1 EMSG ( STRING CRNXTX900E" execname " only works for full screen terminals."
+         Call Exit 12
+      End
+   End
+   Else Do
+      "EXECIO 1 EMSG ( STRING CRNXTX900E" execname " does not work in a disconnected machine."
+      Call Exit 12
+   End
+   If rc=4 | saverc = 4 Then Call Exit 4
+End
+/********************************************************************/
+/*                with command-line parameters                      */
+/********************************************************************/
+Else Do
+/* initialise with defaults if any                                  */
+   Call Scan_Options
+   Parse Var args fn ft fm .
+   If fn /="" Then fni=fn
+   If ft /="" Then fti=ft
+   If fm /="" Then fmi=fm
+   options = opts
+   Call Data_Test("not_interactif")
+   If result>0 | set=1 | list=1 Then Call Exit result
+End
+ 
+If fti/='DVI' Then Do
+ 
+   /********************************************************************/
+   /*           all information has now been gathered                  */
+   /*           now do what was required                               */
+   /********************************************************************/
+   /*record creation date of old dvi file (if existing) so that we can */
+   /*check whether the new one is created (no RC from TeX system)      */
+   If Fexist(fni 'DVI A') Then Do
+      old_dvi=Qfile(fni 'DVI A','DATE')
+      Parse Var old_dvi yyo'/'mmo'/'ddo  hho':'mno':'sso
+   End
+   /*              Invoking the real TeX system, finally               */
+   Say "formatting "||fni||" now"
+ 
+   userid2=BNAME('USERID')           /* Record EXEC usage - RIC@CERNVM */
+   'EXEC LOGUSAGE ERIC' execname fni fti fmi '\' toptions '\' userid2
+ 
+   "EXEC TEX" macropack fni fti fmi toptions
+   /*            Check whether a second pass has to be done            */
+   /*            (only if pass 2 requested and pass 1 successful)      */
+   If (pass > 1) Then Do
+      If Fexist(fni 'DVI A') Then Do
+         new_dvi=Qfile(fni 'DVI A','DATE')
+         Parse Var new_dvi yyn'/'mmn'/'ddn  hhn':'mnn':'ssn
+         If ^(yyn=yyo & mmn=mmo & ddn=ddo & ,
+         hhn=hho & mnn=mno &ssn=sso) Then "EXEC TEX" macropack fni fti fmi toptions
+      End
+   End
+ 
+   /********************************************************************/
+   /* If dvi has been produced : go on, otherwise just exit; the user  */
+   /* has been told by the TeX system what the real problem was. We    */
+   /* don't have to upset him any further...                           */
+   /********************************************************************/
+   If Fexist(fni 'DVI A') Then Do
+      new_dvi=Qfile(fni 'DVI A','DATE')
+      Parse Var new_dvi yyn'/'mmn'/'ddn  hhn':'mnn':'ssn
+      If ^(yyn=yyo & mmn=mmo & ddn=ddo & hhn=hho & mnn=mno &ssn=sso) Then run_ok="true"
+   End
+End
+Else run_ok="true"
+If run_ok="true" Then Do
+   If browse="BROWSE" Then Do
+      /* not a very sensible decision...                               */
+      Say "Please press ENTER to BROWSE the results"
+      Pull answer
+      "EXEC DVISCAN" fni "DVI A"
+    /* yes, we're looking for another previewer (for both graphics and */
+    /* dumb terminals)                                                 */
+   End
+   answer="No"
+   If print="DEMPRINT" Then Do
+      Say "Do you want to print the output?  Reply Yes or No!"
+      Pull answer
+      If Left(answer,1)="N" Then run_ok="false"  /* user wants to get
+                                                  back to XTEXpanel */
+   End
+   answer=Upper(answer)
+   If print="PRINT" | Left(answer,1)="Y" Then Do
+   /* Other printing devices will come later (Postscript?)            */
+      If d1="X" Then Do
+         "EXEC DVI38PP " fni "(" pgstart nbpages
+         If notify = "NONE" Then notify = BNAME('USERID')
+         If for3812 /= "" Then "EXEC PRT3812" fni "LIST38PP A (",
+         "TMAR 0.0" pri3812 "PAPER" pap3812 "NOTIFY" notify,
+         "FORMS" for3812
+         Else "EXEC PRT3812" fni "LIST38PP A (TMAR 0.0",
+         pri3812 "PAPER" pap3812 "NOTIFY" notify "ORIENT" o3812
+      End
+   End
+End
+Else message="DVI file has not been produced"
+End
+Call Exit 0
+ 
+/*=====================================================================*/
+/*                    end of main program                              */
+/*=====================================================================*/
+ 
+ 
+/***********************************************************************/
+/*           subroutine for errors occurring in screen mode            */
+/***********************************************************************/
+FERRO:
+Parse Arg cursor , message
+iosopt="(ALARM " cursor
+If cursor = 0 Then repeat=""
+              Else repeat="x"
+Return
+ 
+/***********************************************************************/
+/*                            signal on halt                           */
+/***********************************************************************/
+HALT:
+Call Exit 4
+Exit
+ 
+/***********************************************************************/
+/*                            signal on value                          */
+/***********************************************************************/
+NOVALUE:
+"EXECIO 1 EMSG ( STRING CRNXTX900E Uninitialised variable encountered",
+"on line"  sigl "."
+Call Exit 8
+Return
+ 
+ 
+/***********************************************************************/
+/*              Exit routine                                           */
+/***********************************************************************/
+Exit:
+Arg rc
+saverc=rc
+If nokeep Then Do
+   "SET CMSTYPE HT"
+/* "EXEC TEXENV OFF" */
+   "SET CMSTYPE RT"
+End
+ 
+Exit saverc
+ 
+/********************************************************************/
+/*  Routine to fill in  both exec and globalv defaults              */
+/********************************************************************/
+Activate_defaults:
+ 
+/* exec defaults                                                    */
+message=""
+fti="TEX";fmi="*";browse="NOBROWSE";print="DEMPRINT";
+nam3812="DD513A";d1="X";o3812="N";nbpages="*";pgstart="*";nokeep=1
+/* override exec defaults with GLOBALV defaults if they exist       */
+"GLOBALV SELECT *EXEC GET" execname
+execdef="VALUE"(execname)
+If execdef ^="" Then Do
+   Parse Var execdef "\" fni "\" fti "\" fmi "\" options "\" browse ,
+    "\" print "\" d1 "\" nam3812 "\" pap3812 "\" for3812 "\" o3812 ,
+    "\" pgstart "\" nbpages
+End
+Return 0
+ 
+/********************************************************************/
+/*  Routine to test the data, and complete if necessary             */
+/********************************************************************/
+Data_Test :
+Arg interactif
+Call Scan_Options
+Call Complete_input
+Call Error_handler error,interactif
+Return result
+ 
+/********************************************************************/
+/*  Routine to scan the options (override defaults)                 */
+/********************************************************************/
+Scan_Options:
+toptions=options
+n=Find(toptions,"SET")
+If n /= 0 Then Do
+   set=1
+   toptions=Delword(toptions,n,1)
+End
+n=Find(toptions,"LIST")
+If n /= 0 Then Do
+   list=1
+End
+n=Find(toptions,"&LPLAIN")
+If n /= 0 Then Do
+   macropack="&LPLAIN"
+   toptions=Delword(toptions,n,1)
+End
+n=Find(toptions,"&PLAIN")
+If n /= 0 Then Do
+   macropack="&PLAIN"
+   toptions=Delword(toptions,n,1)
+End
+n=Find(toptions,"BROWSE")
+If n /= 0 Then Do
+   browse="BROWSE"
+   toptions=Delword(toptions,n,1)
+End
+n=Find(toptions,"NOBROWSE")
+If n /= 0 Then Do
+   browse="NOBROWSE"
+   toptions=Delword(toptions,n,1)
+End
+n=Find(toptions,"PRINT")
+If n /= 0 Then Do
+   print="PRINT"
+   toptions=Delword(toptions,n,1)
+End
+n=Find(toptions,"DEMPRINT")
+If n /= 0 Then Do
+   print="DEMPRINT"
+   toptions=Delword(toptions,n,1)
+End
+n=Find(toptions,"NOPRINT")
+If n /= 0 Then Do
+   print="NOPRINT"
+   toptions=Delword(toptions,n,1)
+End
+n=Find(toptions,"I3812")
+If n /= 0 Then Do
+   device="IBM3812"
+   toptions=Delword(toptions,n,1)
+End
+n=Find(toptions,"IBM3812")
+If n /= 0 Then Do
+   device="IBM3812"
+   toptions=Delword(toptions,n,1)
+End
+Parse Value toptions With option1 "NAME" str option2
+If str /= "" Then Do
+   nam3812 = str
+   toptions = option1 || option2
+End
+Parse Value toptions With option1 "PASS" str option2
+If str = "2" Then Do
+   pass    = 2
+   toptions = option1 || option2
+End
+Parse Value toptions With option1 "PAPER" str option2
+If str /= "" Then Do
+   pap3812 = str
+   toptions = option1 || option2
+End
+Parse Value toptions With option1 "FORMS" str option2
+If str /= "" Then Do
+   for3812 = str
+   toptions = option1 || option2
+End
+Parse Value toptions With option1 "ORIENT" str option2
+If str="N" | str="W" | str="S" | str="E" Then Do
+   o3812 = str
+   toptions = option1 || option2
+End
+Parse Value toptions With option1 "TEXENV" str option2
+If str="ON" Then nokeep=0
+            Else nokeep=1
+Parse Value toptions With option1 "BAT" nr option2
+If nr /= "" Then Do
+   bat = nr
+   toptions = option1 || option2
+End
+Parse Value toptions With option1 "FROM" str option2
+If str /= "" Then Do
+   pgstart = str
+   toptions = option1 || option2
+End
+Parse Value toptions With option1 "TO" str option2
+If Datatype(pgstart, 'N') = 1 Then Do
+   If Datatype(str, 'N') = 1 Then Do
+      nbpages = str - pgstart + 1
+   End
+End
+Else Do
+   If Datatype(str, 'N') = 1 Then Do
+      nbpages = str + 1
+      pgstart="*"
+   End
+End
+Return 0
+ 
+/********************************************************************/
+/*  Routine to check and complete input parameters, if possible     */
+/********************************************************************/
+Complete_Input:
+error=0
+Select
+   /*we don't make SET available as an option to the user*/
+   When set=1 & Word(Xcall('FILEID'),1)="DEFAULTS" Then Do
+      If ^"QCONSOLE"("DISCO") & "QCONSOLE"("GRAPHIC") Then Do
+         Call Activate_Defaults
+         "IOS3270" execname "PANEL ;MENU2 (0001" /* Call the panel */
+         saverc=rc
+         If iosd="HELP" Then "HELP CMS"  execname   /* user needs help */
+         If saverc/=4 Then Do
+            variables="\"fni"\"fti"\"fmi"\"options,
+            "\"browse"\"print"\"d1"\"nam3812"\"pap3812"\"for3812"\"o3812
+            "GLOBALV SELECT *EXEC SETPL" execname variables
+            Call Show_Defaults
+         End
+      End
+   End
+   /*we don't make LIST available as an option to the user*/
+   When list=1 & Word(Xcall('FILEID'),1)="DEFAULTS" Then Do
+      Call Activate_defaults
+      Call Show_Defaults
+   End
+/* real checking is needed */
+/* no check for the remaining options, since they could be TeX options */
+   Otherwise Do
+      If fti = "" Then fti = "TEX"
+      If fmi = "" Then fmi = "*"
+      "STATE" ( fni fti fmi )
+      src=rc
+      Select
+         When fni="" | fni="*" | fti="" | fmi="" Then error=1
+         When src /= 0 Then error=2
+         When d1 ="X" Then Do       /* check for device specification */
+            "NAMEFIND :NICK" nam3812 " ( STACK FILE P3812"
+            If rc /= 0 Then error=3
+            Else Do
+               Do Queued()
+                  Pull tag value
+                  If tag = ":SMACHINE" Then pri3812 = value
+                  If tag = ":NOTIFY"   Then notify = value
+               End
+            End
+         End
+         When (d1 /="X") & (print="DEMPRINT"|print="PRINT") Then error=4
+         When browse/=""|browse/="NOBROWSE"|browse/="BROWSE" Then error=5
+         When print/=""|print/="DEMPRINT"|print/="NOPRINT"|,
+              print/="PRINT" Then error=6
+         Otherwise NOP
+      End
+      /* 3812 paper is 1 or 2 */
+      If pap3812 /= 1 & pap3812 /= 2 & pap3812 /= 3 Then pap3812 = 1
+      If o3812/='N' & o3812/='S' & o3812/='W' & o3812/='E' Then o3812='N'
+   End
+End
+Return
+ 
+/********************************************************************/
+/*  Routine to issue error messages, if necessary                   */
+/********************************************************************/
+Error_handler :
+Arg error,interactif
+If error > 0 Then Do
+   repeat="x"
+   mess.1="Incomplete file identifier specified!"
+   err_numb.1="054"
+   mess.2="File " || fni fti fmi || " not found"
+   err_numb.2="002"
+   mess.3="Invalid printername :" nam3812
+   err_numb.3="123"
+   mess.4="No device chosen"
+   err_numb.4="900"
+   mess.5="Invalid BROWSE action"
+   err_numb.5="900"
+   mess.6="Invalid PRINT action"
+   err_numb.6="900"
+   If interactif="INTERACTIF" Then Do
+      If error<3 Then curs="0001"
+      If error=3 Then curs="0008"
+      If error=4 Then curs="0007"
+      If error=5 Then curs="0005"
+      If error=6 Then curs="0006"
+      Call FERRO curs,mess.error
+   End
+   Else Do
+   "EXECIO 1 EMSG ( STRING CRNXTX"|| err_numb.error ||"E " || mess.error
+   End
+End
+Return error
+ 
+/********************************************************************/
+/*  DEFAULTS LIST routine                                          */
+/********************************************************************/
+Show_defaults:
+Say  "DEFAULTS set in " execname
+Say  "           Input file: " fni fti fmi
+Say  "           Output file: " fni "DVI" fmi
+Say  "           Auxiliary file: " fni "AUX" fmi
+Say  "           Error messages file: " fni "TEXLOG" fmi
+Say  "            3812 printer name     : " nam3812
+Say  "            3812 paper            : " pap3812
+Say  "            3812 forms overlay    : " for3812
+Say  "            3812 paper orientation: " o3812
+Say  "           Options: " options browse print
+Return
+ 

@@ -1,0 +1,27 @@
+Execs MEV, MEVC, GEV, GEVC, TEV                              T. Risselada
+-------------------------------------------------------------------------
+ 
+Conversion MeV <===> MeV/c, GeV <===> GeV/c ou TeV <==> TeV/c
+ 
+Ces  programmes  calculent l'energie  cinetique  ou  l'impulsion (et  les
+parametres relativistes beta  et gamma).  La particule et  la machine par
+defaut sont definies dans le fichier GEVC TABLE.
+ 
+Tapez:    GEV  energie    (ou MEV  energie)   pour obtenir l'impulsion
+ou        GEVC impulsion  (ou MEVC impulsion) pour obtenir l'energie
+ 
+Exemples:
+      MEV  800
+      MEVC 100
+      GEV  1.0
+      GEVC 3.57
+      TEV  7.7
+ 
+Les resultats  sont affiches  sur l'ecran.  Un  nouveau calcul  peut etre
+demande sans sortir du programme:
+-  deplacer le curseur avec PF7 ou PF8
+-  modifier une valeur (energie, impulsion, champ, ...)
+-  presser PF10 pour relancer le calcul
+La touche  PF5 affiche le  contenu du fichier GEVC  TABLE.  L'utilisateur
+peut faire une copie personnelle de  cette table avec ses propres defauts
+pour machine, particule etc.

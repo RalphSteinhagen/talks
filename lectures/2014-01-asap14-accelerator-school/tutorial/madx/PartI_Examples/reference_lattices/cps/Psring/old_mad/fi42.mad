@@ -1,0 +1,46 @@
+!mad8 !xedit beep
+title, "PS ring - injection 42 - 1 gev"
+
+system, "ln -s /afs/cern.ch/group/pz/cps/Psring/ver01 l"
+system, "ln -s /afs/cern.ch/group/pz/cps/Psring k"
+
+call,  filename = "k/PS.VER01"
+call,  filename = "l/btp.ver01"      !transfer point A to point R
+
+call,  filename = "l/c17.ver01"      !c cycle palier 1.7 GeV/c
+call,  filename = "l/nohe.ver01"     !no PFW (measurements at 3.5 GeV/c)
+call,  filename = "l/fi42.ver01"     !transfer and injection settings
+
+IQF:= -1.0
+BTPS:  LINE = (BTOPS, -FT42)
+
+! transfer Booster to PS
+USE,   BTPS
+SAVEB, LABEL = TWIS1, PLACE = #E
+TWISS, BETA0 = BT0
+
+! injection into PS
+cf      : DRIFT,L=(CIRC*0.01-5.54-DLF-DLD-2*LJ)/2.0! space under coils
+R       : LINE=(c,mDEXm,j,mFEXm,cf)   ! D-F unit, yoke outside
+U       : LINE=(c,mDINm,j,mFINm,cf)   ! D-F unit, yoke inside
+FI42X : LINE = (FI42, PS)
+USE,   FI42X
+!PRINT, cf
+!PRINT, type=msg
+!PRINT, SMH42
+print, O802
+SAVEB, LABEL = TWIS2, PLACE = #E
+TWISS, BETA0 = TWIS1, X = TWIS1[X] + DXX42, PX = - TWIS1[PX] - DPX42
+
+!STOP
+! second turn
+USE,   PS
+!PRINT, UNO, ULG
+PRINT, type=msg
+PRINT, SMH42
+TWISS, BETA0 = TWIS2
+
+system, "rm l"
+system, "rm k"
+
+stop

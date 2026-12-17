@@ -1,0 +1,9 @@
+/* Query SLAC database to find someone's address          T. Risselada */
+/*                                                                     */
+/* Examples:  WHOSLAC risselada                                        */
+/*            WHOSLAC risselada, t                                     */
+/*            WHOSLAC risselada, thys                                  */
+/* ------------------------------------------------------------------- */
+arg who
+'EXEC TELL QSPIRES AT SLACVM QUERY' who
+exit

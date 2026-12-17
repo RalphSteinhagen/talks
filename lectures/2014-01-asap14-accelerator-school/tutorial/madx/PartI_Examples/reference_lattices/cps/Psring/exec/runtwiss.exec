@@ -1,0 +1,33 @@
+/* uses MAD output for further calculations           T.Risselada / PS */
+/*                                                                     */
+/* file 'MAD TWISS F' is processed with Fortran  program 'MADPROC',    */
+/* continued (appended) input is read from files MAD TWIS1 to TWIS5    */
+/*                                                                     */
+/* calculation of Frev     (mode=F)                                    */
+/* calculation of J and J' (mode=J)                                    */
+/* plot orbit at pick-ups  (mode=P)                                    */
+/* adjustment of Q and Q'  (mode=Q)                                    */
+/* ------------------------------------------------------------------- */
+ 
+arg fnt ftt fmt '(' mad
+ 
+'FILEDEF * CLEAR'
+if 'FEXIST'(fnt 'TWISS F') then 'FI 1 DISK' fnt 'TWISS F'
+if 'FEXIST'(fnt 'TWIS1 F') then 'FI 1 DISK' fnt 'TWIS1 F (APPEND'
+if 'FEXIST'(fnt 'TWIS2 F') then 'FI 1 DISK' fnt 'TWIS2 F (APPEND'
+if 'FEXIST'(fnt 'TWIS3 F') then 'FI 1 DISK' fnt 'TWIS3 F (APPEND'
+if 'FEXIST'(fnt 'TWIS4 F') then 'FI 1 DISK' fnt 'TWIS4 F (APPEND'
+if 'FEXIST'(fnt 'TWIS5 F') then 'FI 1 DISK' fnt 'TWIS5 F (APPEND'
+'FI 2 DISK MAD TAPE6 F1 (LRECL 133'
+'FI 5 TERMINAL (BLKSIZE 80'
+'FI 6 TERMINAL (BLKSIZE 141'
+'FI 7 DISK MAD ORBCOR F1'
+ 
+'EXEC CERNLIB'
+'GLOBAL LOADLIB VSF2LOAD'
+'MADPROCX'
+ 
+'FI * CLEAR'
+if mad ^= '' then 'COPYFILE MAD TAPE6 F1' fnt 'OUTPUT A1 (APPEND)'
+else 'XEDIT MAD TAPE6 F'
+exit

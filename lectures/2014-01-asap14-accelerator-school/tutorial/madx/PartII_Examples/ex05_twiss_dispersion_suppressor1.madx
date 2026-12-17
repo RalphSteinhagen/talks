@@ -1,0 +1,49 @@
+// option, -echo,-info,-warn;
+title, "Dispersion Suppressor - Missing Dipole Scheme";
+
+option, -echo, -info;
+call,file="theonering_ds1.seq";
+option, info,echo,warn;
+
+BEAM, PARTICLE=proton, NPART=1.1E11, ENERGY=450, EXN=1e-6, EYN=1e-6, SIGT=0.3,SIGE=1e-3;
+USE, sequence=TheOneRing;
+
+
+
+print, text=" ********* match global tune/cell phase advance *********";
+set_Qx = ncellTotal/6+0.31*0; // match cell phase advance to 60° for the DS scheme to work
+set_Qy = ncellTotal/6+0.32*0; // match cell phase advance to 60° for the DS scheme to work
+
+match,sequence=TheOneRing;
+  constraint,sequence=TheOneRing,range=#e,mux=set_Qx,muy=set_Qy;
+  vary, name=KQF, step=1.0E-6;
+  vary, name=KQD, step=1.0E-6;
+  lmdif,calls=5000,tolerance=1.e-21;
+endmatch;
+
+value,set_Qx; value, set_Qy;
+value, KQF; value, KQD;
+
+
+
+// compute twiss functions
+print, text="********* compute twiss  *********";
+!select, flag=twiss, class=full, column=name,s,keyword,betx,bety,mux,muy,alfx,alfy,dx,dy,k0l,k1l,k2l; // select all element
+!select, flag=twiss, pattern="BPM", column=name,s,keyword,betx,bety,mux,muy,alfx,alfy,dx,dy,k0l,k1l,k2l; // select only BPMs
+select, flag=twiss, pattern=".", column=name,s,keyword,betx,bety,mux,muy, dx, dpx; // reduced optics info
+
+twiss, file=test_output.twiss;
+
+
+// plot beta functions
+print, text=" ********* plot beta function  *********";
+setplot, post=2; // 1: 'ps', 2 for 'eps' files
+value, circum/4-100;
+plot, haxis=s, vaxis1=betx, bety, vaxis2=dx, vmin=0,0,vmax=120,10, colour=100, hmin=(ncellArc/4-5)*lcell, hmax=(ncellArc/4+ncellStraight/2+8)*lcell,file=beta_function_dispersionsupressor1, noversion;
+plot, haxis=s, vaxis1=betx, bety, vaxis2=dx, vmin=0,0,vmax=120,10, colour=100, file=beta_function_dispersionsupressor1, noversion;
+resplot;
+
+
+// the end
+print, text="********* the end  *********";
+

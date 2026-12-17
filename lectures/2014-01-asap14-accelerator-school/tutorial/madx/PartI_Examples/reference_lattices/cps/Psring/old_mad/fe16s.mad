@@ -1,0 +1,46 @@
+!MAD8 !XEDIT beep                                      CURSOR 1 4 1
+TITLE, "FE16S  -  26 GeV/c"
+
+CALL,  PS
+CALL,  TT2
+
+CALL,  C        !C cycle
+CALL,  HEC      !HE working point
+CALL,  FE16S    !fast ejection FE16S
+CALL,  D3  !FTS      !destination SPS
+
+! circulating beam
+USE,   PS
+CALL,  BOUCLE
+PRINT, SMH16, SMH58
+SAVEB, LABEL = TWIS1, PLACE = #E
+TWISS, DELTA = DPP
+
+! ejection trajectory turn 0
+USE,   FE16T0
+CALL,  HEC9
+CALL,  BOUCLE
+SAVEB, LABEL = TWIS2, PLACE = #E
+TWISS, DELTA = DPP, BETA0 = TWIS1
+
+! ejection trajectory turn 1
+USE,   FE16T1
+!PRINT, #150 /#E
+CALL,  HEC9
+CALL,  BOUCLE
+SAVEB, LABEL = TWIS3, PLACE = #E
+TWISS, DELTA = DPP, BETA0 = TWIS2
+
+! septum to point R
+USE,   FT16
+PRINT, FULL
+SAVEB, LABEL = TWIS4, PLACE = #E
+TWISS, DELTA = DPP, BETA0 = TWIS3, &
+       X = TWIS3[X] - .072, PX = TWIS3[PX] + .0005
+
+! transfer line
+USE,   TT2
+PRINT, full
+TWISS, DELTA = DPP, BETA0 = TWIS4
+
+STOP

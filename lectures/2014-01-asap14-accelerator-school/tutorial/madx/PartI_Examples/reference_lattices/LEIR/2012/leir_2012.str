@@ -1,0 +1,29 @@
+! LEIR strength definitions
+
+! Input parameter to be provided before calling :
+
+! The IPM (Ionization profile monitor) does not disturb the IONS.
+! However, it disturbs the anti-protons. One could add compensation
+! magnetic field (to compensate for the electrical field that 
+! moves the ionized gas ions to the micro-channel plate).
+! The compensation is not done at presently.
+
+! KickEC ... Flag (multiplier) wheter if kicks due to toroid should be taken into account (=1)
+  KickEC = 1.;     ! Flag whether kick due to cooler is taken into account (=1) or not (-0)   
+
+
+  DFD = 0.;  !  Flag, if 1 DFD, if 0 FDF. Triplets. Today is FDF
+  kD1030   =-1.1303*(1-DFD) - 1.2003*DFD;
+  kF1030   = 0.9041*(1-DFD) + 0.9286*DFD;
+  kF2040   = .30876*(1-DFD) - 1.2094*DFD;
+  kD2040   =-1.3181*(1-DFD) + 0.9226*DFD;
+  kF2344   = 0.7167*(1-DFD) - 0.0918*DFD;
+  dkFT20   = 0.0;
+  dkDT20   = 0.0; 
+  dkFT23   = 0.0;  ! strictly applies for ER.QFN24 and ER.QFN23
+  Msol     = 0.0;
+  MsolC    = 0.0;
+  kSk1     = 0.0;
+  kEddy    = 0.0;
+
+return;

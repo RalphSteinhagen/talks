@@ -1,0 +1,39 @@
+// option, -echo,-info,-warn;
+title, "LHC - nom. collision optics";
+
+option, -echo, -info;
+ call,file="V6.5.as-built.seq"; // thick lens defintion
+ //call,file="V6.5.as-built.thin.seq"; // thin lens defintion
+ 
+ call, file="V6.5.coll.str"; // strength definition file: nominal collision optics
+ //call, file="V6.5.inj.str"; // strength definition file: nominal injection optics
+ 
+ //call, file="V6.5.thin.coll.str"; // strength definition file: nominal collision optics -- thin lenses
+ //call, file="V6.5.thin.inj.str"; // strength definition file: nominal collision optics -- thin lenses
+ //call, file="V6.5.thin.coll_special.4.0TeV_0.6m3.0m0.6m3.0m.str"; // strength definition file: 4 TeV collision optics LHC operated with in 2012/2013-- thin lenses
+option, info,echo,warn;
+
+BEAM, PARTICLE=proton, NPART=1.1E11, ENERGY=7000, EXN=1e-6, EYN=1e-6, SIGT=0.3,SIGE=1e-3;
+USE, sequence=LHCB1; // LHC consist of two rings named 'LHCB1' and 'LHCB2', we plot only at 'Beam 1' (B1)
+
+
+// compute twiss functions
+print, text="********* compute twiss  *********";
+!select, flag=twiss, class=full, column=name,s,keyword,betx,bety,mux,muy,alfx,alfy,dx,dy,k0l,k1l,k2l; // select all element
+!select, flag=twiss, pattern="BPM", column=name,s,keyword,betx,bety,mux,muy,alfx,alfy,dx,dy,k0l,k1l,k2l; // select only BPMs
+select, flag=twiss, pattern=".", column=name,s,keyword,betx,bety,mux,muy,alfx,alfy,dx,dy; // reduced optics info
+
+twiss, file=test_output.twiss;
+
+
+// plot beta functions
+print, text=" ********* plot beta function  *********";
+setplot, post=2; // 1: 'ps', 2 for 'eps' files
+plot, haxis=s, vaxis1=betx, bety, vaxis2=dx, vmin=0,-0.5,vmax=5000,5, colour=100, hmin=0, hmax=800, file=beta_functions, noversion;
+pos_ip5 := 13329.28923;
+plot, haxis=s, vaxis1=betx, bety, vaxis2=dx, vmin=0,-0,vmax=5000,10, colour=100, hmin=pos_ip5-1500, hmax=pos_ip5+1200, file=beta_functions, noversion;
+resplot;
+
+
+// the end
+print, text="********* the end  *********";

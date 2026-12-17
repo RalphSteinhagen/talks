@@ -1,0 +1,61 @@
+// option, -echo,-info,-warn;
+title, "Doublet lattice test";
+
+option, -echo, -info;
+call,file="doublet.seq";
+call,file="als_sb.seq";
+option, info,echo,warn;
+
+BEAM, PARTICLE=electron, NPART=1E10, ENERGY=3, EXN=1e-6, EYN=1e-6, SIGT=0.3,SIGE=1e-3;
+USE, sequence=DoubletRing;
+
+
+
+
+print, text=" ********* match global tune *********";
+set_Qx = 26.61; // horizontal tune reference
+set_Qy = 26.62; // vertical tune reference
+
+match,sequence=DoubletRing;
+  vary, name=KQF, step=1.0E-6;
+  vary, name=KQD, step=1.0E-6;  
+  constraint,sequence=DoubletRing,pattern="^QF*", betx=20.0, bety=10.0;
+  constraint,sequence=DoubletRing,pattern="^QD*", betx=10.0, bety=20.0;
+  !global, Q1=set_Qpx,Q2=set_Qpy;
+  lmdif,calls=5000,tolerance=1.e-21;
+endmatch;
+ 
+value, KQF;
+value, KQD;
+
+
+
+// compute twiss functions
+print, text="********* compute twiss  *********";
+select, flag=twiss, class=full, column=name,s,keyword,betx,bety,mux,muy,alfx,alfy,dx,dy,k0l,k1l,k2l; // select all elements
+//twiss, file=doublet.twiss;
+twiss;
+
+
+// plot beta functions
+print, text=" ********* plot beta function  *********";
+title, "Doublet lattice test";
+setplot, post=2; // 1: 'ps', 2 for 'eps' files
+plot, haxis=s, vaxis1=betx, bety, vaxis2=dx, vmin=0,0,vmax=150,10, hmin=0, hmax=320, colour=100, file=beta_function_doublet, noversion;
+resplot;
+
+
+USE, sequence=ALS_RING;
+print, text="********* compute twiss  *********";
+twiss;
+
+// plot beta functions
+print, text=" ********* plot beta function  *********";
+title, "ALS lattice";
+setplot, post=2; // 1: 'ps', 2 for 'eps' files
+plot, haxis=s, vaxis1=betx, bety, vaxis2=dx, vmin=0,0,vmax=30,4, hmin=0, hmax=33, colour=100, file=beta_function_als, noversion;
+resplot;
+
+
+// the end
+print, text="********* the end  *********";

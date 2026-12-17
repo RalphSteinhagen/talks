@@ -1,0 +1,39 @@
+TITLE, "FE16L  -  3.5 GeV/c"
+ 
+CALL,  PS
+CALL,  TT2
+ 
+CALL,  E        !E cycle
+CALL,  NOHE     !HE working point
+CALL,  FE16L    !fast ejection FE16L
+CALL,  FTS      !destination SPS
+ 
+! circulating beam
+USE,   PS
+PRINT, SMH16, SMH58
+SAVEB, LABEL = TWIS1, PLACE = #E
+TWISS, TAPE, DELTA = DPP
+ 
+! ejection trajectory turn 0
+USE,   FE16T0
+CALL,  NOHE9
+SAVEB, LABEL = TWIS2, PLACE = #E
+TWISS, DELTA = DPP, BETA0 = TWIS1
+ 
+! ejection trajectory turn 1
+USE,   FE16T1
+CALL,  NOHE9
+SAVEB, LABEL = TWIS3, PLACE = #E
+TWISS, DELTA = DPP, BETA0 = TWIS2
+ 
+! septum to point R
+USE,   FT16
+SAVEB, LABEL = TWIS4, PLACE = #E
+TWISS, DELTA = DPP, BETA0 = TWIS3, X = 0, PX = 0
+ 
+! transfer line
+USE,   TT2
+PRINT, TYPE = MSG
+TWISS, DELTA = DPP, BETA0 = TWIS4, X = 0, PX = 0
+ 
+STOP

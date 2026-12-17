@@ -1,0 +1,409 @@
+/* Submit MAD job from CERNVM to UNIX host                T. Risselada */
+/* version February 94 using LoadLeveler                               */
+/*                                                                     */
+/* To ce called from RUNMAD EXEC                                       */
+/* May be typed in PREFIX area of FILELIST  (default host is parcb)    */
+/* ------------------------------------------------------------------- */
+signal on novalue
+address command
+ 
+ 
+parse arg fn ft fm '(' nick user pass diry
+ 
+if fm = '' then do
+   say 'no filename specified'
+   exit
+end
+ 
+/* find host, user, password and directory */
+if strip(nick) = '' then nick = 'parcmad'
+ 
+/* scan MYF / GROUPF NAMES files for host parameters */
+/* apply defaults if nickname is not found           */
+if strip(user) = '' then do
+    'NAMEFIND :NICK' nick '(STACK FILE MYF FILE GROUPF'
+    if rc ^= 0 then do
+        host = nick
+        user = userid()
+        user = lower(user)
+        diry = 'batch'
+        pass = ''
+    end
+    else do i= 1 to queued()
+        parse pull name '(' hostpars
+        if name = ':userid' then parse var hostpars host user pass diry .
+    end
+    'DROPBUF'
+end
+else host = nick
+ 
+if strip(pass) = 'getpass' then do
+    'EXECIO 1 DISKR MYPASS NAMES (FINIS'
+    if rc = 0 then parse pull pass .
+    else pass = '?'
+end
+ 
+/* prompt for password, if not yet specified */
+if strip(pass) = '' | pass = '*' | pass = 'ask' | pass = '?' then do
+    host = 'parcb'
+    pass = 'DOCONS'('INHIBIT','please type your password on' host '===>')
+    user = userid()
+    user = lower(user)
+end
+ 
+/*!NEWPAGE*/
+ 
+if lower(diry) = 'batch' then do
+    diry = 'mad'
+ 
+    /* get current job number from MADCRAY parameter in GLOBALV */
+    madcray = ''
+    'GLOBALV SELECT *EXEC GET MADCRAY'
+    parse var madcray cruser"\"number
+ 
+    if strip(cruser) = '' then cruser = user
+    if strip(number) = '' then number = '0001'
+    else do
+        number = substr(number,1,4)
+        number = strip(number)
+        if number = '9999' then number = '0000'
+        number = number + 10001
+        number = substr(number,2,4)
+    end
+    job = 'mad'number
+ 
+    /* select input queue */
+    say "Your job will run on host" host "with jobname '"job"'."
+    say "Use LLQ exec for job inquiry.";say
+    say '    The following input queues are available for MAD:';say
+    say "        'short'  (PF9)   up to :  30 minutes  (    1.800 s)"
+    say "        'medium' (PF8)   up to :  10 hours    (   36.000 s)"
+    say "        'long'   (PF7)   up to :  10 days     (  864.000 s)";say
+ 
+    defq = 'short'       /* default queue */
+    say '    Selected queue :';say
+    say '    (PF3 = exit,   RETURN = 'defq')       =================>'
+ 
+ 
+    pop='CPUSH'('PFK')
+    'CP SET PF9 IMMED  short'
+    'CP SET PF8 IMMED  medium'
+    'CP SET PF7 IMMED  long'
+    'CP SET PF3 IMMED  E'
+    pull inpq ; inpq = strip(inpq) ; inpq = lower(inpq)
+    pop='CPOP'('PFK')
+ 
+    if substr(inpq,1,1) = 'e' then exit
+    if inpq = ''    then inpq = defq
+ 
+    if inpq = '0' | inpq = 'i' then do   /* interactive run */
+        job  = ''
+        inpq = ''
+    end
+    else "GLOBALV SELECT *EXEC SETLP MADCRAY" cruser"\"substr(job,4,4)
+end
+ 
+else do            /* interactive run */
+    job  = ''
+    inpq = ''
+end
+ 
+/*!NEWPAGE*/
+ 
+/* ------------------------------------------------------------------- */
+/* Make array of files to be sent to host                              */
+/* default filetype is VER01 / VER02 / etc.                            */
+/* ------------------------------------------------------------------- */
+ 
+'CLRSCRN'
+say; say '    sending MAD input files, please be patient ...';say;say
+ 
+nfiles = 0
+errcnt = 0
+eof = ''
+datacopy = 'MAD $INPUT F'
+'ERASE' datacopy
+'FINIS' datacopy
+ 
+do while eof = ''
+    'EXECIO 1 DISKR' fn ft fm
+    if rc ^= 0 then eof = 'eof'
+    else do
+        parse pull line
+        line = strip(line)
+        line0 = line
+ 
+        keyw = substr(upper(line),1,4)
+        if keyw = 'STOP'  then eof = 'eof'
+        if keyw = 'TITL'  then line = XCHANGE(line,'myjobnr',upper(job))
+ 
+        if keyw = 'CALL',
+        |  keyw = 'RETR',
+        |  substr(keyw,1,3) = 'GET' then do
+ 
+            /* decode CALL file_id */
+            line = upper(line)
+ 
+            parse upper var line line '!' p2    /* truncate at ! */
+            parse upper var line  ',' p2        /* skip CALL, */
+            if p2 ^= '' then line = p2
+ 
+            parse upper var line '=' p2         /* skip FILENAME= */
+            if p2 ^= '' then line = p2
+ 
+            parse upper var line '"' p2         /* skip " */
+            if p2 ^= '' then line = p2
+ 
+            parse upper var line "'" p2         /* skip ' */
+            if p2 ^= '' then line = p2
+ 
+            parse upper var line line '"' p2    /* truncate at " */
+            parse upper var line line "'" p2    /* truncate at ' */
+ 
+            /* only format fn[.ft[.fm]] is allowed */
+            line = XCHANGE(line,' ')
+            parse upper var line line .
+            line = strip(line)
+            parse var line fcn'.'fct'.'fcm
+            fcm = strip(fcm)
+/*!NEWPAGE */
+ 
+            /* fcm has > 2 characters:   nickname for UNIX directory */
+            if length(fcm) > 2 then do
+                fdiry = ''
+                'NAMEFIND :NICK' fcm '(STACK FILE MYF FILE GROUPF'
+                if rc = 0 then do i= 1 to queued()
+                    parse pull name '(' hps
+                    if name = ':userid' then parse var hps . . . fdiry .
+                end
+                'DROPBUF'
+                if fdiry = '' then do
+                    say 'filemode' fcm 'not recognized'
+                    errcnt = errcnt + 1
+                end
+                line   = keyw', filename = "'fdiry'/'fcn'.'fct'"'
+                line0  = lower(line)
+            end
+ 
+            /* transfer only files with names NOT containing slashes */
+            if index(line,'/') < 1 then do
+                nfiles = nfiles + 1
+                fct0 = fct
+ 
+                if fct = '' then do           /* default type */
+                    fct = 'VER05'
+                    if ^'FEXIST'(fcn fct fcm) then fct = 'VER04'
+                    if ^'FEXIST'(fcn fct fcm) then fct = 'VER03'
+                    if ^'FEXIST'(fcn fct fcm) then fct = 'VER02'
+                    if ^'FEXIST'(fcn fct fcm) then fct = 'VER01'
+                    if ^'FEXIST'(fcn fct fcm) then fct = 'MADSAVE'
+                end
+ 
+                /* get mode and date */
+                if  'FEXIST'(fcn fct fcm) then do
+                    if fcm = '' then fcm = 'FMODE'(fcn fct)
+                    dat = '!' 'QFILE'(fcn fct fcm,'DATE')
+                    fcm = substr(fcm,1,1)
+                    fileid.nfiles = fcn'.'fct'.'fcm fcn'.'fct'.'fcm
+                    string = keyw', filename = "'fcn'.'fct'.'fcm'"'
+                    string = substr(string,1,52) dat
+                    line = lower(string)
+                end
+ 
+                else do
+                    say 'CALL file' fcn fct0 'not found'
+                    fca = ''
+                    errcnt = errcnt + 1
+                    line = ''
+                end
+            end
+            else line = line0
+        end
+ 
+        'EXECIO 1 DISKW' datacopy '(STRING' line
+    end
+end
+'FINIS' datacopy
+/*!NEWPAGE*/
+ 
+ 
+nfiles = nfiles + 1
+fileid.nfiles = 'MAD.$INPUT.F' 'mymad'
+ 
+'DROPBUF'
+if errcnt > 0 then do
+    xx = 'DOCONS'('HOLD')
+    say;say errcnt 'files not found, job is cancelled'
+    exit 3
+end
+ 
+/* private editing of job file ? */
+'EXEC MYMADCRA' datacopy
+if rc ^= 0 then exit
+ 
+ 
+/* stack commands and start FTP */
+'DROPBUF'
+queue  user pass
+queue 'mkdir' diry
+queue 'cd' diry
+if job ^= '' then do
+    queue 'mkdir' job
+    queue 'cd' job
+    diry = diry'/'job
+end
+ 
+/* transfer array of CALL files */
+if nfiles > 0 then do ifile = 1 to nfiles
+    queue 'PUT' lower(fileid.ifile)
+end
+ 
+if diry = 'mad' then do
+    queue 'DELETE print'
+    queue 'DELETE echo'
+    queue 'DELETE tsave'
+end
+ 
+queue 'quit'
+ 
+/* run FTP without screen output */
+if pass ^= '' then 'SET CMSTYPE HT'
+'EXEC TCPIPIBM FTP' host
+'SET CMSTYPE RT'
+ 
+'DROPBUF'
+say
+say '    data files have been copied to user: ' user ; say
+say '    in directory: ' diry ; say ; say
+ 
+/* interactive run */
+if job = '' then do
+    say '********      you may now start the job on' host '     ********'
+    'CP SLEEP 3 SEC'
+    exit
+end
+ 
+/*!NEWPAGE*/
+ 
+/* search line 1 of main data file for special commands */
+'EXECIO 1 DISKR ' fn ft fm '1 (FINIS'
+if rc = 0 then pull line1
+line1 = substr(line1,2,79)
+parse var line1 . line1 '!' .
+parse var line1 'CART' trac .
+trac = strip(trac)
+ 
+/* special commands for tracking  (cartridges, queues, etc.) */
+if trac = 'ON' then do
+    'GLOBALV SELECT *EXEC GET MYMDCRAY'
+    parse var mymdcray devdef fseqdef vsndef queu
+    vsndef = strip(vsndef)
+    if fseqdef = '' then fseqdef= 0
+    if devdef  = '' then devdef = 'SMCF'
+    if fseqdef < 0  then fseqdef= 0
+    if queu    = '' then queu   = 'Y'
+ 
+    'CLRSCRN'
+    say;say '    ***  CARTRIDGE IDENTIFICATION DATA  ***'
+ 
+    pop='CPUSH'('PFK')
+    'CP SET PF6 IMMED' vsndef
+    pop='CPOP'('PFK')
+    say;say 'Enter Volume Serial Number:         ',
+        '(Default =' vsndef', PF6 to edit)            =========>'
+    pull volume
+    if volume = '' then volume = vsndef
+ 
+    say 'Enter File Sequence Number:         ',
+        '(Default = ' fseqdef')        =========>'
+    pull seqnr
+    if seqnr = '' then seqnr = fseqdef
+ 
+    say 'Enter Device type: CART or SMCF     ',
+        '(Default = 'devdef')          =========>'
+    pull device
+    if device = '' then device = devdef
+ 
+    say;say
+    say '      serial   number "'volume'"'
+    say '      sequence number "'seqnr'"'
+    say '      device          "'device'"'
+    'EXEC CARTIDEN' volume
+    say 'OK to continue?   type Y/N  (RETURN = Y)  =======>'
+    pull yn
+    if yn = 'N' then exit
+ 
+    /* record cartridge data identification numbers */
+    'CLRSCRN'
+    'GLOBALV SELECT *EXEC SETLP MYMDCRAY' device seqnr volume queu
+    cartfile = 'MYCARTRI DATA A1'
+    cartstring = substr(job,1,9)  substr(volume,1,9) seqnr
+    'EXECIO 1 DISKW' cartfile '(FINIS STRING' upper(cartstring) '***' ,
+                     copies(' ',26) DATE() TIME()
+end
+ 
+'DROPBUF'
+ 
+/*!NEWPAGE*/
+ 
+tmpjob = user'.'job
+/* write submit script HERE */
+'ERASE          MADSUB JOB A'
+'EXECIO 1 DISKW MADSUB JOB A 1 (STRING # @ output = 'tmpjob'.out'
+'EXECIO 1 DISKW MADSUB JOB A   (STRING # @ error  = 'tmpjob'.err'
+'EXECIO 1 DISKW MADSUB JOB A   (STRING # @ initialdir   = /tmp'
+'EXECIO 1 DISKW MADSUB JOB A   (STRING # @ notification = error'
+'EXECIO 1 DISKW MADSUB JOB A' ,
+'(STRING # @ environment = COPY_ALL ; $ENVIRONMENT=BATCH'
+'EXECIO 1 DISKW MADSUB JOB A   (STRING # @ class =' inpq
+'EXECIO 1 DISKW MADSUB JOB A   (STRING # @ queue'
+'EXECIO 1 DISKW MADSUB JOB A   (STRING cd $HOME'
+'EXECIO 1 DISKW MADSUB JOB A   (STRING rm -f mad*.o*'
+'EXECIO 1 DISKW MADSUB JOB A   (STRING rm -f mad*.e*'
+'EXECIO 1 DISKW MADSUB JOB A   (STRING rm -f parcrm*'
+'EXECIO 1 DISKW MADSUB JOB A   (STRING cd' diry
+'EXECIO 1 DISKW MADSUB JOB A',
+'(STRING /apps/mad/bin/madfromvm mymad'
+'FINIS          MADSUB JOB A'
+ 
+/* prepare and send tapewrite data if 'CART ON' is specified */
+if trac = 'ON' then do
+    cartstring = '-q' seqnr '-v' volume '-g' device '-f' upper(job) ,
+    '-G -l sl -b32000 -F U'
+    'EXECIO 1 DISKW TAPE INFO A 1 (FINIS STRING' cartstring
+    actio1 = 'PUT TAPE.INFO.A tape.info'
+    actio2 = 'PUT TAPE.INFO.A plot.info'
+    keko   = ''
+end
+ 
+/* no cartridge write: send a dummy file KEEP EO */
+else do
+    actio1 = 'PUT KEEP.EO keep.eo'
+    actio2 = ''
+    keko   = '-ke -ko'
+end
+ 
+queue  user pass
+queue 'cd' diry
+queue actio1
+if actio2 ^= '' then queue actio2
+queue 'quit'
+'SET CMSTYPE HT'
+'EXEC TCPIPIBM FTP' host
+'SET CMSTYPE RT'
+ 
+ 
+/* prepare and echo LL command */
+host   = lower(host)
+'EXEC ACTITEST EXEC LLSET -h' host
+action = 'LLSUBMIT MADSUB'
+ 
+/* submit */
+say; say action
+'EXEC ACTITEST EXEC' action
+say 'rc =' rc
+ 
+'DROPBUF'
+'ERASE' datacopy
+'CP SLEEP 2 SEC'
+exit

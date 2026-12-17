@@ -1,0 +1,271 @@
+-------------------------------------------------------------------------       
+  Fichier "SYSTEMES AUXMAGSD A" BOLE@CERNVM.           17 juin  1991.           
+                                                                                
+  M. Bole-Feysot PS/PA                                                          
+-------------------------------------------------------------------------       
+                                                                                
+                                                                                
+                    AIMANTS AUXILIAIRES DU PS.                                  
+                                                                                
+                                                                                
+               LISTE DES AIMANTS GROUPES PAR  SYSTEMES.                         
+                                                                                
+                                                                                
+       A:- UTILISES PENDANT L'ACCELERATION.                                     
+       -----------------------------------                                      
+                                                                                
+    1. SYSTEME "GAMMA TRANSITION, FAST" (GTF). Ou DOUBLETS.(schema 410)         
+       --------------------------------------                                   
+                                                                                
+                                                                                
+           Q.408 en SD 19. (QND)          Q.406 en SD 61. (QLD)                 
+           Q.406 en SD 27. (QLD)          Q.408 en SD 69. (QND)                 
+                                                                                
+           Q.406 en SD 29. (QLD)          Q.408 en SD 87. (QND)                 
+           Q.408 en SD 37. (QND)          Q.408 en SD 95. (QND)                 
+                                                                                
+                                                                S   N           
+               +19 -27 -29 +37     + ou - = en serie              x(p)          
+  Connexions = -----------------      /   = en parall.          N   S           
+               +61 -69 -87 +95        +   = foc.                 foc.           
+ TB au Bat.355.                       -   = defoc.                              
+                                                                                
+  Resistance et Inductivite mesurees du Patch-Panel                             
+                                                                                
+       R = 67  mOhm.    L = 1,2 mH (a 50 Hz)                                    
+                                                                                
+    2. SYSTEME" GAMMA TRANSITION, SLOW" (GTS). Ou TRIPLETS. Schema 415.         
+       --------------------------------------                                   
+                                                                                
+           Q.407 en SD 41. (QNT).         Q.407 en SD 99. (QNT).                
+           Q.409 en SD 49. (QLT).         Q.409 en SD  7. (QLT).                
+           Q.415 en SD 57. (QST).         Q.407 en SD 15. (QNT).                
+           Q.407 en SD 73. (QNT).                                               
+                                                                                
+                                                                                
+                 -41 +49 (57)-73    + ou - = en serie           S   N           
+  Connexions = ------------------      /   = en parall.           x(p)          
+                 -99 +7 -15 + r        +   = foc.               N   S           
+  TB au Bat.355.                       -   = defoc.              foc.           
+                                       r   = resist.                            
+                                             ajustable                          
+  Resistance et Inductivite mesurees du Patch-Panel                             
+                                                                                
+       R = 166 mOhm.    L = 16,8 mH (a 50 Hz)                                   
+                                                                                
+    3. SYSTEME "SEXTUPOLES D" Schema 625.                                       
+       ----------------------                                                   
+       (N'est pas operationnel).                                  N             
+                                                               S  x  S          
+        5 Sext. type 608 (XST) en SD : 14, 18, 50,             N (p) N          
+                                       64, 68.                    S             
+                                                                Defoc.          
+        Connexions: -14 -18 -50 -64 -68 .                                       
+        TB au Bat. 355.                      + ou - = en serie                  
+                                                  - = Defoc                     
+1                                                                               
+    4. SYSTEME" OCTUPOLES D". Schema 810.                                       
+       ---------------------                                                    
+                                                                                
+        8 Oct. type 802 (OST) en SD :   2, 20, 40, 50,                          
+                                       52, 70, 90, 100.                         
+                                                                                
+  Connexions = -2 -20 -40 -50 -52 -70 -80 -100.                 S  N            
+   TB. au Bat. 355.                                           N  x   S          
+                                 + ou - = en serie            S  (p) N          
+                                      - = defoc.                N  S            
+                                                                Defoc.          
+  Resistance et Inductivite mesurees du Patch-Panel                             
+       R = 315 mOhm.    L = 10,5 mH (a 50 Hz)                                   
+                                                                                
+    5. AIMANTS "WIGGLERS". Schema 460.                                          
+       ------------------                                                       
+                                                                                
+         3 Aimants "ROBINSON-WIGGLER" type 417 en SD 41, 41 et 67.              
+           Chaque aimant est compose de 4 elements:                             
+                      Les elements centraux sont du type "A"                    
+                      Les elements d'extremites sont du type "B".               
+                                                                                
+           Connexions pour les types "A": TB au Bat.355. (Via Bat.365)          
+                                                                                
+            -1/4(41) -1/4(41) +1/4(41) +1/4(41) -1/4(67) -1/4(67)               
+                                                                                
+  Resistance et Inductivite mesurees du Patch-Panel                             
+       R = 224 mOhm.    L = 46,2 mH (a 50 Hz)                                   
+                                                                                
+           Connexions pour les types "B": TB au Bat.355. (Via Bat.365)          
+                                                                                
+            +1/4(41) +1/4(41) -1/4(41) -1/4(41) +1/4(67) +1/4(67)               
+                                                                                
+                                               + ou - = en serie                
+                                                    + = pole nord en haut       
+                                                    - = pole nord en bas.       
+  Resistance et Inductivite mesurees du Patch-Panel                             
+       R = 230 mOhm.    L = 45,3 mH (a 50 Hz)                                   
+                                                                                
+    8. QUAD. QKE 5, 25. (Schema 435)                                            
+       ----------------                                                         
+     2 Quad. type 414 (QKE), en SD 5 et 25.                                     
+                                                                                
+       Connexions: -5 +25.           + ou - = en serie         N   S            
+       TB au Bat.365.                     + = Foc.               x(p)           
+                                          - = defoc            S   N            
+                                                               Defoc.           
+  Resistance et Inductivite mesurees du Patch-Panel                             
+       R = 120 mOhm.    L = 2,0 mH (a 50 Hz)                                    
+                                                                                
+    9. QUAD. QKE 49, 69. (Schema 440)                                           
+       -----------------                                                        
+      2 Quad. type 414 (QKE), en SD 49 et 69.                                   
+                                                 + ou - = en serie              
+        Connexions: +49 -69                           + = Foc.                  
+        TB au Bat.365.                                - = Defoc.                
+                                                                                
+  Resistance et Inductivite mesurees du Patch-Panel                             
+       R = 800 mOhm.    L = 2,1 mH (a 50 Hz)                                    
+1                                                                               
+       B:- UTILISES POUR LES EJECTIONS.                                         
+           ----------------------------                                         
+                                                                                
+    1. BUMP 16. (Schema 215).                                                   
+       -------                                                                  
+        4 Bumpers H. type 210 (BSP) en SD 12, 14, 20, 22.                       
+                                                                                
+          Connexions: +12 +14 +20 +22.       + ou - = en serie                  
+          TB au Bat.365.                          + = Pole nord en haut.        
+                                                                                
+  Resistance et Inductivite mesurees du Patch-Panel                             
+       R = 196 mOhm.    L = 17,7 mH (a 50 Hz)                                   
+                                                                                
+    2. BUMP 23. (Schema 238).                                                   
+       -------                                                                  
+         2 Dipoles H. type 205 (DLH) en SD 19, 27.                              
+                                                                                
+           Connexions: +19 +27.              + ou - = en serie                  
+           TB au Bat.355.                         + = Pole nord en haut.        
+                                                                        /       
+  Resistance et Inductivite mesurees du Patch-Panel                             
+       R = 240 mOhm.    L = 18,1 mH (a 50 Hz)                                   
+                                                                                
+    3. BUMP 31. (Schema 220).                                                   
+       -------                                                                  
+         2 Dipoles H. type 205 (DLH) en SD 27 et 35.                            
+                                                                                
+           Connexions: +27 +35.              + ou - = en serie                  
+           TB au Bat.365.                         + = Pole nord en haut.        
+                                                                                
+                                                                                
+  Resistance et Inductivite mesurees du Patch-Panel                             
+       R = 220 mOhm.    L = 17,3 mH (a 50 Hz)                                   
+                                                                                
+    4. BUMP 57. (Schema 239). PR.BSW 57.                                        
+       -------                                                                  
+         2 Dipoles H. type 205 (DLH) en SD 53 et 61.                            
+                                                                                
+           Connexions: +53 +61.              + ou - = en serie                  
+           TB au Bat.365.                         + = Pole nord en haut.        
+                                                                                
+  Resistance et Inductivite mesurees du Patch-Panel                             
+       R = 180 mOhm.    L = 18,1 mH (a 50 Hz)                                   
+                                                                                
+    5. BUMP 58. (Schema 230). PR.BSW 58.                                        
+       -------                                                                  
+         4 Septum-Bumpers type 212 (BSM), en SD 52, 60, 55, 63.                 
+                                                                                
+                                   +55                                          
+           Connections: +52 +60 + -----                                         
+                                   +63             + ou - = en serie            
+           TB au Bat.365.                             a                         
+                                                     --- = a // b               
+                                                      b                         
+                                                       + = Nord en haut.        
+  Resistance et Inductivite mesurees du Patch-Panel                             
+       R = 100 mOhm.    L = 1,8  mH (a 50 Hz)                                   
+1                                                                               
+    6. BUMP 62. (Schema 235). PR.BSW 62.                                        
+       -------                                                                  
+         2 Dipoles H. type 205 (DLH) en SD 59 et 75.                            
+                                                                                
+           Connexions: +59 +75.              + ou - = en serie                  
+           TB au Bat.355. (Via Bat.365)           + = Pole nord en haut.        
+                                                                                
+  Resistance et Inductivite mesurees du Patch-Panel                             
+       R = 250 mOhm.    L = 18,0 mH (a 50 Hz)                                   
+                                                                                
+                                                                                
+    7. BUMP 83/85. (Schema 245)                                                 
+       -----------                                                              
+         4 Dipoles H. type 206 (DNH), en SD 80, 82, 88 et 90.                   
+                                                                                
+           Connexions: +(80) +1/2(82) +(88) +1/2(90).                           
+           TB au Bat.355.                                                       
+                                                   + ou - = en serie            
+                                                        + = nord en haut.       
+  Resistance et Inductivite mesurees du Patch-Panel                             
+       R = 170 mOhm.    L = 17,0 mH (a 50 Hz)                                   
+                                                                                
+    8. QUAD. pour S.E.62. (schema 420).                                         
+       ------------------                                                       
+      2 Quad. type 409 (QBS), en SD 39 et 53.                                   
+                                                                                
+        Connexion: -39 -53.         + ou - = en serie         S   N             
+        TB au Bat.355.                   + = foc.               x(p)            
+                                         - = defoc.           N   S             
+                                                               Foc.             
+  Resistance et Inductivite mesurees du Patch-Panel                             
+       R = 350 mOhm.    L = 43,0 mH (a 50 Hz)                                   
+                                                                                
+    9. QUAD. pour S.E.62. (schema 470). Provisoire.                             
+       ------------------                                                       
+      2 Quad. type 409 (QBS), en SD 29 et 87.                                   
+                                                                                
+        Connexion: +29 +87.                          + ou - = en serie          
+        TB au Bat.355.                                    + = foc.              
+                                                          - = defoc             
+  Resistance et Inductivite mesurees du Patch-Panel                             
+       R = 380 mOhm.    L = 43,0 mH (a 50 Hz)                                   
+                                                                                
+   10. SEXT. pour S.E.62. (schema 630).                                         
+       ------------------                                                       
+      1 Sext. type 608 (XST), en SD 53                                          
+                                                                                
+        Connexion: +53              + ou - = en serie                           
+        TB au Bat.355.                   + = foc.                               
+        (Via le bat.365).                - = defoc.                             
+                                                                                
+  Resistance et Inductivite mesurees du Patch-Panel                             
+       R = 100 mOhm.    L = 1,8  mH (a 50 Hz)                                   
+                                                                 N              
+   11. SEXT. pour S.E.62. (schema 635). Provisoire.           S     S           
+       ------------------                                        x(p)           
+      1 Sext. type 610 (XSL), en SD  7.                       N     N           
+      2 Sext. type 608 (XST), en SD 19                           S              
+                                                               Defoc.           
+        Connexion: -7 -19 -19       + ou - = en serie                           
+        TB au Bat.355.                   + = foc.                               
+                                         - = defoc.                             
+  Resistance et Inductivite mesurees du Patch-Panel                             
+       R = 250 mOhm.    L = 80.  mH (a 50 Hz)                                   
+1                                                                               
+       C:- AIMANTS ISOLES DISPONIBLES POUR UTILISATION GENERALE.                
+                                                                                
+    1. DIPOLES HORIZONTAUX.                                                     
+       -------------------                                                      
+                                                                                
+           SD  5.  un 206 (DNH).                                                
+           SD 15.  un 205 (DLH).                                                
+           SD 30.  un 205 (DLH). (C ou NC ?)                                    
+           SD 35.  un 206 (DNH).                                                
+           SD 73.  un 205 (DLH).                                                
+           SD 99.  un 206 (DNH).                                                
+                                                                                
+     2. DIPOLES VERTICAUX.                                                      
+        -----------------                                                       
+                                                                                
+           SD 30.  un 207 (DVT).                                                
+           SD 54.  un 207 (DVT).  NC.                                           
+           SD 60.  un 207 (DVT).                                                
+           SD 68.  un 207 (DVT).                                                
+           SD 84.  un 207 (DVT).                                                
+                                                                                
+                    Fichier "SYSTEMES AUXMAGSD A" BOLE CERNVM.                  

@@ -1,0 +1,95 @@
+/* Transfer TFS orbits to ORBCOR format              T. Risselada / PS */
+/* ------------------------------------------------------------------- */
+ 
+zero    = '0.000000'
+status  = '0'
+orbdisk = 'A'
+puname  = ''
+title   = 'notitle'
+date    = 'nodate'
+time    = 'notime'
+if 'QDISK'('C','ACCESSED') = 1  then orbdisk = 'C'
+ 
+arg tfsfile '(' opt
+ 
+parse var tfsfile name type mode
+if name = 'MAD' & mode = 'F' then exit
+ 
+outfile = name 'TORBCOR F'
+if 'FEXIST'(outfile) then 'ERASE' outfile
+'FINIS' tfsfile
+ 
+NEXTLINE:
+ 
+'EXECIO 1 DISKR' tfsfile
+if rc = 0 then pull line
+else call exit
+ 
+code = substr(line,1,1)
+ 
+if code = '*' then parse var line . parameters
+ 
+/* read title, date and time */
+if code = '@' then do
+    parse var line . key .
+    if key = 'COMMENT' then parse var line . '"'title'"' .
+    if key = 'DATE' then parse var line . '"'date'"' .
+    if key = 'TIME' then parse var line . '"'time'"' .
+    if key = 'TIMEFILNAME' then parse var line . '"'title'"' .
+end
+ 
+if code ^= '*' & code ^= '#' & code ^= '@' & code ^= '$' then do
+    /* decode columns according to parameter list */
+    interpret 'parse var line' parameters
+    /* set exponentials and faulty values (327.0) to zero */
+    parse var x val'E'expo
+ 
+    if expo = '+01' then val = val * 10.0
+    if expo = '+00' then val = val * 1.00
+    if expo = '-01' then val = val * 0.10
+    if expo = '-02' then val = val * .010
+    if expo = '-03' then val = val * .001
+    if expo = '-04' then val = val * .0001
+    x = val
+ 
+    parse var y val'E'expo
+    if expo = '+01' then val = val * 10.
+    if expo = '+00' then val = val * 1.0
+    if expo = '-01' then val = val * 0.1
+    if expo = '-02' then val = val * .01
+    if expo = '-03' then val = val * .001
+    if expo = '-04' then val = val * .000
+    y = val
+ 
+ 
+    /* disable both planes for non zero status */
+    x      = strip(x)
+    y      = strip(y)
+    if substr(x,1,1) ^= '-' & substr(x,1,1) ^= '+' then x = '+'||x
+    if substr(y,1,1) ^= '-' & substr(y,1,1) ^= '+' then y = '+'||y
+    status = strip(status)
+    if puname = '' then name = strip(name)
+    else name   = strip(puname)
+    name = 'XCHANGE'(name,'"')
+    if status ^= '0' then status = '3'
+ 
+ 
+    /* write PU data in ORBCOR format */
+    'EXECIO 1 DISKW ' outfile '(STRING' ,
+    substr(x,1,9) substr(y,1,10) substr(status,1,1) name
+end
+ 
+signal nextline
+ 
+EXIT:
+'FINIS' tfsfile
+'FINIS' outfile
+ 
+/* write 2 header lines */
+push 'SAVE'
+push 'TOP'
+push 'INPUT date, time:' date time
+push 'INPUT' title
+'XEDIT' outfile
+ 
+exit

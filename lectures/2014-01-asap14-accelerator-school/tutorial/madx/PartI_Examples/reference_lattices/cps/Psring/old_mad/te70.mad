@@ -1,0 +1,444 @@
+TITLE,S= &                                                                      
+'                         TE70 OPTICS: FROM 86 VERSION   P- OPTICS  -  25.04.86'
+REV       := 1.0                                                                
+!                                                                               
+!          DRIFT SPACES                                                         
+!                                                                               
+S1        :    DRIFT, L=   3.050000                                             
+S2        :    DRIFT, L=   0.398000                                             
+S3        :    DRIFT, L=   0.547500                                             
+S4        :    DRIFT, L=   0.552500                                             
+S5        :    DRIFT, L=   0.441500                                             
+S6        :    DRIFT, L=   0.282500                                             
+S7        :    DRIFT, L=   3.019000                                             
+S8        :    DRIFT, L=   0.678000                                             
+S9        :    DRIFT, L=   2.350000                                             
+S10       :    DRIFT, L=   0.383000                                             
+S11       :    DRIFT, L=   4.953000                                             
+S12       :    DRIFT, L=   0.101500                                             
+S13       :    DRIFT, L=   1.462500                                             
+S14       :    DRIFT, L=   0.516200                                             
+S15       :    DRIFT, L=   0.729900                                             
+S16       :    DRIFT, L=   0.127000                                             
+S17       :    DRIFT, L=  36.551000                                             
+S18       :    DRIFT, L=   0.121000                                             
+S19       :    DRIFT, L=   0.370000                                             
+S20       :    DRIFT, L=   0.472500                                             
+S21       :    DRIFT, L=   0.442500                                             
+S22       :    DRIFT, L=   1.598000                                             
+S23       :    DRIFT, L=   0.322000                                             
+S24       :    DRIFT, L=   0.586000                                             
+S25       :    DRIFT, L=   0.593000                                             
+S26       :    DRIFT, L=   0.317000                                             
+S27       :    DRIFT, L=   0.299500                                             
+S28       :    DRIFT, L=   0.412500                                             
+S29       :    DRIFT, L=   6.886500                                             
+S30       :    DRIFT, L=   0.677000                                             
+S31       :    DRIFT, L=   0.506000                                             
+S32       :    DRIFT, L=   0.484500                                             
+S33       :    DRIFT, L=   2.040000                                             
+S34       :    DRIFT, L=   0.998000                                             
+S35       :    DRIFT, L=   1.268000                                             
+S36       :    DRIFT, L=   6.262000                                             
+S37       :    DRIFT, L=   6.261500                                             
+S38       :    DRIFT, L=  12.973450                                             
+S39       :    DRIFT, L=   4.900000                                             
+S40       :    DRIFT, L=   5.992000                                             
+S41       :    DRIFT, L=   6.127000                                             
+S42       :    DRIFT, L=   6.126450                                             
+S43       :    DRIFT, L=  12.201500                                             
+S44       :    DRIFT, L=   1.489000                                             
+S45       :    DRIFT, L=   0.411000                                             
+S46       :    DRIFT, L=   0.137000                                             
+S47       :    DRIFT, L=   0.907000                                             
+S48       :    DRIFT, L=   0.406000                                             
+S49       :    DRIFT, L=   0.583000                                             
+S50       :    DRIFT, L=   0.289000                                             
+S51       :    DRIFT, L=   3.035000                                             
+S52       :    DRIFT, L=  14.343000                                             
+S53       :    DRIFT, L=   0.582500                                             
+S54       :    DRIFT, L=   7.850000                                             
+S55       :    DRIFT, L=   7.000000                                             
+S56       :    DRIFT, L=   0.855000                                             
+S57       :    DRIFT, L=   0.994000                                             
+S58       :    DRIFT, L=   3.500000                                             
+S59       :    DRIFT, L=   4.000000                                             
+S60       :    DRIFT, L=   0.529500                                             
+S61       :    DRIFT, L=   0.488000                                             
+S62       :    DRIFT, L=  31.036500                                             
+S63       :    DRIFT, L=   0.640000                                             
+S64       :    DRIFT, L=   0.670000                                             
+S65       :    DRIFT, L=   0.310000                                             
+S66       :    DRIFT, L=   0.289400                                             
+S67       :    DRIFT, L=   0.440000                                             
+S68       :    DRIFT, L=   0.577000                                             
+S69       :    DRIFT, L=   0.612000                                             
+S70       :    DRIFT, L=   0.250000                                             
+S71       :    DRIFT, L=   0.503000                                             
+S72       :    DRIFT, L=   1.045000                                             
+S73       :    DRIFT, L=   0.476000                                             
+S74       :    DRIFT, L=   9.971500                                             
+S75       :    DRIFT, L=   3.407500                                             
+S76       :    DRIFT, L=   2.343000                                             
+S77       :    DRIFT, L=   0.797000                                             
+S78       :    DRIFT, L=   0.850000                                             
+S79       :    DRIFT, L=   0.733000                                             
+S80       :    DRIFT, L=   1.173000                                             
+S81       :    DRIFT, L=  19.504000                                             
+S82       :    DRIFT, L=  10.346000                                             
+S83       :    DRIFT, L=   0.730000                                             
+S84       :    DRIFT, L=   0.516000                                             
+S85       :    DRIFT, L=   1.697000                                             
+S86       :    DRIFT, L=   1.363000                                             
+S87       :    DRIFT, L=   0.423000                                             
+S88       :    DRIFT, L=  27.067800                                             
+S89       :    DRIFT, L=   0.655000                                             
+S90       :    DRIFT, L=   0.620000                                             
+S91       :    DRIFT, L=   0.375000                                             
+S92       :    DRIFT, L=   7.244800                                             
+S93       :    DRIFT, L=  11.659500                                             
+S94       :    DRIFT, L=   0.277000                                             
+S95       :    DRIFT, L=   1.004000                                             
+S96       :    DRIFT, L=   0.645500                                             
+S97       :    DRIFT, L=   3.582500                                             
+S98       :    DRIFT, L=   3.785000                                             
+S99       :    DRIFT, L=   1.154000                                             
+S100      :    DRIFT, L=   2.639000                                             
+S101      :    DRIFT, L=   1.572500                                             
+S102      :    DRIFT, L=   1.744500                                             
+!                                                                               
+!          Markers                                                              
+!                                                                               
+NEWPT.A   :    MARKER                                                           
+MKLPCENTR :    MARKER                                                           
+!                                                                               
+!          Monitors                                                             
+!                                                                               
+UES16     :    MONITOR, L=   0.302000                                           
+MSG34     :    MONITOR, L=   0.400000                                           
+UWB35     :    MONITOR, L=   0.402000                                           
+MTV36     :    MONITOR, L=   0.477000                                           
+STP42     :    MONITOR, L=   1.150000                                           
+TFA44     :    MONITOR, L=   0.252000                                           
+UES46     :    MONITOR, L=   0.302000                                           
+MSG57     :    MONITOR, L=   0.400000                                           
+MTV59     :    MONITOR, L=   0.462000                                           
+BPCL703418:    MONITOR, L=   0.720000                                           
+UES62     :    MONITOR, L=   0.302000                                           
+MSG64     :    MONITOR, L=   0.400000                                           
+MTV66     :    MONITOR, L=   0.460000                                           
+TDU70     :    MONITOR, L=   0.600000                                           
+BSP703402 :    MONITOR, L=   0.450000                                           
+BSG703226 :    MONITOR, L=   0.450000                                           
+BSP703221 :    MONITOR, L=   0.450000                                           
+MSG78     :    MONITOR, L=   0.400000                                           
+BPCK703104:    MONITOR, L=   0.450000                                           
+BPCK703004:    MONITOR, L=   0.450000                                           
+BPCL702802:    MONITOR, L=   0.720000                                           
+BTV702702 :    MONITOR, L=   0.450000                                           
+BSP702217 :    MONITOR, L=   0.450000                                           
+BSP702017 :    MONITOR, L=   0.450000                                           
+BPCL701817:    MONITOR, L=   0.720000                                           
+BPCL701617:    MONITOR, L=   0.720000                                           
+BTV701502 :    MONITOR, L=   0.450000                                           
+BSG701202 :    MONITOR, L=   0.450000                                           
+AESA701102:    MONITOR, L=   0.229000                                           
+BSG701004 :    MONITOR, L=   0.450000                                           
+BSG700904 :    MONITOR, L=   0.450000                                           
+BPCK700804:    MONITOR, L=   0.450000                                           
+BPCK700704:    MONITOR, L=   0.450000                                           
+BPCL700604:    MONITOR, L=   0.720000                                           
+BSG700602 :    MONITOR, L=   0.450000                                           
+BPCL700426:    MONITOR, L=   0.720000                                           
+LSF700404 :    MONITOR, L=   0.385000                                           
+LSF700403 :    MONITOR, L=   0.385000                                           
+BSP700202 :    MONITOR, L=   0.450000                                           
+BSP700129 :    MONITOR, L=   0.450000                                           
+BSG620119 :    MONITOR, L=   0.450000                                           
+BTV620118 :    MONITOR, L=   0.450000                                           
+BPCL620113:    MONITOR, L=   0.720000                                           
+BSPV620104:    MONITOR, L=   0.450000                                           
+BSPH610540:    MONITOR, L=   0.450000                                           
+BPCK610539:    MONITOR, L=   0.450000                                           
+BSG610505 :    MONITOR, L=   0.450000                                           
+BSPV610504:    MONITOR, L=   0.450000                                           
+BSPH610404:    MONITOR, L=   0.450000                                           
+BPCL610340:    MONITOR, L=   0.720000                                           
+TED610321 :    MONITOR, L=   4.750000                                           
+BTV610317 :    MONITOR, L=   0.450000                                           
+BSG610316 :    MONITOR, L=   0.450000                                           
+BPCL610312:    MONITOR, L=   0.720000                                           
+BSI610311 :    MONITOR, L=   0.450000                                           
+BSG610310 :    MONITOR, L=   0.450000                                           
+BCT610307 :    MONITOR, L=   0.860000                                           
+BSPV610307:    MONITOR, L=   0.450000                                           
+BCT610253 :    MONITOR, L=   0.860000                                           
+VEBT610227:    MONITOR, L=   0.860000                                           
+VEBG610226:    MONITOR, L=   0.450000                                           
+BSI610213 :    MONITOR, L=   0.450000                                           
+BPCL610211:    MONITOR, L=   0.720000                                           
+BSP610210 :    MONITOR, L=   0.450000                                           
+BSG610143 :    MONITOR, L=   0.450000                                           
+BTV610018 :    MONITOR, L=   0.450000                                           
+BSG610018 :    MONITOR, L=   0.450000                                           
+BSG610017 :    MONITOR, L=   0.450000                                           
+BPCL610015:    MONITOR, L=   0.720000                                           
+BSGV61871 :    MONITOR, L=   0.450000                                           
+BSGH61856 :    MONITOR, L=   0.450000                                           
+BSGH61831 :    MONITOR, L=   0.450000                                           
+BSGH61773 :    MONITOR, L=   0.450000                                           
+!                                                                               
+!          QUADRUPOLES                                                          
+!                                                                               
+QFO20     :    QUAD, L=   0.820000, K1=  0.20428000E+00                         
+QDE30     :    QUAD, L=   0.820000, K1= -0.20428000E+00                         
+QDE40     :    QUAD, L=   0.820000, K1= -0.81490000E-01                         
+QFO50     :    QUAD, L=   0.820000, K1=  0.13610000E+00                         
+QAF7034   :    QUAD, L=   0.820000, K1=  0.11129000E+00                         
+QAD7033   :    QUAD, L=   0.820000, K1= -0.18608000E+00                         
+QAF7032   :    QUAD, L=   0.820000, K1=  0.12844000E+00                         
+QAD7031   :    QUAD, L=   0.820000, K1= -0.19861000E+00                         
+QAF7030   :    QUAD, L=   0.820000, K1=  0.14074000E+00                         
+QDSD7029  :    QUAD, L=   0.820000, K1=  QDSD7007[K1]                           
+QAF7028   :    QUAD, L=   0.820000, K1=  QAF7002[K1]                            
+QDSD7027  :    QUAD, L=   0.820000, K1=  QDSD7007[K1]                           
+QAF7026   :    QUAD, L=   0.820000, K1=  QAF7002[K1]                            
+QDSD7025  :    QUAD, L=   0.820000, K1=  QDSD7007[K1]                           
+QAF7024   :    QUAD, L=   0.820000, K1=  QAF7002[K1]                            
+QDSD7023  :    QUAD, L=   0.820000, K1=  QDSD7007[K1]                           
+QDSF7022  :    QUAD, L=   0.820000, K1=  QDSD7007[K1]*(-1.)                     
+QDSD7021  :    QUAD, L=   0.820000, K1=  QDSD7007[K1]                           
+QDSF7020  :    QUAD, L=   0.820000, K1=  QDSD7007[K1]*(-1.)                     
+QDSD7019  :    QUAD, L=   0.820000, K1=  QDSD7007[K1]                           
+QDSF7018  :    QUAD, L=   0.820000, K1=  QDSD7007[K1]*(-1.)                     
+QDSD7017  :    QUAD, L=   0.820000, K1=  QDSD7007[K1]                           
+QDSF7016  :    QUAD, L=   0.820000, K1=  QDSD7007[K1]*(-1.)                     
+QDSD7015  :    QUAD, L=   0.820000, K1=  QDSD7007[K1]                           
+QAF7014   :    QUAD, L=   0.820000, K1=  QAF7002[K1]                            
+QDSD7013  :    QUAD, L=   0.820000, K1=  QDSD7007[K1]                           
+QAF7012   :    QUAD, L=   0.820000, K1=  QAF7002[K1]                            
+QDSD7011  :    QUAD, L=   0.820000, K1=  QDSD7007[K1]                           
+QAF7010   :    QUAD, L=   0.820000, K1=  QAF7002[K1]                            
+QDSD7009  :    QUAD, L=   0.820000, K1=  QDSD7007[K1]                           
+QAF7008   :    QUAD, L=   0.820000, K1=  QAF7002[K1]                            
+QDSD7007  :    QUAD, L=   0.820000, K1= -0.12759000E+00                         
+QAF7006   :    QUAD, L=   0.820000, K1=  QAF7002[K1]                            
+QAD7005   :    QUAD, L=   0.820000, K1=  QAD7003[K1]                            
+QAF7004   :    QUAD, L=   0.820000, K1=  QAF7002[K1]                            
+QAD7003   :    QUAD, L=   0.820000, K1= -0.21178000E+00                         
+QAF7002   :    QUAD, L=   0.820000, K1=  0.16500000E+00                         
+QDSF7001  :    QUAD, L=   0.820000, K1=  0.83089000E-01                         
+QTL6201   :    QUAD, L=   2.990000, K1= -0.15012000E-01                         
+QTLF6106  :    QUAD, L=   2.990000, K1=  0.11182000E-01                         
+QTLD6105  :    QUAD, L=   2.990000, K1= -0.13711000E-01                         
+QTLF6104  :    QUAD, L=   2.990000, K1=  0.68480000E-02                         
+QTLD6103  :    QUAD, L=   2.990000, K1= -0.65080000E-02                         
+QTLF6102  :    QUAD, L=   2.990000, K1=  0.98220000E-02                         
+QTLD6101  :    QUAD, L=   2.990000, K1= -0.12108000E-01                         
+QDA6191   :    QUAD, L=   3.800000, K1=  0.18100000E-02                         
+QFA6181   :    QUAD, L=   3.800000, K1=  0.11888000E-01                         
+QDA6171   :    QUAD, L=   3.800000, K1= -0.11867000E-01                         
+!                                                                               
+!          HORIZONTAL DIPOLES                                                   
+!                                                                               
+DHZ23     :    RBEN, L=   0.400000, ANGL=  0.90500000E-03*REV                   
+BHZ53     :    RBEN, L=   1.400000, ANGL= -0.11331000E-01*REV                   
+DHZ74     :    RBEN, L=   0.430000, ANGL=  0.00000000E+00*REV                   
+MAL703303 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MDCH703223:    HKICK, L=   0.300000, KICK=  0.00020000E+00                      
+MDCH703003:    RBEN, L=   0.300000, ANGL=  0.00000000E+00*REV                   
+MAL702917 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL702907 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL702817 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL702807 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL702717 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL702707 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL702617 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL702607 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL702517 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL702507 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MDCH702014:    RBEN, L=   0.300000, ANGL=  0.00000000E+00*REV                   
+MDCH701814:    RBEN, L=   0.300000, ANGL=  0.00000000E+00*REV                   
+MAL701417 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL701407 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL701317 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL701307 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL701217 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL701207 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL701117 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL701107 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL701017 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL701007 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MDCH701003:    RBEN, L=   0.300000, ANGL=  0.00000000E+00*REV                   
+MAL700917 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL700907 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL700817 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL700807 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MDCH700803:    RBEN, L=   0.300000, ANGL=  0.00000000E+00*REV                   
+MAL700717 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL700707 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL700617 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL700607 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL700513 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL700503 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL700417 :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE]                     
+MAL700407 :    RBEN, L=   3.400000, ANGL= -0.62110400E-01*REV                   
+MAS700121 :    RBEN, L=   1.900000, ANGL= -0.32960000E-01*REV                   
+MCB700050 :    RBEN, L=   2.500000, ANGL=  MCB700041[ANGLE]                     
+MCB700041 :    RBEN, L=   2.500000, ANGL= -0.39263000E-01*REV                   
+MBS660013 :    RBEN, L=   3.000000, ANGL=  0.00000000E+00*REV                   
+MBS660009 :    RBEN, L=   3.000000, ANGL=  0.00000000E+00*REV                   
+MBS660004 :    RBEN, L=   3.000000, ANGL=  0.00000000E+00*REV                   
+MBB610531 :    RBEN, L=   6.200000, ANGL=  MBB610523[ANGLE]                     
+MBB610523 :    RBEN, L=   6.200000, ANGL=  0.82769000E-02*REV                   
+MBB610413 :    RBEN, L=   6.200000, ANGL=  MBB610405[ANGLE]                     
+MBB610405 :    RBEN, L=   6.200000, ANGL=  0.82771000E-02*REV                   
+MDLH610206:    RBEN, L=   1.400000, ANGL=  0.75584000E-03*REV                   
+MDLH610104:    RBEN, L=   1.400000, ANGL=  0.74371000E-03*REV                   
+MSE61872  :    RBEN, L=   2.230000, ANGL=  MSE61832[ANGLE]                      
+MSE61857  :    RBEN, L=   2.230000, ANGL=  MSE61832[ANGLE]                      
+MSE61852  :    RBEN, L=   2.230000, ANGL=  MSE61832[ANGLE]                      
+MSE61837  :    RBEN, L=   2.230000, ANGL=  MSE61832[ANGLE]                      
+MSE61832  :    RBEN, L=   2.230000, ANGL= -0.22000000E-02*REV                   
+MST61794  :    RBEN, L=   2.230000, ANGL=  0.00000000E+00*REV                   
+MST61779  :    RBEN, L=   2.230000, ANGL=  0.00000000E+00*REV                   
+MST61774  :    RBEN, L=   2.230000, ANGL=  0.00000000E+00*REV                   
+MPNH61733 :    RBEN, L=   2.040000, ANGL=  0.00000000E+00*REV                   
+!                                                                               
+!          TILTED AND VERTICAL DIPOLES                                          
+!                                                                               
+DVT33          :    RBEN, L=   0.300000, ANGL=  0.00000000E+00*REV,&            
+                         TILT                                                   
+DVT72          :    RBEN, L=   0.300000, ANGL=  0.00000000E+00*REV,&            
+                         TILT                                                   
+MDCV703225     :    RBEN, L=   0.300000, ANGL=  0.00000000E+00*REV,&            
+                         TILT                                                   
+MALT703117     :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE],&              
+                         TILT= -0.177988328053*REV                              
+MALT703107     :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE],&              
+                         TILT= -0.177988328053*REV                              
+MDCV703103     :    RBEN, L=   0.300000, ANGL=  0.00000000E+00*REV,&            
+                         TILT                                                   
+MALT703017     :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE],&              
+                         TILT= -0.177988328053*REV                              
+MALT703007     :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE],&              
+                         TILT= -0.177988328053*REV                              
+MALT702417     :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE],&              
+                         TILT= -0.177988328053*REV                              
+MALT702407     :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE],&              
+                         TILT= -0.177988328053*REV                              
+MALT702317     :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE],&              
+                         TILT= -0.177988328053*REV                              
+MALT702307     :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE],&              
+                         TILT= -0.177988328053*REV                              
+MDCV702016     :    RBEN, L=   0.300000, ANGL=  0.00000000E+00*REV,&            
+                         TILT                                                   
+MDCV701816     :    RBEN, L=   0.300000, ANGL=  0.00000000E+00*REV,&            
+                         TILT                                                   
+MDCV700903     :    RBEN, L=   0.300000, ANGL=  0.00000000E+00*REV,&            
+                         TILT                                                   
+MDCV700703     :    RBEN, L=   0.300000, ANGL=  0.00000000E+00*REV,&            
+                         TILT                                                   
+MALT700313     :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE],&              
+                         TILT=  0.382265503430*REV                              
+MALT700303     :    RBEN, L=   3.400000, ANGL=  MAL700407[ANGLE],&              
+                         TILT=  0.382265503430*REV                              
+MDCV700127     :    RBEN, L=   0.300000, ANGL=  0.00000000E+00*REV,&            
+                         TILT                                                   
+MDLV620106     :    RBEN, L=   1.400000, ANGL=  0.00000000E+00*REV,&            
+                         TILT                                                   
+MDCV620105     :    RBEN, L=   0.300000, ANGL=  0.00000000E+00*REV,&            
+                         TILT                                                   
+MBE610514      :    RBEN, L=   6.200000, ANGL=  MBE610422[ANGLE],&              
+                         TILT                                                   
+MBE610506      :    RBEN, L=   6.200000, ANGL=  MBE610422[ANGLE],&              
+                         TILT                                                   
+MBE610438      :    RBEN, L=   6.200000, ANGL=  MBE610422[ANGLE],&              
+                         TILT                                                   
+MBE610430      :    RBEN, L=   6.200000, ANGL=  MBE610422[ANGLE],&              
+                         TILT                                                   
+MBE610422      :    RBEN, L=   6.200000, ANGL= -0.83962300E-02*REV,&            
+                         TILT                                                   
+MDLV610304     :    RBEN, L=   1.400000, ANGL= -0.50465000E-03*REV,&            
+                         TILT                                                   
+MDCA610204     :    RBEN, L=   0.300000, ANGL=  0.00000000E+00*REV,&            
+                         TILT                                                   
+IMCV180011     :    RBEN, L=   1.900000, ANGL=  0.00000000E+00*REV,&            
+                         TILT                                                   
+MDAV610013     :    RBEN, L=   1.400000, ANGL=  0.00000000E+00*REV,&            
+                         TILT                                                   
+MSL61754       :    RBEN, L=   2.000000, ANGL=  0.00000000E+00*REV,&            
+                         TILT                                                   
+MSL61740       :    RBEN, L=   2.000000, ANGL=  0.00000000E+00*REV,&            
+                         TILT                                                   
+!                                                                               
+!          GEOMETRY LINE                                                        
+!                                                                               
+TE70   : LINE=(NEWPT.A,S1,UES16,S2,QFO20,S3,DHZ23,S4,QDE30,S5,DVT33,&           
+               S6,MSG34,S7,UWB35,S8,MTV36,S9,QDE40,S10,STP42,S11,&              
+               TFA44,S12,UES46,S13,QFO50,S14,BHZ53,S15,MSG57,S16,&              
+               MTV59,S17,BPCL703418,S18,UES62,S18,MSG64,S18,MTV66,S19,&         
+               TDU70,S20,DVT72,S21,DHZ74,S22,BSP703402,S23,QAF7034,&            
+               S24,MAL703303,S25,QAD7033,S26,BSG703226,S27,&                    
+               MDCV703225,MTV59,MDCH703223,S28,BSP703221,S29,MSG78,&            
+               S23,QAF7032,S24,MALT703117,S30,MALT703107,S31,&                  
+               BPCK703104,S27,MDCV703103,S32,QAD7031,S24,MALT703017,&           
+               S30,MALT703007,S31,BPCK703004,S27,MDCH703003,S32,&               
+               QAF7030,S24,MAL702917,S30,MAL702907,S33,QDSD7029,&               
+               S24,MAL702817,S30,MAL702807,S34,BPCL702802,S23,&                 
+               QAF7028,S24,MAL702717,S30,MAL702707,S35,BTV702702,&              
+               S23,QDSD7027,S24,MAL702617,S30,MAL702607,S33,&                   
+               QAF7026,S24,MAL702517,S30,MAL702507,S33,QDSD7025,&               
+               S24,MALT702417,S30,MALT702407,S33,QAF7024,S24,&                  
+               MALT702317,S30,MALT702307,S33,QDSD7023,S36,BSP702217,&           
+               S37,QDSF7022,S38,QDSD7021,S36,BSP702017,S27,&                    
+               MDCV702016,MTV59,MDCH702014,S39,QDSF7020,S38,&                   
+               QDSD7019,S40,BPCL701817,S27,MDCV701816,MTV59,&                   
+               MDCH701814,S39,QDSF7018,S38,QDSD7017,S41,&                       
+               BPCL701617,S42,QDSF7016,S43,BTV701502,S23,QDSD7015,&             
+               S24,MAL701417,S30,MAL701407,S33,QAF7014,S24,&                    
+               MAL701317,S30,MAL701307,S33,QDSD7013,S24,MAL701217,&             
+               S30,MAL701207,S35,BSG701202,S23,QAF7012,S24,&                    
+               MAL701117,S30,MAL701107,S44,AESA701102,S23,QDSD7011,&            
+               S24,MAL701017,S30,MAL701007,S31,BSG701004,S27,&                  
+               MDCH701003,S32,QAF7010,S24,MAL700917,S30,MAL700907,&             
+               S31,BSG700904,S27,MDCV700903,S32,QDSD7009,S24,&                  
+               MAL700817,S30,MAL700807,S31,BPCK700804,S27,MDCH700803,&          
+               S32,QAF7008,S24,MAL700717,S30,MAL700707,S31,&                    
+               BPCK700704,S27,MDCV700703,S32,QDSD7007,S24,MAL700617,&           
+               S30,MAL700607,S45,BPCL700604,S46,BSG700602,S23,&                 
+               QAF7006,S24,MAL700513,S30,MAL700503,S25,QAD7005,&                
+               S47,BPCL700426,S48,MAL700417,S30,MAL700407,S49,&                 
+               LSF700404,S50,LSF700403,S2,QAF7004,S24,MALT700313,&              
+               S30,MALT700303,S25,QAD7003,S51,BSP700202,S23,&                   
+               QAF7002,S52,BSP700129,S27,MDCV700127,S53,MAS700121,&             
+               S54,QDSF7001,S55,MCB700050,S56,MCB700041,S57,&                   
+               BSG620119,S46,BTV620118,S58,BPCL620113,S59,MDLV620106,&          
+               S60,MDCV620105,S27,BSPV620104,S61,QTL6201,S62,&                  
+               MBS660013,S63,MBS660009,S63,MBS660004,S64,QTLF6106,&             
+               S65,BSPH610540,S46,BPCK610539,S66,MBB610531,S67,&                
+               MBB610523,S68,MBE610514,S67,MBE610506,S69,BSG610505,&            
+               S70,BSPV610504,S71,QTLD6105,S72,MBE610438,S67,&                  
+               MBE610430,S67,MBE610422,S68,MBB610413,S67,MBB610405,&            
+               S73,BSPH610404,S71,QTLF6104,S65,BPCL610340,S74,&                 
+               TED610321,S75,BTV610317,S70,BSG610316,S76,BPCL610312,&           
+               S46,BSI610311,S77,BSG610310,S78,BCT610307,S70,&                  
+               BSPV610307,S61,MDLV610304,S79,QTLD6103,S80,BCT610253,&           
+               S81,VEBT610227,VEBG610226,S82,BSI610213,S83,BPCL610211,&         
+               S84,BSP610210,S85,MDLH610206,S86,MDCA610204,S4,&                 
+               QTLF6102,S87,BSG610143,S88,IMCV180011,S89,MDLH610104,&           
+               S90,QTLD6101,S65,BTV610018,S46,BSG610018,S46,&                   
+               BSG610017,S46,BPCL610015,S91,MDAV610013,S92,QDA6191,&            
+               S93,MSE61872,S94,BSGV61871,S94,MSE61857,S94,BSGH61856,&          
+               S94,MSE61852,S95,MSE61837,S95,MSE61832,S94,BSGH61831,&           
+               S96,QFA6181,S97,MST61794,S95,MST61779,S95,MST61774,S94,&         
+               BSGH61773,S98,MSL61754,S99,MSL61740,S100,MPNH61733,&             
+               S101,QDA6171,S102,MKLPCENTR)                                     
+USE,TE70                                                                        
+PRINT,#S/E                                                                      
+TWISS,DELTAP=0.000,BETX= 70.416,ALFX= 0.788,DX= 5.700,DPX= 0.020,&              
+                   BETY= 47.560,ALFY=-9.000,DY= 0.000,DPY= 0.000,&              
+                   SAVE,TAPE                                                    
+PLOT, HAXIS=S, VAXIS=BETX,BETY, STYLE=100                                       
+PLOT, HAXIS=S, VAXIS=DX,DY,     STYLE=100                                       
+STOP                                                                            

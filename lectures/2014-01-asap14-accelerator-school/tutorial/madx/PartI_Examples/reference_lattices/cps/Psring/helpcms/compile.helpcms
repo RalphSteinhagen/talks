@@ -1,0 +1,18 @@
+edition, compilation et execution d'un programme FORTRAN     T. Risselada
+-------------------------------------------------------------------------
+ 
+Tapez:
+ 
+                     COMPILE <progname>
+ 
+pour compiler et executer le programme <progname> sans donnees
+ 
+ou tapez:
+ 
+                     COMPILE
+ 
+dans le FILELIST devant le fichier <name type mode> contenant les donnees
+pour le programme <type>
+ 
+L'exec  COMPILE  vous  propose   d'editer,  compiler  et/ou  executer  le
+programme en posant des questions a chaque etape.

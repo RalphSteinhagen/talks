@@ -1,0 +1,48 @@
+/* exec RUNMAIL to be called by RUNEX using PF 10         T. Risselada */
+/* incorporates an existing text file into a mail to be sent out       */
+/* ------------------------------------------------------------------- */
+signal on novalue
+address command
+dword = 'Date:'
+sword = 'Subject:'
+olfdile = 'OLD MAIL A'
+ 
+arg name type mode
+ 
+/* If the first word of the first line is "Date:" then we assume  */
+/* the file has been created by the SUSPEND option of MAIL exec.  */
+'EXECIO 1 DISKR' name type mode '1'
+parse pull line
+parse var line word subject
+word = strip(word)
+ 
+ 
+if word = dword then do          /* suspended MAIL file */
+    /* make back-up copy, just in case system collapses */
+    if 'QDISK'('F','ACCESSED') then oldfile = 'OLD MAIL F'
+    'COPYFILE' name type mode oldfile '(REPLACE'
+    action = 'MAIL' name '(RESUME'
+end
+ 
+else do                                /* any text file */
+    /* if name is NAMES-username :  replace by nickname */
+    'NAMEFIND :USERID' name '(STACK'
+    if rc = 0 then do
+        do i= 1 to queued()
+            pull line
+            parse var line x y
+            if x= ':NICK' then dest = strip(y)
+        end
+        'DROPBUF'
+    end
+    else dest = name
+ 
+    /* If the first word of the first line is "Subject:"  */
+    /* then we assume this line contains the subject      */
+    if word = sword then subject = 'SUBJECT' subject
+    else subject = ''
+    action = 'MAIL' dest '(FILE' name 'MAIL' subject
+end
+ 
+'EXEC ACTITEST EXEC' action
+exit

@@ -1,0 +1,44 @@
+/* plot orbit                                             T. Risselada */
+/* orbit table should be in ORBCOR format                              */
+/* ------------------------------------------------------------------- */
+ 
+arg name type mode plane
+ 
+/* ORBPLOT H may be typed in as PREFIX command */
+if plane ^= '' then do
+    if name = 'H' | name = 'V' then do
+        pl   = name
+        name = type
+        type = mode
+        mode = plane
+        plane = pl
+    end
+    else exit
+end
+ 
+if plane = '' then do
+    say 'type plane    (H/V) ========>'
+    pull plane
+    'CLRSCRN'
+    if plane ^= 'H' & plane ^= 'V' then exit
+end
+say 'plotting' plane 'orbit'
+ 
+copy = 'ORBPLOT ORBCOR F'
+plof = 'ORBPLOT OUTPUT F'
+'COPYFILE' name type mode copy '(REPLACE RECFM F LRECL 80'
+'FILEDEF 1 DISK' copy
+'FILEDEF 2 DISK' plof '(BLKSIZE 141'
+'FILEDEF 5 TERMINAL'
+'FILEDEF 6 TERMINAL'
+'GLOBAL LOADLIB VSF2LOAD'
+/* 'EXEC CERNLIB GENLIB KERNLIB' */
+if plane ^= '' then push plane
+'ORBPLOTX'
+ 
+/*push 'RI 30' */
+push 'SET TOFEOF OFF'
+'XEDIT ORBPLOT OUTPUT F'
+ 
+'ERASE' copy
+exit

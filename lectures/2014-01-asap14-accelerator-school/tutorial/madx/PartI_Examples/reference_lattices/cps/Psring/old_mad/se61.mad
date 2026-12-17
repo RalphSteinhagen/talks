@@ -1,0 +1,92 @@
+! version 8.21
+TITLE, "PS ring  -  24 GeV/c  -  1992 SE61 scheme"
+
+system, "ln -s /afs/cern.ch/group/pz/cps/Psring/ver01 l"
+system, "ln -s /afs/cern.ch/group/pz/cps/Psring k"
+
+call,  filename = "k/PS.VER01"
+
+call,  filename = "l/b.ver01"       !B cycle palier 24 GeV/c
+call,  filename = "l/heb.ver01"     !HE working point
+call,  filename = "l/se61.ver01"    !slow ejection 61
+
+! circulating beam
+USE,   SE23
+PRINT, SES23
+PRINT, SMH57
+PRINT, SMH61
+
+DPP0:  = 0.000948   ! momentum zero emittance
+SAVEB, LABEL = TWIS0, PLACE = #E
+TWISS, DELTAP = DPP0
+
+DPP1:  = 0.001750   ! momentum full emittance   N.B. yet to be determined
+SAVEB, LABEL = TWIS1, PLACE = #E
+TWISS, DELTAP = DPP1
+
+! ejection: ss 23 to MTV002 (4 particles)
+! N.B. in the horizontal plane the lattice parameters have no physical
+! meaning, only the trajectories are relevant
+call,  filename = "l/heb9.ver01"     !high energy working point LSQ fit extended to +130 mm
+
+! zero emittance (1)
+USE,    SE61
+PRINT,  SES23
+PRINT,  SMH57
+SAVEB, LABEL = TWI01, PLACE = #E
+TWISS, BETA0 = TWIS0, X = -0.073247, PX = -0.001339, DE = DPP0
+USE,   FT62
+PRINT, FULL
+TWISS, DELTA = DPP0, BETA0 = TWI01, &
+!      X = TWI01[X] - .135, PX = TWI01[PX] - .0105
+    X = TWI01[X] - .105, PX = TWI01[PX] - .0065
+
+! zero emittance (2)
+USE,    SE61
+PRINT,  SES23
+PRINT,  SMH57
+SAVEB, LABEL = TWI02, PLACE = #E
+TWISS, BETA0 = TWIS0, X = -0.084807, PX = -0.001793, DE = DPP0
+USE,   FT62
+PRINT, FULL
+TWISS, DELTA = DPP0, BETA0 = TWI02, &
+!      X = TWI02[X] - .135, PX = TWI02[PX] - .0105
+    X = TWI02[X] - .105, PX = TWI02[PX] - .0065
+
+! full emittance (1)
+USE,    SE61
+PRINT,  SMH57
+PRINT,  SES23
+SAVEB, LABEL = TWI11, PLACE = #E
+TWISS, BETA0 = TWIS1, X = -0.073412, PX = -0.001506, DE = DPP1
+USE,   FT62
+PRINT, FULL
+TWISS, DELTA = DPP1, BETA0 = TWI11, &
+!      X = TWI11[X] - .135, PX = TWI11[PX] - .0105
+    X = TWI11[X] - .105, PX = TWI11[PX] - .0065
+
+! full emittance (2)
+USE,    SE61
+PRINT,  SES23
+PRINT,  SMH57
+SAVEB, LABEL = TWI12, PLACE = #E
+TWISS, BETA0 = TWIS1, X = -0.084401, PX = -0.001934, DE = DPP1
+
+USE,   FT62
+PRINT, FULL
+TWISS, DELTA = DPP1, BETA0 = TWI12, &
+    X = TWI12[X] - .105, PX = TWI12[PX] - .0065
+!    X = TWI12[X] - .135, PX = TWI12[PX] - .0105
+
+system, "rm l"
+system, "rm k"
+
+!STOP
+! resonance tracking            N.B.:    X and PX yet to be determined
+TRACK
+BEAM,  PARTICLE = PROTON, PC = 24.0
+START, X= 0.000, PX=-0.000010, DE=DPP0 !  zero emittance
+START, X=-0.004, PX=-0.000010, DE=DPP1 !  full emittance
+RUN,   TURNS = 300, FPRINT=1
+PLOT,  MULTIPLE, HAXIS=X, VAXIS=PX
+ENDTRACK

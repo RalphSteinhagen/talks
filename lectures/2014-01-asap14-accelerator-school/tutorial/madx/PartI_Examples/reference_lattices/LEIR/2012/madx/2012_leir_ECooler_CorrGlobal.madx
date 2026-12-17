@@ -1,0 +1,91 @@
+/*******************************************************************************
+ *******************************************************************************
+ *
+ *  LEIR  Matching of Electron Cooler with elements all over the ring
+ *
+ *
+ *  Working Points :
+ *   Nominal                     : Qh = 1.82 and Qv = 2.72
+ *   Lower working point         : Qh = 1.64 and Qv = 1.57
+ *   Higher WP (accumulation ?)  : Qh = 1.88 and Qv = 1.81
+ *   Higher WP (extraction ?)    : Qh = 1.85 and Qv = 1.82
+ *******************************************************************************
+ *******************************************************************************/
+ TITLE, "Matching of Electron Cooler with quadrupoles in SS20";
+  TuneH  =  1.82;
+  TuneV  =  2.72;
+
+ !Optical parameters at the centre of the electron cooler.
+ !i.e. BetaH=5m, BetaV=m and dispersion = 0
+  DisEC  = -0.00;
+  BetHEC =  5.00;
+  BetVEC =  5.00;
+
+
+
+/*******************************************************************************
+ * LEIR
+ *******************************************************************************/
+  call, file = "/afs/cern.ch/eng/leir/2012/leir_2012.str";
+  call, file = "/afs/cern.ch/eng/leir/2012/leir_2012.ele";
+  call, file = "/afs/cern.ch/eng/leir/2012/leir_2012.seq";
+  call, file = "/afs/cern.ch/eng/leir/2012/aperture/leir_2012.dbx";
+
+
+
+/*******************************************************************************
+ * Set up beam parameters in LEIR at injection
+ *******************************************************************************/
+  BEAM, PARTICLE=Pb54,
+        MASS=0.931494*(207.947/208.),
+        CHARGE=54./208.,
+        ENERGY=0.931494*(207.947/208.) + .0042;
+
+
+
+/*******************************************************************************
+ * Switch on Electron cooler. This gives coupling  (At injection) and correct
+ *******************************************************************************/
+! ECDH1, KICK = 0;
+! ECDH2, KICK = 0;
+! 0.10 T,  299.79 = to turn into energy, 4.2 MeV/u, (208./54.)=inverse charge
+  Msol  = 0.10/((208./54.)*SQRT(2*4.2*931.5 + 4.2*4.2)/299.79);
+  Mkoef = 0.;
+! Compensation of electron cooler solenoid. SUM(LengthOFECooler*field)
+  MsolC =-Msol*(0.18787*0.1059 + 0.48451*0.549 + 0.15578*0.74 + 0.53184*0.9 +
+                0.110*1.02 + 1.089)/.427; ! (2.15/0.4);
+  kSk1  = 0.;
+
+
+
+/*******************************************************************************
+ * MATCH. Electron cooler ON.
+ *******************************************************************************/
+  USE, PERIOD = LEIR;
+  CALL, FILE = "/afs/cern.ch/eng/leir/2012/madx/CouplingCorrGlobal.madx";  ! Complete Rematching of the whole ring
+
+! Eventually add gradients in bends due to Eddy curents :
+! kEddy =-0.010;
+! CALL, FILE = "/afs/cern.ch/eng/leir/2012/madx/CouplingCorrGlobal.madx";
+! kEddy =-0.020;
+! CALL, FILE = "/afs/cern.ch/eng/leir/2012/madx/CouplingCorrGlobal.madx";
+! kEddy =-0.025;
+! CALL, FILE = "/afs/cern.ch/eng/leir/2012/madx/CouplingCorrGlobal.madx";
+
+
+
+/*******************************************************************************
+ * TWISS. LEIR
+ *******************************************************************************/
+  USE, PERIOD = LEIR;
+  set,  format="11.5f"; ! the format of numbers in the twiss output file
+
+  select, flag=twiss, clear;
+!  SELECT, FLAG=TWISS, COLUMN=NAME, L, S, BETX, ALFX, MUX, BETY, ALFY, MUY, DX, R11, R12;
+  SELECT, FLAG=TWISS, COLUMN=NAME, L, S, BETX, ALFX, MUX, BETY, ALFY, MUY, DX;
+
+  TWISS, FILE="/afs/cern.ch/eng/leir/2012/out/optics_CorrGlobal.out";
+
+
+  STOP;
+

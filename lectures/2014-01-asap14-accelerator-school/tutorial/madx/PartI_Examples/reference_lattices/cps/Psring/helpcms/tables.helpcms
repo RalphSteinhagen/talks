@@ -1,0 +1,16 @@
+Le disque PSRING contient les fichiers de donnees suivants:
+ 
+PICK-UPS TABLE   documentation des pick-ups du PS
+PSPERMEA TABLE   permeabilite de l'aimant principal du PS
+PSRALTI  TABLE   survey vertical   1987 de l'anneau PS
+PSRPLANI TABLE   survey horizontal 1987 de l'anneau PS
+LENGTH86 TABLE   mesure des longueurs des 200 demi-unites d'aimant PS
+AUXMAG   TABLE   liste des aimants auxiliaires PS
+AUXMAGSD TABLE   liste des circuits d'aimants auxiliaires du PS
+PSRING   TABLE   liste des sections droites du PS
+ 
+F-UNIT   OUTPUT  resultat du calcul POISSON d'une unite F
+D-UNIT   OUTPUT  resultat du calcul POISSON d'une unite D
+MAD      OUTPUT  resultat du calcul MAD du PS (bare machine)
+ 
+Les commandes F TABLE et F OUTPUT donnent le FILELIST pour chaque cas.

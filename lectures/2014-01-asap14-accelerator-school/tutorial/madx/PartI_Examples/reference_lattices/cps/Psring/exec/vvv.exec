@@ -1,0 +1,9 @@
+/* set Variable Vile Vormat                               T. Risselada */
+/* saves a lot of disk space in many cases                             */
+/* to be called as PREFIX command from FILELIST                        */
+/* ------------------------------------------------------------------- */
+arg filename
+ 
+'COPYFILE' filename '= = = (RECFM V'
+ 
+exit

@@ -1,0 +1,29 @@
+// option, -echo,-info,-warn;
+title, "FODO lattice test";
+
+option, -echo, -info;
+call,file="theonering.seq";
+option, info,echo,warn;
+
+BEAM, PARTICLE=proton, NPART=1.1E11, ENERGY=450, EXN=1e-6, EYN=1e-6, SIGT=0.3,SIGE=1e-3;
+USE, sequence=TheOneRing;
+
+
+// compute twiss functions
+print, text="********* compute twiss  *********";
+!select, flag=twiss, class=full, column=name,s,keyword,betx,bety,mux,muy,alfx,alfy,dx,dy,k0l,k1l,k2l; // select all element
+!select, flag=twiss, pattern="BPM", column=name,s,keyword,betx,bety,mux,muy,alfx,alfy,dx,dy,k0l,k1l,k2l; // select only BPMs
+select, flag=twiss, pattern=".", column=name,s,keyword,betx,bety,mux,muy; // reduced optics info
+
+twiss, file=test_output.twiss;
+
+
+// plot beta functions
+print, text=" ********* plot beta function  *********";
+setplot, post=2; // 1: 'ps', 2 for 'eps' files
+plot, haxis=s, vaxis1=betx, bety, vaxis2=dx, vmin=0,0,vmax=150,4, colour=100, hmin=0, hmax=200, file=beta_function_fodo, noversion;
+resplot;
+
+
+// the end
+print, text="********* the end  *********";

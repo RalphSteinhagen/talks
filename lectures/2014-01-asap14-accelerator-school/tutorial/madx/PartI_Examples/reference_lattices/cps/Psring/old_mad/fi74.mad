@@ -1,0 +1,22 @@
+TITLE,'PS ring - injection ss74 electrons'
+ 
+CALL,PS
+!ALL,HTE
+B:=238
+ 
+USE,PS
+TWISS
+SAVEBETA,LABEL=TWIS1
+ 
+FE74: LINE= (SEC1,SEC2,SEC3,SEC4,SEC5,SEC6,SEC7,PS71,PS72,PS73,PS74)
+kfa72   :HKICK,L=0.8,KICK=0.01
+USE,FE74
+PRINT,PS74
+TWISS,BETA0=TWIS1
+STOP
+ 
+SURVEY,                                &
+       X0=2.102343440E+03,             &
+       Y0=2.433660000E+03,             &
+       Z0=2.114515360E+03,             &
+   THETA0=1.441386000E+00!TAPE

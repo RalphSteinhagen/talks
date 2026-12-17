@@ -1,0 +1,313 @@
+TITLE, "ELENA ring";
+K1BM:=2*(PI/3)*(PI/3)/LBM/LBM*ERR;
+
+BMH:SBEND,L=0.97,ANGLE=PI/3,E1=PI/10,E2=PI/10,FINT=0.5,HGAP=0.090/2;
+
+!BMH1:SBEND,L=0.97/2,ANGLE=PI/6,E1=PI/10,E2=0,FINT=0.5,HGAP=0.098/2,FINTX=0;
+!BMH2:SBEND,L=0.97/2,ANGLE=PI/6,E1=0,E2=PI/10,FINT=0,HGAP=0.098/2,FINTX=0.5;
+!BMH1:SBEND,L=0.97/2,ANGLE=PI/6,E1=PI*17/180,E2=0,FINT=0.5,HGAP=0.076/2,FINTX=0;
+!BMH2:SBEND,L=0.97/2,ANGLE=PI/6,E1=0,E2=PI*17/180,FINT=0,HGAP=0.076/2,FINTX=0.5;
+!BMH1:SBEND,L=0.97/2,ANGLE=PI/6,E1=PI*17/180,E2=0,FINT=0.424,HGAP=0.076/2,FINTX=0;
+!BMH2:SBEND,L=0.97/2,ANGLE=PI/6,E1=0,E2=PI*17/180,FINT=0,HGAP=0.076/2,FINTX=0.424;
+
+LBM:=0.927*Pi/3;
+BMH1:SBEND,L=LBM/2,ANGLE=PI/6,E1=PI*17/180,E2=0,FINT=0.424,HGAP=0.076/2,FINTX=0;
+BMH2:SBEND,L=LBM/2,ANGLE=PI/6,E1=0,E2=PI*17/180,FINT=0,HGAP=0.076/2,FINTX=0.424;
+
+
+!BMH1:SBEND,L=0.97/2,ANGLE=PI/6,K1=K1BM,
+!E1=PI/10*(1-ERR),E2=0,FINT=0.5,HGAP=0.090/2,FINTX=0;
+!BMH2:SBEND,L=0.97/2,ANGLE=PI/6,K1=K1BM,
+!E1=0,E2=PI/10*(1-ERR),FINT=0,HGAP=0.090/2,FINTX=0.5;
+
+BMER:HKICKER,KICK=PI/3*ERR;
+
+  Q1:  QUADRUPOLE, L=0.125, K1=KQ1;
+  Q2:  QUADRUPOLE, L=0.125, K1=KQ2;
+  Q3:  QUADRUPOLE, L=0.125, K1=KQ3;
+
+  QSK1: QUADRUPOLE, L=0.15, K1S=0;
+  QSK2: QUADRUPOLE, L=0.15, K1S=0;
+
+  SF: SEXTUPOLE, L=0.15, K2:=KSF;
+  SD: SEXTUPOLE, L=0.15, K2:=KSD;
+
+  DHV:    KICKER, L=0.209, HKICK=0, VKICK=0.;
+  DHV41: KICKER, L=0.209, HKICK=Toff5mm+T1ang3mrad,
+                          VKICK=Tcomp41+Toff5mm+T1ang3mrad;
+  DHV42: KICKER, L=0.209, HKICK=Toff5mm-T1ang3mrad,
+                          VKICK=-Tcomp41+Toff5mm-T1ang3mrad;
+!  DHV41: KICKER, L=0.209, HKICK=0, VKICK=Toff5mm;
+!  DHV42: KICKER, L=0.209, HKICK=0, VKICK=Toff5mm;
+!  DHV41: KICKER, L=0.209, HKICK=0, VKICK=T1ang3mrad;
+!  DHV42: KICKER, L=0.209, HKICK=0, VKICK=-T1ang3mrad;
+
+!  DHVEC1: KICKER, L=0., HKICK=0, VKICK=0; ! -0.01144509;
+!  DHVEC2: KICKER, L=0., HKICK=0, VKICK=0; ! 0.01144509;
+  DHVEC1: KICKER, L=0., HKICK=-Toff5mm+T2ang3mrad,
+                        VKICK=-Toff5mm+T2ang3mrad;
+  DHVEC2: KICKER, L=0., HKICK=-Toff5mm-T2ang3mrad,
+                        VKICK=-Toff5mm-T2ang3mrad;
+!  DHVEC1: KICKER, L=0., HKICK=0, VKICK=T2ang3mrad;
+!  DHVEC2: KICKER, L=0., HKICK=0, VKICK=-T2ang3mrad;
+
+!  TOR1:   KICKER, L=0., HKICK=0, VKICK=0;
+!  TOR2:   KICKER, L=0., HKICK=0, VKICK=0;
+
+  TOR1:   KICKER, L=0., HKICK=0, VKICK=Tkick;
+  TOR2:   KICKER, L=0., HKICK=0, VKICK=-Tkick;
+
+  KFI.1:HKICKER, l=0.175, KICK=0;
+  KFI.2:HKICKER, l=0.175, KICK=0;
+  KFI.3:HKICKER, l=0.175, KICK=0;
+  KFI.4:HKICKER, l=0.175, KICK=0;
+  KFI: HKICKER, l=0.175, KICK=0;
+
+  EK1A: HKICKER,L=0.35, KICK=0.;
+  EK1B: HKICKER,L=0.35, KICK=0.;
+  EK2A: HKICKER,L=0.35, KICK=0.;
+  EK2B: HKICKER,L=0.35, KICK=0.;
+  FED:  HKICKER,L=0.35, KICK=0.;
+
+  SCOMP: SOLENOID, L=0.400, KS=0;
+  MSOL:  SOLENOID, L=0.650, KS=0;
+!  SCOMP: SOLENOID, L=0.400, KS=KSCOMP;
+!  MSOL:  SOLENOID, L=0.650, KS=KMSOL;
+!  SCOMP: SOLENOID, L=0.400, KS=-6./35*0.65/0.4;
+!  MSOL:  SOLENOID, L=0.650, KS=6./35;
+!  SCOMP: SOLENOID, L=0.400, KS=-6./13.7*0.65/0.4;
+!  MSOL:  SOLENOID, L=0.650, KS=6./13.7;
+
+  RFC:   RFCAVITY, L=0.2, VOLT=0.;
+
+!!! Space charge of electron beam;
+R0=1.535*10^(-18);
+EC=1.602*10^(-19);
+CL=2.997925*10^8;
+gamma=1+0.1/938.272;
+beta=0.01460;
+Ie=0.002;
+ae=0.025;
+K1EB:=-2*R0*Ie/EC/(ae^2*CL*beta^3*gamma^3);
+!value,K1EB;
+
+!  EBEAM: MATRIX, L=0,RM21=0.008,RM43=0.008;
+!  EBEAM: MATRIX, L=0,RM21=0.053,RM43=0.053;
+!  EBEAM: MATRIX, L=0,RM21=-K1EB/4,RM43=-K1EB/4;
+  EBEAM: MATRIX, L=0,RM21=0.00,RM43=0.00;
+
+  USL:   MONITOR, L=0.5;
+  SCRAP: MONITOR, L=0.3;
+
+  MSS:      MARKER;
+  MECOOL:   MARKER;
+  KFISTART: MARKER;
+  SMIENDM:  MARKER;
+  SMIEND:   MARKER;
+  M10:      MARKER;
+  M20:      MARKER;
+  MAXBETX:  MARKER;
+
+!SECTION1: SEQUENCE, REFER=CENTRE, L=4.50;
+SECTION1: SEQUENCE, REFER=CENTRE, L=4.50-(LBM-0.97);
+!    M10, at = 0.1;
+    DHV,  at = (1.186-0.97)/2 + 0.2555;
+!    M10, at = 0.5;
+    M10, at = 0.6;
+!    M10, at = 0.7;
+    M10, at = 0.8;
+!    M10, at = 0.9;
+    M10, at = 1.0;
+!    M10, at = 1.1;
+    M10, at = 1.2;
+!    M10, at = 1.3;
+!    M10, at = 1.4;
+    M20, at = 1.5;
+!    M20, at = 1.7;
+    M20, at = 1.9;
+!    M20, at = 2.1;
+    MSS, at = 2.25;
+!    M20, at = 2.3;
+    M20, at = 2.5;
+    M20, at = 2.7;
+!    M10, at = 2.8;
+!    M10, at = 2.9;
+   SMIENDM,  at = (1.186-0.97)/2 +3.122-0.700/2-0.015;
+   SMIEND,   at = (1.186-0.97)/2 +3.122-0.700/2+0.035;
+   KFISTART, at = (1.186-0.97)/2 +3.122-0.700/2+0.185;
+   KFI,      at = (1.186-0.97)/2 +3.122-0.700/2+0.185+ 0.175/2;
+   KFI,      at = (1.186-0.97)/2 +3.122-0.700/2+0.185+ 0.2625;
+   KFI,      at = (1.186-0.97)/2 +3.122-0.700/2+0.185+ 0.4375;
+   KFI,      at = (1.186-0.97)/2 +3.122-0.700/2+0.185+ 0.6125;
+   M10,      at = (1.186-0.97)/2 +3.122-0.700/2+0.185+ 0.700+0.10;
+   M10,      at = (1.186-0.97)/2 +3.122-0.700/2+0.185+ 0.700+0.20;
+   DHV,      at = (1.186-0.97)/2 + 4.0285;
+   M10,      at = 4.4;
+ENDSEQUENCE;
+
+!BM1:SEQUENCE, REFER=CENTRE, L=0.97;
+!   BMH, at = 0.97/2;
+!ENDSEQUENCE;
+
+!BM1:SEQUENCE, REFER=CENTRE, L=0.97;
+!    BMH1,    at = 0.97/4;
+!    BMH2,    at = 0.97/2+0.97/4;
+!ENDSEQUENCE;
+
+BM1:SEQUENCE, REFER=CENTRE, L=LBM;
+    BMH1,    at = LBM/4;
+    BMH2,    at = LBM/2+LBM/4;
+ENDSEQUENCE;
+
+SECTION2: SEQUENCE, REFER=CENTRE, L=3.8964-(LBM-0.97);
+   SF,  at = (1.186-0.97)/2+0.088+0.158/2;
+   Q1,  at = (1.186-0.97)/2+0.088+0.158+0.101+(0.340-0.125)/2;
+   Q1,  at = (1.186-0.97)/2+0.088+0.158+0.101+(0.340+0.125)/2;
+   Q2,  at = (1.186-0.97)/2+0.088+0.158+0.101+0.340+0.1332+(0.340-0.125)/2;
+   Q2,  at = (1.186-0.97)/2+0.088+0.158+0.101+0.340+0.1332+(0.340+0.125)/2;
+   SD,  at = (1.186-0.97)/2+0.088+0.158+0.101+0.340+0.1332+0.340+0.141+0.158/2;
+!   USL, at =
+!   (1.186-0.97)/2+0.088+0.158+0.101+0.340+0.1332+0.340+0.141+0.158+0.008+0.250;
+!   USL, at =
+!   (1.186-0.97)/2+0.088+0.158+0.101+0.340+0.1332+0.340+0.141+0.158+0.008+0.750;
+   DHV, at = (1.186-0.97)/2+3.6804-(0.147 + 0.340 + 0.112 + 0.209/2);
+   Q3,  at = (1.186-0.97)/2+3.6804-(0.147 + (0.340+0.125)/2);
+   Q3,  at = (1.186-0.97)/2+3.6804-(0.147 + (0.340-0.125)/2);
+
+ENDSEQUENCE;
+
+SECTION3: SEQUENCE, REFER=CENTRE, L=3.8964-(LBM-0.97);
+   Q3,   at = (1.186-0.97)/2 + 0.147 + (0.340-0.125)/2;
+   Q3,   at = (1.186-0.97)/2 + 0.147 + (0.340+0.125)/2;
+   EK2A, at = (1.186-0.97)/2 + 1.207 - 0.700/4;
+   EK2B, at = (1.186-0.97)/2 + 1.207 + 0.700/4;
+   M20,  at = (1.186-0.97)/2 + 1.037 + 0.700/4 + 0.6;
+   M20,  at = (1.186-0.97)/2 + 1.037 + 0.700/4 + 0.8;
+   M20,  at = (1.186-0.97)/2 + 1.037 + 0.700/4 + 1.0;
+   M20,  at = (1.186-0.97)/2 + 1.037 + 0.700/4 + 1.2;
+   Q2,   at = (1.186-0.97)/2 + 1.207 + 0.700/2+0.9632+0.340/2-0.125/2;
+   Q2,   at = (1.186-0.97)/2 + 1.207 + 0.700/2+0.9632+0.340/2+0.125/2;
+   Q1,   at = 3.8964-(1.186-0.97)/2-0.078-0.209-0.060-0.340/2-0.125/2;
+   Q1,   at = 3.8964-(1.186-0.97)/2-0.078-0.209-0.060-0.340/2+0.125/2;
+   DHV,  at = 3.8964-(1.186-0.97)/2-0.078-0.209/2;
+ENDSEQUENCE;
+
+SECTION4: SEQUENCE, REFER=CENTRE, L=4.5-(LBM-0.97);
+   DHV41,  at = (1.186-0.97)/2 + 0.101+0.209/2;
+   SCOMP,  at = (1.186-0.97)/2 + 0.101+0.209 + 0.146 + 0.400/2;
+   DHVEC1, at = 2.25 - 0.865;
+   TOR1,   at = 2.25-0.66;
+   EBEAM,  at = 2.25-0.65;
+   MSOL,   at = 1.925;
+   EBEAM,  at = 2.25;
+   MECOOL, at = 2.25;
+   EBEAM,  at = 2.25;
+   MSOL,   at = 2.575;
+   EBEAM,  at = 2.25+0.65;
+   TOR2,   at = 2.25+0.66;
+   DHVEC2, at = 2.25 + 0.865;
+   SCOMP,  at = (1.186-0.97)/2 + 4.284 - (0.400/2 + 0.146 + 0.209 + 0.101);
+   DHV42,  at = (1.186-0.97)/2 + 4.284 - (0.209/2 + 0.106);
+ENDSEQUENCE;
+
+SECTION5: SEQUENCE, REFER=CENTRE, L=3.8964-(LBM-0.97);
+   SF,    at = (1.186-0.97)/2 + 0.088 + 0.158/2;
+   Q1,    at = (1.186-0.97)/2 + 0.088 + 0.158 + 0.101 + (0.340-0.125)/2;
+   Q1,    at = (1.186-0.97)/2 + 0.088 + 0.158 + 0.101 + (0.340+0.125)/2;
+   Q2,    at = (1.186-0.97)/2 + 0.088 + 0.158 + 0.101 + 0.340 + 0.1332
+               + (0.340-0.125)/2;
+   Q2,    at = (1.186-0.97)/2 + 0.088 + 0.158 + 0.101 + 0.340 + 0.1332
+               + (0.340+0.125)/2;
+   SD,    at = (1.186-0.97)/2 + 0.088 + 0.158 + 0.101 + 0.340 + 0.1332
+               + 0.340 + 0.101+0.158/2;
+!   SCRAP, at = (1.186-0.97)/2+0.088 + 0.158 + 0.101 + 0.340 + 0.1332
+!               + 0.340 + 0.101 + 0.158 + 0.060 + 0.150;
+!   SCRAP, at = (1.186-0.97)/2 + 0.088 + 0.158 + 0.101 + 0.340 + 0.1332
+!               + 0.340 + 0.101 + 0.158 + 0.060 + 0.450;
+!   RFC,   at = (1.186-0.97)/2 + 0.088 + 0.158 + 0.101 + 0.340 + 0.1332
+!               + 0.340 + 0.101 + 0.158 + 0.060 + 0.600+ 0.028 + 0.200/2;
+   DHV,   at = (1.186-0.97)/2 + 3.6804 - (0.147 + 0.340 + 0.113 +0.154 + 0.080
+               + 0.209/2);
+   QSK1,  at = (1.186-0.97)/2 + 3.6804 - (0.147 + 0.340 + 0.113 +0.154/2);
+   Q3,    at = (1.186-0.97)/2 + 3.6804 - (0.147 + (0.340+0.125)/2);
+   Q3,    at = (1.186-0.97)/2 + 3.6804 - (0.147 + (0.340-0.125)/2);
+ENDSEQUENCE;
+
+SECTION6: SEQUENCE, REFER=CENTRE, L=3.8964-(LBM-0.97);
+   Q3,   at = (1.186-0.97)/2+0.147+(0.340-0.125)/2;
+   Q3,   at = (1.186-0.97)/2+0.147+(0.340+0.125)/2;
+!   FED,  at = (1.186-0.97)/2 + 0.147 + 0.340 + 0.100 + 0.35/2;
+!   FED,  at = (1.186-0.97)/2 + 0.147 + 0.340 + 0.100 + 0.35 + 0.35/2;
+   EK1A, at = (1.186-0.97)/2 + 1.037 - 0.700/4;
+   EK1B, at = (1.186-0.97)/2 + 1.037 + 0.700/4;
+   M20,  at = (1.186-0.97)/2 + 1.037 + 0.700/4 + 0.4;
+   M20,  at = (1.186-0.97)/2 + 1.037 + 0.700/4 + 0.6;
+   M20,  at = (1.186-0.97)/2 + 1.037 + 0.700/4 + 0.8;
+   DHV,  at = (1.186-0.97)/2 + 1.037 + 0.700/2 + 0.791 + 0.209/2;
+!   DHV,  at = (1.186-0.97)/2 + 2.178 + 0.209/2;
+!   DHV,  at = (1.186-0.97)/2 + 0.147 + 0.340 + 0.100 + 0.70 + 0.891 + 0.209/2;
+   Q2,   at = (1.186-0.97)/2+2.6902-0.125/2;
+   Q2,   at = (1.186-0.97)/2+2.6902+0.125/2;
+!   Q2,   at = (1.186-0.97)/2+2.5202+(0.340-0.125)/2;
+!   Q2,   at = (1.186-0.97)/2+0.147+0.340+2.0332+(0.340-0.125)/2;
+!   Q2,   at = (1.186-0.97)/2+0.147+0.340+2.0332+(0.340+0.125)/2;
+   Q1,   at = (1.186-0.97)/2+0.147+0.340+2.0332+0.340+0.1332+(0.340-0.125)/2;
+   Q1,   at = (1.186-0.97)/2+0.147+0.340+2.0332+0.340+0.1332+(0.340+0.125)/2;
+   QSK2, at = (1.186-0.97)/2 + 3.6804 - (0.154/2 + 0.120);
+
+ENDSEQUENCE;
+
+ELENA: SEQUENCE,REFER=CENTRE,L=4.5-6*(LBM-0.97)+
+       6*LBM+3.8964+3.8964+4.5+3.8964+3.8964;
+   SECTION1, at = 0;
+   BM1,      at = 4.5-(LBM-0.97);
+   SECTION2, at = 4.5-(LBM-0.97) + LBM;
+   BM1,      at = 4.5-2*(LBM-0.97) + LBM + 3.8964;
+   SECTION3, at = 4.5-2*(LBM-0.97) + 2*LBM + 3.8964;
+   BM1,      at = 4.5-3*(LBM-0.97) + 2*LBM + 2*3.8964;
+   SECTION4, at = 4.5-3*(LBM-0.97) + 3*LBM + 2*3.8964;
+   BM1,      at = 2*4.5-4*(LBM-0.97) + 3*LBM + 2*3.8964;
+   SECTION5, at = 2*4.5-4*(LBM-0.97) + 4*LBM + 2*3.8964;
+   BM1,      at = 2*4.5-5*(LBM-0.97) + 4*LBM + 3*3.8964;
+   SECTION6, at = 2*4.5-5*(LBM-0.97) + 5*LBM + 3*3.8964;
+   BM1,      at = 2*4.5-6*(LBM-0.97) + 5*LBM + 4*3.8964;
+   ENDSEQUENCE;
+
+!   SECTION1, at = 0;
+!   BM1,      at = 4.49;
+!   SECTION2, at = 4.49 + 0.98;
+!   BM1,      at = 4.49 + 0.98 + 3.8864;
+!   SECTION3, at = 4.49 + 2*0.98 + 3.8864;
+!   BM1,      at = 4.49 + 2*0.98 + 2*3.8864;
+!   SECTION4, at = 4.49 + 3*0.98 + 2*3.8864;
+!   BM1,      at = 2*4.49 + 3*0.98 + 2*3.8864;
+!   SECTION5, at = 2*4.49 + 4*0.98 + 2*3.8864;
+!   BM1,      at = 2*4.49 + 4*0.98 + 3*3.8864;
+!   SECTION6, at = 2*4.49 + 5*0.98 + 3*3.8864;
+!   BM1,      at = 2*4.49 + 5*0.98 + 4*3.8864;
+!   ENDSEQUENCE;
+
+RETURN;
+
+BEAM,PARTICLE=ELECTRON;
+
+USE, PERIOD=ELENA;
+SELECT, FLAG=TWISS, COLUMN=NAME, L,S,BETX,ALFX,MUX,DX,DPX,BETY,ALFY,MUY;
+TWISS,SEQUENCE=ELENA,FILE=Test.Out_2;
+
+MATCH,SEQUENCE=ELENA;
+
+CONSTRAINT,RANGE=MECOOL[1],BETX<4.,BETY<4.;
+CONSTRAINT,RANGE=#E,mux=2.3,muy=1.3;
+
+VARY,NAME=Q1->K1,STEP=0.0001,LOWER=-100,UPPER=100;
+VARY,NAME=Q2->K1,STEP=0.0001,LOWER=-100,UPPER=100;
+VARY,NAME=Q3->K1,STEP=0.0001,LOWER=-100,UPPER=100;
+
+LMDIF,CALLS=1000,TOLERANCE=1E-12;
+ENDMATCH;
+
+!SELECT, FLAG=TWISS3, COLUMN=NAME,S,BETX1,BETX2,DX,DPX,BETY1,BETY2;
+!TWISS3,SEQUENCE=ELENA,FILE=Test.Out_3;
+
+STOP;

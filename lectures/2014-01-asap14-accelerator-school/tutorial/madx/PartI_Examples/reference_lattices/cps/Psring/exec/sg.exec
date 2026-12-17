@@ -1,0 +1,140 @@
+/* SGF      EXEC pour produire un document en francais dans SGML    */
+/*          G.Suberlucq   26 Mai 1987  revision du 30 Janvier 1989  */
+/*------------------------------------------------------------------*/
+ 
+/* selection du fichier*/
+/*---------------------*/
+arg fn ft fm
+if fn="" | ft ="" then call Exit 1
+if fm = "" then fm = "*"
+ 
+/* s'il n'existe pas, creation d'un disque temporaire F  */
+/*-------------------------------------------------------*/
+if 'QDISK'('F','ACCESSED') = 0 then do
+    say "creation d'un disque temporaire F"
+    'EXEC GIME 5 F (QUIET'
+end
+ 
+/* Transformation du fichier avec les caracteres pour SGML  */
+/*----------------------------------------------------------*/
+set cmstype "HT"
+set emsg "OFF"
+'COPYFILE' fn ft fm 'TAMPON SGML f (RECFM V  REPLACE'
+push 'FILE'
+push ' ACCENTSG'
+'Xedit TAMPON sgml f'
+set cmstype "RT"
+set emsg "ON"
+/* Selection de l'imprimante */
+/*---------------------------*/
+Do until vrai=1
+ say "Choix de l'imprimante : 1= PS bat 18(par defaut) ; 2= EP bat22"
+ say "                      : 3= PS bat 10             ; 4=APA6670 bat 513"
+   pull num
+   if num="" then num=1
+   if num=1 | num=2 | num=3 | num=4 then do
+     if num= 1 | num="" then do
+        nom = "PR18A"
+        nom1= "R120"
+        nom2= "PS batiment 18"
+        end
+     if num=2 then do
+        nom = "EP22A"
+        nom1= "R113"
+        nom2= "EP batiment 22"
+        end
+     if num=3 then do
+        nom = "PS3812"
+        nom1= "R109"
+        nom2= "PS batiment 6"
+        end
+     if num=4 then do
+        nom = "APA6670"
+        nom1= ""
+        nom2= "DD batiment 513"
+        end
+   vrai=1
+   end
+   else do
+   say "Cette imprimante n'existe pas"
+   vrai=0
+   end
+end
+say "Numero de la premiere page a imprimer (la premiere par defaut)"
+pull deb .
+say "Numero de la derniere page a imprimer (la derniere par defaut)"
+pull fini .
+debut=deb
+fin=fini
+  if deb  = "" then debut= "*"
+  if fini = "" then fin  = "*"
+prd = "page " deb
+prf = "page " fini
+  if deb  = "" then prd = "premiere page"
+  if fini = "" then prf = "derniere page"
+say "Impression :  r = simple recto (par defaut)  ;  rv = recto verso"
+pull rv .
+  if rv = "RV" then do
+     option = "DUPLEX NEW"
+     baratin="recto verso"
+   end
+   else do
+     option = "NEW"
+     baratin = "  "
+   end
+ 
+/* Execution de SGML */
+/*-------------------*/
+if num=4 then do
+option = option "DEMPRINT"
+'SGML TAMPON sgml f (APA6670 BAT 513 FROM' debut 'TO' fin option
+say "vous allez imprimer de la " prd " a la " prf  baratin
+say "sur l'imprimante APA6670 du DD au batiment 513"
+apa=1
+end
+else do
+option = option "NOPRINT"
+say option
+'SGML TAMPON sgml f (I3812 NAME' nom 'FROM' debut 'TO' fin option
+end
+ 
+/* impression du document sur imprimante 3812*/
+/*-------------------------------------------*/
+if apa=1 then call Exit 0
+do until vrai=1
+say "Combien d'exemplaires voulez vous imprimer : (aucuns par defaut)"
+say "                                           9 exemplaires au maximum"
+ pull copies .
+ if copies = "" | copies = "0"  then call Exit 2
+ if datatype(copies,"NUM")=0 then do
+    say "il faut donner un chiffre compris entre 1 et 9"
+    vrai=0
+    end
+ else vrai=1
+end
+ if copies > 9 then do
+ say "Trop d'exemplaires : impression en 1 exemplaire "
+ say "utlisez la photocopieuse !!!!"
+ copies=1
+ end
+say "vous allez imprimer de la " prd " a la " prf  baratin
+say "sur l'imprimante " nom
+'EXEC GIME SCRIPT 1A5  (M -P STACK QUIET'
+pull script_mode .
+do i= 1 to copies
+'EXEC P3812 TAMPON I3820 F' nom1
+end
+'EXEC DROP' script_mode '(QUIET'
+call Exit 0
+/* fin de l'EXEC*/
+Exit :
+arg code
+if code=2 then do
+   say "pas d'impression"
+   end
+if code=1 then do
+  "HELP SGF"
+  end
+'DROPBUF'
+'DROP F (QUIET'
+ exit code

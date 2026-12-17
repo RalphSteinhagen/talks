@@ -1,0 +1,23 @@
+Calculatrice de poche                                        T. Risselada
+-------------------------------------------------------------------------
+ 
+tapez:
+ 
+                            CALC expression
+ 
+ 
+ 
+ 
+par exemple pour calculer 2 fois 1:
+ 
+                           'CALC 2 * 1'
+ 
+ 
+ou pour calculer le sinus de pi/2:
+ 
+                           'CALC SIN(PI/2)'
+ 
+ 
+Ce programme  execute l'exec CALC  qui se trouve sur le groupdisk du LEP.
+On peut taper une commande CALC sur  la ligne de commande dans XEDIT.  Le
+resultat apparait alors en haut sur l'ecran.

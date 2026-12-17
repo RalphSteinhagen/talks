@@ -1,0 +1,337 @@
+ /******************************************************************************************************
+  * LbenH, LSSH, LFrMir, LstrH
+  *
+  * LbenH  = Half length of bending arc i.e. 45 degrees bending
+  * LSSH   = Half length of distance from one arc to the next arc. From "mir to mir".
+  * LSSH   ~ ((25.-2*4.17)*Pi-.0052)/8. = 6.5417. The circumference of LEIR is 25*Pi m. Bending radius=4.17
+  * LFrMir = Length of fringe field region (between the "arc mir" and the "Lstr"). Very short length.
+  *          It is at the start of the straight section, but is not considered part of the stright section
+  * LstrH  = Half length of straight section ( =6.476845 according to survey )
+  ******************************************************************************************************/
+
+ LbenH  = 1.11684 + 0.01575 + 2.13554 + 0.07299;
+ LSSH   = 6.5422;
+ LFrMir = cos(Pi/2-0.240964/2)          * 1.11684 * sin(0.240964)/(0.240964*sin((Pi-0.240964)/2))                    +
+          cos(Pi/2-0.240964)            * 0.01575                                                                    +
+          cos(3*Pi/8-0.240964/2)        * 2.13554 * Sin(Pi/4-0.240964)/((Pi/4-0.240964)*sin((Pi-(Pi/4-0.240964))/2)) +
+          cos(Pi/4)                     * 0.07299                                                                    +
+          cos(Pi/2-(Pi/4))              * 0.07299                                                                    +
+          cos(Pi/2-(3*Pi/8-0.240964/2)) * 2.13554 * Sin(Pi/4-0.240964)/((Pi/4-0.240964)*sin((Pi-(Pi/4-0.240964))/2)) +
+          cos(Pi/2-(Pi/2-0.240964))     * 0.01575                                                                    +
+          cos(Pi/2-(Pi/2-0.240964/2))   * 1.11684 * sin(0.240964)/(0.240964*sin((Pi-0.240964)/2))                    -
+          4.17; ! LFrMir = 0.06535716729
+ LstrH  = LSSH - LFrMir; ! 6.476842833
+
+
+
+ /*************************************************************************************************************
+  * The formula for LFrMir can be rewritten as:                                                               *
+  * LFrMir =  1.11684 * ((1 - cos(0.240964) + sin(0.240964))/0.240964)               +                        *
+  *           0.01575 * (sin(0.240964) + cos(0.240964))                              +                        *
+  *           2.13554 * ((cos(0.240964) - Sin(0.240964))/(Pi/4. - 0.240964))         +                        *
+  *           0.07299 * sqrt(2.)                                                     -                        *
+  *           4.17;                                                                                           *
+  *                                                                                                           *
+  *  0.240964/2 = Angle of bending magnet:      BA[12]H[IO]                                                   *
+  *  1.11684/2  = Arc length of bending magnet: BA[12]H[IO]; angle = -0.240964/2.                             *
+  *  0.01575    = Drift space between magnet:   BA[12]H[IO] and  BI[12]PO                                     *
+  *  2.13554    = Half length of centre bending magnet. In MAD, the centre magnet is artificially split up    *
+  *               into BI1PM, BI1PO and BI1PI in order to put in monitors. In reality it is only one magnet.  *
+  *               Therefore  2.13554 = BI1PM->L + BI1PO->L + BI1PI->L = 0.26200 + 0.39574 + 1.4778            *
+  *  0.26200    = Arc length of bending magnet: BI[12]PM;    angle = -(Pi/4.-0.240964)*0.2620 /2.13554        *
+  *  0.39574    = Arc length of bending magnet: BI[12]PO;    angle = -(Pi/4.-0.240964)*0.39574/2.13554        *
+  *  1.4778     = Arc length of bending magnet: BI[12]PI;    angle = -(Pi/4.-0.240964)*1.4778 /2.13554        *
+  *  0.07299    = Half drift length between:    BI1PI  and  BI2PI                                             *
+  *  Larc       = L*fARC; fARC=alfa/(SIN(alfa)/SIN((PI-alfa)/2)), where fARC > 1                              *
+  *  fARC       = Ratio of arc- and straight length                                                           *
+  *  See drawing:                                                                                             *
+  *  http://cern-accelerators-optics.web.cern.ch/cern-accelerators-optics/LEIR/CalculationOfLFrMir.pdf        *
+  *************************************************************************************************************/
+
+
+
+
+/*********************************************************************
+ * Arc 10
+ *********************************************************************/
+  Arc10  : SEQUENCE, l=2*LbenH;
+    BA1HO,             AT=1.11684/4.;
+    DWHV11,            AT=1.11684/2.; ! The DWHV and XFW11 represents the pole face windings (PFW)
+    XFW11,             AT=1.11684/2.;
+    BA1HI,             AT=1.11684*(3./4.);
+    BI1PO,             AT=LbenH - (0.07299 + 1.4778 + 0.2620 + 0.39574/2);
+    UEV13,             AT=LbenH - (0.07299 + 1.4778 + 0.2620);
+    BI1PM,             AT=LbenH - (0.07299 + 1.4778 + 0.2620/2);
+    UEH13,             AT=LbenH - (0.07299 + 1.4778);
+    BI1PI,             AT=LbenH - (0.07299 + 1.4778/2);
+    UCH10,             AT=LbenH;
+    BI2PI,             AT=LbenH + (0.07299 + 1.4778/2);
+    UEH14,             AT=LbenH + (0.07299 + 1.4778);
+    BI2PM,             AT=LbenH + (0.07299 + 1.4778 + 0.2620/2);
+    UEV14,             AT=LbenH + (0.07299 + 1.4778 + 0.2620);
+    BI2PO,             AT=LbenH + (0.07299 + 1.4778 + 0.2620 + 0.39574/2);
+    BA2HI,             AT=2*LbenH - 1.11684*(3./4.);
+    XFW12,             AT=2*LbenH - 1.11684/2.;
+    DWHV12,            AT=2*LbenH - 1.11684/2.;
+    BA2HO,             AT=2*LbenH - 1.11684/4.;
+  ENDSEQUENCE;
+
+
+
+/*********************************************************************
+ * Arc 20
+ *********************************************************************/
+  Arc20  : SEQUENCE, l=2*LbenH;
+    BA1HO,             AT=1.11684/4.;
+    DWHV21,            AT=1.11684/2.;
+    XFW21,             AT=1.11684/2.;
+    BA1HI,             AT=1.11684*(3./4.);
+    BI1PO,             AT=LbenH - (0.07299 + 1.4778 + 0.2620 + 0.39574/2);
+    UEV23,             AT=LbenH - (0.07299 + 1.4778 + 0.2620);
+    BI1PM,             AT=LbenH - (0.07299 + 1.4778 + 0.2620/2);
+    UEH23,             AT=LbenH - (0.07299 + 1.4778);
+    BI1PI,             AT=LbenH - (0.07299 + 1.4778/2);
+    BI2PI,             AT=LbenH + (0.07299 + 1.4778/2);
+    UEH24,             AT=LbenH + (0.07299 + 1.4778);
+    BI2PM,             AT=LbenH + (0.07299 + 1.4778 + 0.2620/2);
+    UEV24,             AT=LbenH + (0.07299 + 1.4778 + 0.2620);
+    BI2PO,             AT=LbenH + (0.07299 + 1.4778 + 0.2620 + 0.39574/2);
+    BA2HI,             AT=2*LbenH - 1.11684*(3./4.);
+    XFW22,             AT=2*LbenH - 1.11684/2.;
+    DWHV22,            AT=2*LbenH - 1.11684/2.;
+    BA2HO,             AT=2*LbenH - 1.11684/4.;
+  ENDSEQUENCE;
+
+
+
+/*********************************************************************
+ * Arc 30
+ *********************************************************************/
+  Arc30  : SEQUENCE, l=2*LbenH;
+    BA1HO,             AT=1.11684/4.;
+    DWHV31,            AT=1.11684/2.;
+    XFW31,             AT=1.11684/2.;
+    BA1HI,             AT=1.11684*(3./4.);
+    BI1PO,             AT=LbenH - (0.07299 + 1.4778 + 0.2620 + 0.39574/2);
+    UEV33,             AT=LbenH - (0.07299 + 1.4778 + 0.2620);
+    BI1PM,             AT=LbenH - (0.07299 + 1.4778 + 0.2620/2);
+    UEH33,             AT=LbenH - (0.07299 + 1.4778);
+    BI1PI,             AT=LbenH - (0.07299 + 1.4778/2);
+    BI2PI,             AT=LbenH + (0.07299 + 1.4778/2);
+    UEH34,             AT=LbenH + (0.07299 + 1.4778);
+    BI2PM,             AT=LbenH + (0.07299 + 1.4778 + 0.2620/2);
+    UEV34,             AT=LbenH + (0.07299 + 1.4778 + 0.2620);
+    BI2PO,             AT=LbenH + (0.07299 + 1.4778 + 0.2620 + 0.39574/2);
+    BA2HI,             AT=2*LbenH - 1.11684*(3./4.);
+    XFW32,             AT=2*LbenH - 1.11684/2.;
+    DWHV32,            AT=2*LbenH - 1.11684/2.;
+    BA2HO,             AT=2*LbenH - 1.11684/4.;
+  ENDSEQUENCE;
+
+
+
+/*********************************************************************
+ * Arc 40
+ *********************************************************************/
+  Arc40  : SEQUENCE, l=2*LbenH;
+    BA1HO,             AT=1.11684/4.;
+    DWHV41,            AT=1.11684/2.;
+    XFW41,             AT=1.11684/2.;
+    BA1HI,             AT=1.11684*(3./4.);
+    BI1PO,             AT=LbenH - (0.07299 + 1.4778 + 0.2620 + 0.39574/2);
+    UEV43,             AT=LbenH - (0.07299 + 1.4778 + 0.2620);
+    BI1PM,             AT=LbenH - (0.07299 + 1.4778 + 0.2620/2);
+    UEH43,             AT=LbenH - (0.07299 + 1.4778);
+
+    BI1PIO,            AT=LbenH - (0.07299 + 1.30 + 0.1778/2); ! Replaces BI1PI
+    MPIH41,            AT=LbenH - (0.07299 + 1.30);  !  rough estimate
+    BI1PII,            AT=LbenH - (0.07299 + 1.30/2.);
+    UCH40,             AT=LbenH;
+    BI2PI,             AT=LbenH + (0.07299 + 1.4778/2);
+    UEH44,             AT=LbenH + (0.07299 + 1.4778);
+    BI2PM,             AT=LbenH + (0.07299 + 1.4778 + 0.2620/2);
+    UEV44,             AT=LbenH + (0.07299 + 1.4778 + 0.2620);
+    BI2PO,             AT=LbenH + (0.07299 + 1.4778 + 0.2620 + 0.39574/2);
+    BA2HI,             AT=2*LbenH - 1.11684*(3./4.);
+    XFW42,             AT=2*LbenH - 1.11684/2.;
+    DWHV42,            AT=2*LbenH - 1.11684/2.;
+    BA2HO,             AT=2*LbenH - 1.11684/4.;
+  ENDSEQUENCE;
+
+
+
+
+/*********************************************************************
+ * Straigth section 10
+ *********************************************************************/
+  SS10   : SEQUENCE, L=2*LstrH;
+    UQF11,             AT=LstrH - 6.1155;
+    DFH11,             AT=LstrH - 5.7725;
+    QDN11,             AT=LstrH - (5.1645-.5*dLBmp+.5*dLSext);
+    XDN11,             AT=LstrH - 4.6645;
+    QFN11,             AT=LstrH - 4.1645;
+    XFN11,             AT=LstrH - 3.6345;
+    PT11,              AT=LstrH - 3.1862;
+    UEH11,             AT=LstrH - 2.904;
+    UEV11,             AT=LstrH - 2.814;
+    SMH11,             AT=LstrH - 2.814 + 0.6212 + 0.3393;
+    JUNC11,            AT=LstrH - 3.1862 + 0.3045/2 + 0.325 + 0.130 + 1.0865 + 1.0275/2;
+    CtrS10 : MARKER,   AT=LstrH;
+    SEH10,             AT=LstrH;
+    DHV12,             AT=LstrH + 0.746;
+    UEH12,             AT=LstrH + 1.1055;
+    UEV12,             AT=LstrH + 1.1055;
+    KEM12,             AT=LstrH + 1.3695;
+    MSIEVE12,          AT=LstrH + 1.5595;
+    MTV12,             AT=LstrH + 1.7895;
+    MTR12,             AT=LstrH + 2.4030;
+    MTRF12,            AT=LstrH + 2.9370;
+    XFN12,             AT=LstrH + 3.6345;
+    QFN12,             AT=LstrH + 4.1645;
+    XDN12,             AT=LstrH + 4.6645;
+    QDN12,             AT=LstrH + (5.1645-.5*dLBmp+.5*dLSext);
+    DFH12,             AT=LstrH + 5.7725;
+    KQF12,             AT=LstrH + 6.1705;
+  ENDSEQUENCE;
+
+
+
+/*********************************************************************
+ * Straigth section 20
+ *********************************************************************/
+  SS20 : SEQUENCE, L=2*LstrH;
+    VVS21,             AT=LstrH - 6.3335;
+    KDHV21,            AT=LstrH - 6.0385 - 0.240/2;
+    QFN21,             AT=LstrH - (5.6745+.5*dLBmp);
+    DFH21,             AT=LstrH - 5.2145;
+    QDN21,             AT=LstrH - (4.7545-.5*dLBmp+.5*dLSkew);
+    QSK21,             AT=LstrH - 4.25;
+    QFN23,             AT=LstrH - (3.7545-.5*dLSkew+.5*dLSol);
+    SOL21,             AT=LstrH - 3.124;
+    DEHV21,            AT=LstrH - 2.559;
+    EC0,               AT=LstrH - 2.465065;
+    ECQSI1,            AT=LstrH - 2.37113;
+    EC1,               AT=LstrH - 2.128875;
+    ECDH1,             AT=LstrH - 1.88662;
+    EC2,               AT=LstrH - 1.80873;
+    ECQSI2,            AT=LstrH - 1.73084;
+    EC3,               AT=LstrH - 1.46492;
+    UEV21,             AT=LstrH - 1.199;
+    EC4,               AT=LstrH - 1.144;
+    UEH21,             AT=LstrH - 1.089;
+    EC5H,              AT=LstrH - 0.5445;
+    CtrS20 : MARKER,   AT=LstrH;
+    EC5H,              AT=LstrH + 0.5445;
+    UEH22,             AT=LstrH + 1.089;
+    EC4,               AT=LstrH + 1.144;
+    UEV22,             AT=LstrH + 1.199;
+    EC3,               AT=LstrH + 1.46492;
+    ECQS02,            AT=LstrH + 1.73084;
+    EC2,               AT=LstrH + 1.80873;
+    ECDH2,             AT=LstrH + 1.88662;
+    EC1,               AT=LstrH + 2.128875;
+    ECQS01,            AT=LstrH + 2.37113;
+    EC0,               AT=LstrH + 2.465065;
+    DEHV22,            AT=LstrH + 2.559;
+    SOL22,             AT=LstrH + 3.124;
+    QFN24,             AT=LstrH + (3.7545-.5*dLSkew+.5*dLSol);
+    QSK22,             AT=LstrH + 4.25;
+    QDN22,             AT=LstrH + (4.7545+.5*dLSkew);
+    QFN22I,            AT=LstrH + (5.59 + 5.6745 - 0.5172/2)/2;
+    UCV22,             AT=LstrH +  5.59;
+    QFN22O,            AT=LstrH + (5.59 + 5.6745 + 0.5172/2)/2;
+ !  QFN22,             AT=LstrH + 5.6745;
+    VPS22,             AT=LstrH + 6.153;
+    VVS22,             AT=LstrH + 6.3335;
+  ENDSEQUENCE;
+
+
+
+/*********************************************************************
+ * Straigth section 30
+ *********************************************************************/
+  SS30 : SEQUENCE, L=2*LstrH;
+    VCA31,             AT=0     + 0.278/2;
+    UWB31,             AT=0     + 0.278 + 0.322/2;
+    KQF31,             AT=0     + 0.278 + 0.322 + 0.260/2;
+    QDN31,             AT=LstrH - (5.1645+.5*dLSext);
+    XDN31,             AT=LstrH - 4.6645;
+    QFN31,             AT=LstrH - 4.1645;
+    XFN31,             AT=LstrH - 3.6345;
+    KFH31,             AT=LstrH - 3.0085;
+    UEH31,             AT=LstrH - 2.5735;
+    UEV31,             AT=LstrH - 2.4835;
+    DHV31,             AT=LstrH - 1.7500;
+    PT31,              AT=LstrH - 2.2792/4;
+    VC31,              AT=LstrH - 2.0000/4;
+    CtrS30 : MARKER,   AT=LstrH;
+    VC32,              AT=LstrH + 2.0000/4;
+    PT32,              AT=LstrH + 2.2792/4;
+    UEH32,             AT=LstrH + 1.6885;
+    UEV32,             AT=LstrH + 1.7785;
+    KFH3234,           AT=LstrH + 2.7585;
+    XFN32,             AT=LstrH + 3.6345;
+    QFN32,             AT=LstrH + 4.1645;
+    XDN32,             AT=LstrH + 4.6645;
+    QDN32,             AT=LstrH + (5.1645+.5*dLSext);
+    UCV32,             AT=LstrH + 5.9585;     ! Schottky
+  ENDSEQUENCE;
+
+
+
+/*********************************************************************
+ * Straigth section 40
+ *********************************************************************/
+  SS40 : SEQUENCE, L=2*LstrH;
+    KDHV41,            AT=0.160;
+    QFN41i,            AT=LstrH - 5.6745 - 0.5172/4;
+    UDHV41,            AT=LstrH - 5.6745;             ! Damper PU
+    QFN41o,            AT=LstrH - 5.6745 + 0.5172/4;
+    QDN41,             AT=LstrH - (4.7545+.5*dLSext);
+    XFLS41,            AT=LstrH - 4.2545;
+    QFN43,             AT=LstrH - (3.7545-.5*dLSext);
+    VVS41,             AT=LstrH - 3.3905;
+    UEH41,             AT=LstrH - 3.1205;
+    UEV41,             AT=LstrH - 3.0305;
+    DHV41,             AT=LstrH - 2.8085;
+    CRF41,             AT=LstrH - 2.1865;
+    CRF43,             AT=LstrH - 1.0865;
+    CtrS40 : MARKER,   AT=LstrH;
+    DHV42,             AT=LstrH + 1.7425;
+    UEV42,             AT=LstrH + 1.9645;
+    UEH42,             AT=LstrH + 2.0545;
+    MPIV42,            AT=LstrH + 2.2665;
+    VC42,              AT=LstrH + 2.2665 + 0.260/2 + 0.520/2;
+    MSH42,             AT=LstrH + 3.0795;             ! moved downstream by 3 mm
+    MSV42,             AT=LstrH + 3.2755;             ! 3 mm on Nov. 5th, 2004.
+    QFN44,             AT=LstrH + (3.7545-.5*dLSext);
+    XFLS42,            AT=LstrH + 4.2545;
+    QDN42,             AT=LstrH + (4.7545+.5*dLSext-.5*dLBmp);
+    DFH42,             AT=LstrH + 5.2145;
+    QFN42I,            AT=LstrH + 5.6745 - 0.5172/4+.5*dLBmp;
+    UDHV42,            AT=LstrH + 5.6745+.5*dLBmp;    ! Damper PU
+    QFN42O,            AT=LstrH + 5.6745 + 0.5172/4+.5*dLBmp;
+    KDHV42,            AT=LstrH + LstrH - 0.160;
+  ENDSEQUENCE;
+
+
+
+
+
+/*********************************************************************
+ * LEIR ring
+ *********************************************************************/
+
+  LEIR : SEQUENCE, REFER=ENTRY, L=8*(LstrH + LbenH);
+    SS10,  AT= 0;
+    Arc10, AT= 2*LstrH;
+    SS20,  AT= 2*LstrH + 2*LbenH;
+    Arc20, AT= 4*LstrH + 2*LbenH;
+    SS30,  AT= 4*LstrH + 4*LbenH;
+    Arc30, AT= 6*LstrH + 4*LbenH;
+    SS40,  AT= 6*LstrH + 6*LbenH;
+    Arc40, AT= 8*LstrH + 6*LbenH;
+  ENDSEQUENCE;
+
+
+RETURN;

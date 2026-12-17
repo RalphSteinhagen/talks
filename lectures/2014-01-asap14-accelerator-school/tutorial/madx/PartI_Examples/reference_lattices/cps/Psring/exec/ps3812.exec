@@ -1,0 +1,260 @@
+/*DEFAULTS_SUPPORTED*/
+/**********************************************************************/
+/*                                                                    */
+/* PS3812 EXEC v1.02                                                  */
+/*                                                                    */
+/* exec file for calling the IBM Postscript Interpreter               */
+/* This exec calls the Postscript Interpreter and produces a Listfile */
+/* that you can print on the 3812 Printer                             */
+/*                                                                    */
+/* Mods       Date   Comments                                         */
+/* GOOSSENS 90/06/11 Link to POST3812 192 disk                        */
+/* MARQUINA 90/07/24 Inhibit Postscript msgs in Batch (useful when run*/
+/*                   on service machines). Reserve larger buffer space*/
+/* RISSELADA   11.2.1991 search for space first on F disk             */
+/**********************************************************************/
+ 
+Address Command
+ 
+Parse Source . . execname .
+ 
+Parse Value "" with paper fn ft fm dl udl sdl source bye size conv tdl
+set=0
+ 
+/* set default options */
+Call SETDEF
+"GLOBALV SELECT *EXEC GET" execname
+execdef = "VALUE"(execname)
+If execdef /= "//" & execdef /= "" Then Do
+    Parse Var execdef "\" paper "\" bye "\" size "\" conv "\"
+    paper ="LOWER"(paper)
+End
+ 
+Arg operands "(" options
+ 
+/* parse options */
+Do While options /= ""
+    Parse Var options option options
+    Select
+        When option= "PAPER" Then Do
+            Parse Var options paper options
+            paper = LOWER(paper)
+            Call CHECKPAPER
+        End
+        When option= "SET" Then set = 1
+        When LEFT(option,1)="A" Then apple = 1
+        When option= "SIZE" Then Do
+            Parse Var options size options
+            If size < 1 || size > 100 Then Do
+                Call ERROR 7
+                Call EXIT 91
+            End
+        End
+        When option= "LIST" Then Do
+            Call ERROR 6
+            Say "PAPER" paper
+            If bye Then Say "NOSAVE"
+            Else Say "SAVE"
+            Say "SIZE" size
+            If conv Then Say "CONVERT"
+            Else Say "NOCONVERT"
+            Call EXIT 0
+        End
+        When option="SAVE" Then bye=0
+        When option="NOSAVE" Then bye=1
+        When LEFT(option,3) = "CON" Then conv=1
+        When LEFT(option,3) = "NOC" Then conv=0
+        Otherwise Do
+            Call ERROR 1
+            Call EXIT 24
+        End
+    End
+End
+If set Then Do
+    Say "Default paper size: "
+    Parse Pull paper
+    paper = LOWER(paper)
+    CALL CHECKPAPER
+    Say "Save font cache and virtual memory after completion?"
+    Pull bye
+    If "LEFT"(bye,1)="Y" Then bye=0
+    Else bye=1
+    Say "Size of temporary disk in cylinders?"
+    Pull size
+    If size < 1 | size > 100 Then Do
+        Call ERROR 7
+        Call EXIT 91
+    End
+    Say "Convert codes for ¤‡ to standard EBCDIC codes?"
+    Pull con
+    If LEFT(con,1)="N" Then conv=0
+    Else conv=1
+    variables = "\"||paper||"\"||bye||"\"||size||"\"||conv||"\"
+    "GLOBALV SELECT *EXEC SETPL" execname variables
+    Call EXIT 0
+End
+ 
+/* check if file exists*/
+Parse Var operands fn ft fm
+If FEXIST(fn ft fm) = 0 Then Do
+    Call ERROR 2
+    Call EXIT 28
+End
+fm = FMODE(fn ft fm)
+ 
+/* get temporary disk for output files */
+udl = QDISK('RW','MODE')
+udl = 'F'     /* HERE */
+ 
+If QDISK('A','CYLNO')=-1 Then Do
+  "EXEC GIME "||size||" A (QUIET"
+  If rc/=0 Then Do
+      saverc = rc
+      Call ERROR 4
+      Call EXIT saver
+  End
+  tdl = "A"
+End
+Else Do
+  "EXEC GIME "||size||" (QUIET STACK"
+  If rc/=0 Then Do
+      saverc = rc
+      Call ERROR 4
+      Call EXIT saver
+  End
+  Pull tdl .
+  If udl="A" Then udl=tdl
+  sdl = "A" tdl
+  Call SWAP
+End
+_b ='QCONSOLE'("DISCO")
+ 
+If LEFT(fm,1)="A" Then fm=udl
+If conv Then Do
+  /* change hex codes */
+  xx=CPUSH('SET')
+  "CP SET EMSG OFF"
+  If _b Then 'SET CMSTYPE HT'
+  Queue "SET HEX ON"
+  Queue "CHANGE /x'8B'/x'C0'/ * *"
+  Queue "CHANGE /x'9B'/x'D0'/ * *"
+  /* insert %! */
+  Queue "I %!"
+  Queue "FFILE" fn "PSTEMP A"
+  "XEDIT" fn ft fm
+ 
+  If _b Then 'SET CMSTYPE RT'
+  xx=CPOP('SET')
+  source = "STRIP"(fn||".PSTEMP")
+End
+Else source = "STRIP"(fn||"."||ft||"."||fm)
+ 
+If FEXIST("PS VM") Then vm = " -i PS.VM"
+Else vm=""
+If apple Then vm = " -i APPLE.VM"
+ 
+/* link to postscript-interpreter disk */
+"EXEC GIME POST3812 192 (STACK QUIET"
+saverc = rc
+If rc /= 0 & rc /= 4 Then Do
+    Call ERROR 3
+    Call EXIT saverc
+End
+Pull dl .
+If saverc = 4 Then dl = ""
+ 
+/* execute postscript-interpreter */
+If bye Then quit="bye"
+Else quit="quit"
+'PS'vm' -e "'paper' ('fn')start3820 ('source')run end3820 'quit'"'
+saverc = rc
+If conv Then "ERASE" fn "PSTEMP A"
+If (saverc /= 0) & bye Then "ERASE PS VM"
+Call COPY2USER
+If bye = 0 Then
+    "COPYFILE PS VM A = =" udl "(REPLACE"
+If saverc=1 & bye = 0 Then Call EXIT 0
+Else Call EXIT saverc
+ 
+CHECKPAPER:
+Select
+    When paper='a4' Then Return
+    When paper='a3' Then Return
+    When paper='b4' Then Return
+    When paper='b5' Then Return
+    When paper='letter' Then Return
+    When paper='legal' Then Return
+    When paper='ledger' Then Return
+    When paper='tabloid' Then Return
+    When paper='11x7' Then Return
+    Otherwise Do
+        Call ERROR 5
+        Call EXIT 24
+    End
+End
+ 
+COPY2USER:
+/* Compute fsize, ssize in 4k-blocks  */
+fsize = 'QFILE'(fn "LIST3820 A",'BLKNO')*( 'QDISK'("A","BLKSIZE")/4096 )
+ssize = 'QDISK'(udl,"BLKLEFT") * ( 'QDISK'(udl,"BLKSIZE")/4096 )
+ 
+If  fsize >= ssize Then Do
+    "EXEC GIME" TRUNC(2*(fsize+6)/150 + 1) "* (STACK QUIET"
+    If rc Then Do
+        saverc = rc;
+        Call Error 4
+        Call EXIT saverc
+    End
+    Pull fm .
+    'EXEC SETENV PSTDISK' fm
+    Call ERROR 8
+End
+Else fm = udl
+"COPYFILE" fn "LIST3820 A = =" fm "(REPLACE"
+Return
+ 
+SETDEF:
+paper = "a4"
+bye = 1
+size = 20
+conv= 1
+apple = 0
+return
+ 
+ERROR:
+Arg num
+enum.1 = "026E"
+enum.2 = "009E"
+enum.3 = "066E"
+enum.4 = "067E"
+enum.5 = "026E"
+enum.6 = "030I"
+enum.7 = "067E"
+enum.8 = "068I"
+etext.1 = "Invalid option: "option
+etext.2 = "File " fn ft fm " not found"
+etext.3 = "Can't link to Postscript interpreter disk"
+etext.4 = "Can't create temporary disk"
+etext.5 = "Invalid page size '"||paper||"' specified"
+etext.6 = "The following is a list of your" execname "default options"
+etext.7 = "Invalid size for temporary disk: "size
+etext.8 = "Storing listfile on temporary disk:" fm
+"EXECIO 1 EMSG ( STRING CRNPSP"||enum.num||" "||etext.num
+Return
+ 
+SWAP:
+If sdl /= "" Then Do
+  "SET CMSTYPE HT"
+  "EXEC SWAPMODE" sdl
+  "SET CMSTYPE RT"
+End
+Return
+ 
+EXIT:
+Arg rc
+saverc = rc
+If tdl /= "" Then Call SWAP
+dl = dl tdl
+If dl /= "" Then
+    "EXEC DROP" dl "(QUIET"
+Exit saverc

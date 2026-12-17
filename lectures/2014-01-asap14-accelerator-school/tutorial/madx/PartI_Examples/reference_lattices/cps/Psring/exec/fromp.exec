@@ -1,0 +1,104 @@
+/* file transfer from Nord to IBM/VM              T. Risselada / PS */
+/* calls ND EXEC                                                    */
+/*                                                                  */
+/* recognised commands:                                             */
+/* 'FROMP name ext [user] [(computer'          to fetch from Nord   */
+/*                                                                  */
+/* 'FROMP name * [user]'     or:                                    */
+/* 'FROMP * ext  [user]' to List-Files on Nord                      */
+/* ---------------------------------------------------------------- */
+ 
+parse upper arg file ext user '(' comp option
+ 
+/* construct parameter list to call ND EXEC */
+/* ---------------------------------------- */
+nordlist = 'FTP DIROUTP *'
+user    = strip(user)
+comp    = strip(comp)
+option  = strip(option)
+if ext  = '*' then ext  = ''
+if user = '*' then user = ''
+if comp = '*' then comp = ''
+ 
+if ext  = ''  then command = 'LI'
+else               command = 'FA'
+if file = '*' then command = 'LI'
+if file = '*' then file = ''
+ 
+nordname = file
+if ext  ^= '' then nordname = file':'ext
+if user ^= '' then nordname = '('user')'nordname
+ 
+/* write on scratch disk if possible */
+if 'QDISK'('F','ACCESSED') = 0  then  disk = 'A'
+else                                  disk = 'F'
+ 
+vmname = 'FROM NORD' disk
+if 'FEXIST'( vmname  ) then 'ERASE' vmname
+if command = 'LI'    then vmname = nordlist
+say 'NORD name =' nordname
+say 'VM   name =' vmname
+ 
+call GETFROMN
+ 
+if command = 'LI' then do
+    vmname = 'FROM NORD' disk
+    call SELECTFILE
+    return
+end
+ 
+exit
+ 
+/*!NEWPAGE*/
+ 
+SELECTFILE:
+/* select file from list */
+do forever
+pop='CPUSH'('PFK')
+line1='       select file with cursor and press PF key             *****'
+line2='              3= Quit     11= Fetch                         *****'
+line1 = '*****    ' line1
+line2 = 'nohigh *****    ' line2
+push 'MSG' line1
+push 'SET MSGLINE ON -2'
+push 'SET RESERVED -1' line2
+push 'SET PF3  TRPF  3'
+push 'SET PF11 TRPF 11'
+push 'SET PREFIX OFF'
+push 'SET SCALE OFF'
+push 'TOP'
+push 'SET CURLINE ON 2'
+push 'SET MSGLINE ON -2 2'
+'XEDIT' nordlist
+pull rh . . . ru .
+pop='CPOP'('PFK')
+'DROPBUF'
+ 
+if rh = 2  then exit       /* PFK3 with cursor outside range */
+if rh = 3  then exit       /* PFK3 with cursor inside  range */
+if rh = 11 then option = ''
+len = 'QFILE'(nordlist,'RECNO')
+if ru < 1 | ru > len then say 'cursor outside range'
+if ru < 1 | ru > len then exit
+'EXECIO 1 DISKR' nordlist ru
+if rc = 0 then pull line
+nordname = '('user')'strip(substr(line,52,29))
+say 'filename =' nordname
+command = 'FA'
+call GETFROMN
+end
+return
+ 
+GETFROMN:
+pars = command nordname vmname
+ 
+say  'ND' pars
+'EXEC ND' pars
+ 
+if command = 'FA' then do
+    if 'QFILE'(vmname ,'LRECL') <81 then push 'SET PREFIX OFF'
+    'XEDIT' vmname
+end
+ 
+'CLRSCRN'
+return

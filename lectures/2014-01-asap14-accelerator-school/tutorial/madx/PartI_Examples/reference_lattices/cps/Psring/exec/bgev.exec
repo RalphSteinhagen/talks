@@ -1,0 +1,55 @@
+/* Conversion B train <====> momentum in PS ring          T. Risselada */
+/*                                                                     */
+/* Calling syntax: BGEV bvalue        : B ====> p                      */
+/*             or: BGEV pvalue PTOB   : p ====> B                      */
+/*                                                                     */
+/* Called with PTOB option by GEVC exec                                */
+/* ------------------------------------------------------------------- */
+ 
+arg btrain option '(' rest
+if btrain = '' then exit
+ 
+/* B ===> p */
+if option = '' then do
+    pc = btrain * BPC(btrain)
+    if b > 100 then 'EXEC GEVC' pc '(' rest
+    else 'EXEC GEVC' pc*1000 MEVC  '(' rest
+end
+ 
+/* p ===> B */
+else do  /* iterate to find the inverse function */
+    pc = btrain
+    btrain = 1000         /* safe starting value */
+    do i = 1 to 10
+        btrain = pc / BPC(btrain)
+    end
+   string = '         B train        =' btrain 'Gauss'
+   'EXECIO 1 DISKW GEVC OUTPUT A (STRING' string
+end
+ 
+exit
+ 
+ 
+BPC:
+/* calculate coefficient k(B) = pc / B as a function of B           */
+/* best fit to bending length = L(B) from HHU (CERN/MPS/SR 72-1)    */
+/* usable range 100 < B                                             */
+ 
+arg b
+if b < 100   then b = 100
+ 
+cut = b - 10400
+abc = abs(cut)
+c1 = 0.5*(abc - cut)/abc
+c2 = 0.5*(abc + cut)/abc
+ 
+/* left  part */
+bb = 0.8*b -700
+b2 = bb*bb
+b6 = b2*b2*b2
+k1 = 0.002107 - 2.7E-13*b2 - 0.5E-52*b6*b6 - 0.003 / b
+ 
+/* right part */
+k2 = 0.0020545+ 8.9E-2 / (c2*(1.0 *b - 7800)+c1)
+ 
+return c1*k1 + c2*k2

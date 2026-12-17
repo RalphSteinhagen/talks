@@ -1,0 +1,94 @@
+Parameter for "rest setting" at junction between regular cycles
+
+Nominal Parameter :
+  Horizontal Tune      :  1.8200
+  Vertical Tune        :  2.7200
+  Dispersion at Cooler :   .0000
+  Hor. beta at Cooler  :  5.0000
+  Vert. beta at Cooler :  5.0000
+
+Gradients without Perturbations : 
+  K0D1030 =  -.700000
+  K0F1030 =   .700000
+  K0F2040 =   .350000
+  K0D2040 =  -.700000
+  K0F2344 =   .350000
+  K0FT20  =   .000000
+  K0DT20  =   .000000
+  K0FT23  =   .000000
+  K0FT24  =   .000000
+  K0SK21  =   .000000
+  K0SK22  =   .000000
+
+Optics Adjustment :
+    par              QH         QV         DEC        BetHEC     BetVEC     CoupRe     CoupIm     2QVRe      2QVIm
+  dKD1030/d(par)    .000000    .000000    .000000    .000000    .000000      .0000      .0000      .0000      .0000
+  dKF1030/d(par)    .000000    .000000    .000000    .000000    .000000      .0000      .0000      .0000      .0000
+  dKF2040/d(par)    .000000    .000000    .000000    .000000    .000000      .0000      .0000      .0000      .0000
+  dKD2040/d(par)    .000000    .000000    .000000    .000000    .000000      .0000      .0000      .0000      .0000
+  dKF2344/d(par)    .000000    .000000    .000000    .000000    .000000      .0000      .0000      .0000      .0000
+  dKFT20/d(par)     .000000    .000000    .000000    .000000    .000000      .0000      .0000      .0000      .0000
+  dKDT20/d(par)     .000000    .000000    .000000    .000000    .000000      .0000      .0000      .0000      .0000
+  dKFT23/d(par)     .000000    .000000    .000000    .000000    .000000      .0000      .0000      .0000      .0000
+  dKFT24/d(par)     .000000    .000000    .000000    .000000    .000000      .0000      .0000      .0000      .0000
+  dKSK21/d(par)     .000000    .000000    .000000    .000000    .000000      .0000      .0000      .0000      .0000
+  dKSK23/d(par)     .000000    .000000    .000000    .000000    .000000      .0000      .0000      .0000      .0000
+
+Coupling Correction :
+  d2KD1030/dMs2        .0000
+  d2KF1030/dMs2        .0000
+  d2KF2040/dMs2        .0000
+  d2KD2040/dMs2        .0000
+  d2KF2344/dMs2        .0000
+  d2KFT20/dMs2         .0000
+  d2KDT20/dMs2         .0000
+  d2KFT23/dMs2         .0000
+  d2KFT24/dMs2         .0000
+  dKSK21/dMs           .0000
+  dKSK22/dMs           .0000
+
+Correction for Ramp induced quadrupolar Components :
+  dKD1030/dkEddy       .0000       d2KD1030/dkEddy2        .000
+  dKF1030/dkEddy       .0000       d2KF1030/dkEddy2        .000
+  dKF2040/dkEddy       .0000       d2KF2040/dkEddy2        .000
+  dKD2040/dkEddy       .0000       d2KD2040/dkEddy2        .000
+  dKF2344/dkEddy       .0000       d2KF2344/dkEddy2        .000
+  dKFT20/dkEddy        .0000       d2KFT20/dkEddy2         .000
+  dKDT20/dkEddy        .0000       d2KDT20/dkEddy2         .000
+  dKFT23/dkEddy        .0000       d2KFT23/dkEddy2         .000
+  dKFT24/dkEddy        .0000       d2KFT24/dkEddy2         .000
+  dKSK21/dkEddy        .0000       d2KSK21/dkEddy2         .000
+  dKSK22/dkEddy        .0000       d2KSK22/dkEddy2         .000
+
+Sextupolar Coefficients without correction :
+  SXFW01 =       .0000
+  SXFW02 =       .0000
+  SXDN11 =       .0000
+  SXFN11 =       .0000
+  SXFN12 =       .0000
+  SXDN12 =       .0000
+  SXDN31 =       .0000
+  SXFN31 =       .0000
+  SXFN32 =       .0000
+  SXDN32 =       .0000
+  SXFL41 =       .0000
+  SXSK41 =       .0000
+  SXFL42 =       .0000
+  SXSK42 =       .0000
+
+Corrections (for the moment only chromaticity, later on may-be resonances) :
+    par              QHprime    QVprime
+  dSXFW01/d(par)    .0000       .0000
+  dSXFW02/d(par)    .0000       .0000
+  dSXDN11/d(par)    .0000       .0000
+  dSXFN11/d(par)    .0000       .0000
+  dSXFN12/d(par)    .0000       .0000
+  dSXDN12/d(par)    .0000       .0000
+  dSXDN31/d(par)    .0000       .0000
+  dSXFN31/d(par)    .0000       .0000
+  dSXFN32/d(par)    .0000       .0000
+  dSXDN32/d(par)    .0000       .0000
+  dSXFL41/d(par)    .0000       .0000
+  dSXSK41/d(par)    .0000       .0000
+  dSXFL42/d(par)    .0000       .0000
+  dSXSK42/d(par)    .0000       .0000

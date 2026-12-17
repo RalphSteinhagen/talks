@@ -1,0 +1,38 @@
+Full-Screen Filelist of UNIX directories using FTP           T. Risselada
+-------------------------------------------------------------------------
+ 
+The program FROMFTP is normally called by the exec program 'F' (type HELP
+F for more details).  The user types:
+ 
+           F nickname
+ 
+where nickname is defined in file  'MYF NAMES', which contains host name,
+username,  password and  directory.  An  example  is given  in file  'MYF
+SPECIMEN', where 'pass' has to be  replaced by the user's password on the
+specified host.  This  file may equally be  used to send files  back to a
+UNIX directory (PREFIX command 'TO nickname' to be used in FILELIST).
+ 
+The program  'FROMFTP' makes a  filelist of the specified  directory, and
+allows the  user to  fetch, modify  or send back  a file  in the  list by
+selecting it with the cursor and pressing one of the following keys:
+ 
+  PF1:   show this HELP file
+  PF2:   delete the remote file / subdirectory
+  PF3:   quit the program
+  PF4:   TAB key
+  PF5:   move a file / subdirectory to a different directory
+  PF6:   edit directory name and list new directory
+  PF9:   send a copy of a local file to the remote host
+  PF10:  switch between Ascii and Binary
+  PF11:  fetch the file and create a copy on the F disk
+  PF12:  cursor control
+ 
+Pressing PF11 with the  cursor on line 1 or 2 allows  to refresh the list
+(entry '.') or to go up to the parent directory (entry '..').
+ 
+PREFIX commands may  be executed by typing them starting  in column 1 and
+pressing PF11.   The string  containing all characters  at the  left hand
+side of the cursor will be interpreted as a VMCMS EXEC command, acting on
+the local copy  of the file.  If  the command is not  recognized the file
+will be shown with XEDIT.
+ 

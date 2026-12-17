@@ -1,0 +1,54 @@
+// option, -echo,-info,-warn;
+title, "SPS - LHC beam optics";
+
+option, -echo, -info;
+ call,file="sps2012.ele"; // SPS element definition
+ call,file="sps2012.seq"; // SPS sequence definition
+ 
+ call, file="elements.str"; // strength definition for fixed-target beam
+ call, file="lhc_newwp_2011.str"; // strength definition for LHC-type beam in the SPS
+option, info,echo,warn;
+
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+! Beam characteristics for the LHC beam at 450 GeV/c -
+! EL=0.7 eV.s and full bunch length=2ns (this is the limit for a clean capture in 400 MHz system in the LHC)
+! see CERN-AB-2003-008 ADM, P.45
+! The longitudinal parameters: dpp and bunch length have been calvulated for a longitudinal emittance of 0.7 eV.s and a total RF voltage of 7 MV.
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+Z:=1;
+A:=1;
+TBUNCH:=0.43e-9;
+
+Beam, particle = proton, pc = 450.0,exn=3.5E-6*4.0,eyn=3.5E-6*4.0,
+sige=0.287e-3, sigt=TBUNCH*CLIGHT*(BEAM->PC/BEAM->ENERGY), NPART=1.3E11, BUNCHED;
+
+DPP:=BEAM->SIGE*(BEAM->ENERGY/BEAM->PC)^2;
+value, dpp;
+
+
+USE, sequence=SPS;
+
+// compute twiss functions
+print, text="********* compute twiss  *********";
+!select, flag=twiss, class=full, column=name,s,keyword,betx,bety,mux,muy,alfx,alfy,dx,dy,k0l,k1l,k2l; // select all element
+!select, flag=twiss, pattern="BPM", column=name,s,keyword,betx,bety,mux,muy,alfx,alfy,dx,dy,k0l,k1l,k2l; // select only BPMs
+select, flag=twiss, pattern=".", column=name,s,keyword,betx,bety,mux,muy,alfx,alfy,dx,dy; // reduced optics info
+
+twiss, file=test_output.twiss;
+
+
+// plot beta functions
+print, text=" ********* plot beta function  *********";
+setplot, post=2; // 1: 'ps', 2 for 'eps' files
+plot, haxis=s, vaxis1=betx, bety, vaxis2=dx, vmin=0,-1,vmax=200,10, colour=100, hmin=0, hmax=1200, file=beta_functions, noversion;
+pos_ip5 := 13329.28923;
+plot, haxis=s, vaxis1=betx, bety, vaxis2=dx, vmin=0,-1,vmax=200,10, colour=100, hmin=0, hmax=7000, file=beta_functions, noversion;
+resplot;
+
+
+// the end
+print, text="********* the end  *********";

@@ -1,0 +1,36 @@
+/* EXEC TO GET FIELD IN POLAR COORDINATES  OF PS MAGNET U17          */
+/* FROM 3 FIELD MAPS IN RECTANGULAR COORDINATES                      */
+/* USES "TRA FORTRAN" PROGRAM AND CREATES "F" DISK AS SCRATCH DISK   */
+ 
+trace C
+ 
+/* prompt for file names          */
+say 'TYPE name type mode OF FILE 1:'
+pull fn1 ft1 fm1
+say 'TYPE name type mode OF FILE 2:'
+pull fn2 ft2 fm2
+say 'TYPE name type mode OF FILE 3:'
+pull fn3 ft3 fm3
+/* say 'TYPE name type mode OF OUTPUT FILE :'  */
+/* pull fn6 ft6 fm6                            */
+ 
+/* copy in FIXED FORMAT 80 CHAR on scratch disk */
+scratch = 'F'
+if 'QDISK'(scratch,'ACCESSED') = 0 then 'EXEC GIME 5' scratch
+file1 = fn1 ft1 scratch
+file2 = fn2 ft2 scratch
+file3 = fn3 ft3 scratch
+'COPYFILE' fn1 ft1 fm1 file1 '(REPLACE RECFM F LRECL 80'
+'COPYFILE' fn2 ft2 fm2 file2 '(REPLACE RECFM F LRECL 80'
+'COPYFILE' fn3 ft3 fm3 file3 '(REPLACE RECFM F LRECL 80'
+ 
+'VFORT TRA'
+'CERNLIB'
+/* 'FILEDEF 1 TERMINAL'                        */
+'FILEDEF 1 DISK' file1
+'FILEDEF 2 DISK' file2
+'FILEDEF 3 DISK' file3
+/* 'FILEDEF 6 DISK' fn6 ft6 fm6                        */
+'LOAD TRA (START'
+ 
+exit

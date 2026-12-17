@@ -1,0 +1,26 @@
+
+
+PS BOOSTER, part of the PS complex. The files are updated for 2013 from LAYOUT@EDMSDB Database P.Le Roux
+
+-----------------------------------------------------------------------------
+There are three types of optics:
+
+orbit, protons during ramp                                                  - psb_orbit.madx
+
+Injection from LINAC, protons @ Ekin=50 MeV, which corresponds to 311 MeV/c - psb_injection.madx
+
+Extration towards the PS, protons @ 1.4 GeV                                 - psb_extraction_QH4.17_QV4.23.madxptc
+
+-----------------------------------------------------------------------------
+
+Further information:
+http://cern-accelerators-optics.web.cern.ch/cern-accelerators-optics/PS_BOOSTER/DefaultPSB.htm
+
+-----------------------------------------------------------------------------
+
+Excecute the madx files from the "madx" directory, e.g.:
+>madx < psb_extraction.madx
+
+-----------------------------------------------------------------------------
+
+

@@ -1,0 +1,15 @@
+/* Job enquiry on CRAY                                    T. Risselada */
+/* ------------------------------------------------------------------- */
+address command
+ 
+arg options
+ 
+'EXEC GIME STAMAINT 192 (STACK QUIET'             /* link to CRAY disk */
+if rc = 0 then pull crdi .
+else crdi = ''
+'DROPBUF'
+ 
+'CRSTAT' options                                /* module on CRAY disk */
+ 
+if crdi ^= '' then 'EXEC DROP' crdi '(QUIET'
+exit

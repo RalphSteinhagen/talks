@@ -1,0 +1,164 @@
+/!MADX
+ TITLE,"LEIR - ibsX studies(jyh)";
+ option, verify=true;
+ beam;
+ 
+
+ ED1 =-0.0120348;
+ ED2 = 0.0157712;
+ ED3 = 0.0962689;
+
+ DBI  : DRIFT, L=0.07299;
+ DBA  : DRIFT, L=0.01575;
+ DS1  : DRIFT, L=1.059107;
+ DS2  : DRIFT, L=1.059107-0.5115;
+ DL1  : DRIFT, L=3.72925;
+ DL2  : DRIFT, L=3.72925;
+
+ BA2  : SBEND, L=1.11684, ANGLE=0.240964, E1=ED1, E2=ED2;
+ BI2  : SBEND, L=2.13554, ANGLE=0.544434, E2=ED3;
+ BI1  : SBEND, L=2.13554, ANGLE=0.544434, E1=ED3;
+ BA1  : SBEND, L=1.11684, ANGLE=0.240964, E1=ED2, E2=ED1;
+
+ BA2a : SBEND, L=1.11684, ANGLE=0.240964, E2=ED1, E1=ED2;
+ BI2a : SBEND, L=2.13554, ANGLE=0.544434, E1=ED3;
+ BI1a : SBEND, L=2.13554, ANGLE=0.544434, E2=ED3;
+ BA1a : SBEND, L=1.11684, ANGLE=0.240964, E2=ED2, E1=ED1;
+
+!initial values in case the matching below is applied  (high  tune);
+! QF1  : QUADRUPOLE, L=0.5058, K1= 1.0081 ;
+! QD1  : QUADRUPOLE, L=0.5115, K1=-1.2437 ; 
+! QF21 : QUADRUPOLE, L=0.5115, K1= 0.2608 ;
+! QD21 : QUADRUPOLE, L=0.5058, K1=-1.4113 ;
+! QF23 : QUADRUPOLE, L=0.5115, K1= 0.8685 ;
+!resulting values  from the matching below when applied (Low tune);
+ QF1  : QUADRUPOLE, L=0.5058, K1= 1.013146041636 ;
+ QD1  : QUADRUPOLE, L=0.5115, K1=-1.215183443322 ;
+ QF21 : QUADRUPOLE, L=0.5115, K1= 0.294997079616 ;
+ QD21 : QUADRUPOLE, L=0.5058, K1=-1.357218694647 ;
+ QF23 : QUADRUPOLE, L=0.5115, K1= 0.696937371977 ;
+
+ SF1  : SEXTUPOLE, L=0.33535;
+ SF2  : SEXTUPOLE, L=0.33535;
+ SD1  : SEXTUPOLE, L=0.33535;
+ SD2  : SEXTUPOLE, L=0.33535;
+
+! QUART1 : LINE = ( DL1, SF1, QF1, SD1, QD1, DS1, BA2, DBA, BI2, DBI,
+!                   DBI, BI1, DBA, BA1, DS2, QF21, SD2, QD2, SF2, QF22, DL2 );
+
+ofs1=15.394204*1;
+ofs2=39.269908; !   19.634954*2;
+
+LEIR  : sequence , L=78.539816, refer=entry;
+! injection
+!SF1_   : SF1      , at= 3.72925;
+ QF12_  : QF1      , at= 4.0646;
+ QD12_  : QD1      , at= 4.90575;
+ BA11_  : BA2      , at= 6.476357;
+ BI11_  : BI2      , at= 7.608947;
+ BI12_  : BI1      , at=  9.890467;
+ BA12_  : BA1      , at= 12.041757;
+ QF21_  : QF21     , at= 13.706204;
+ QD21_  : QD21     , at= 14.553054;
+ QF23_  : QF23     , at= 15.394204;
+! electron cooler
+ mid2_ : marker    , at= 19.634954;
+
+ QF24_  : QF23     , at= 23.364204;
+ QD22_  : QD21     , at= 24.211054;
+ QF22_  : QF21     , at= 25.052204;
+ BA21_  : BA1a     , at= 26.111311;
+ BI21_  : BI1a     , at= 27.243901;
+ BI22_  : BI2a     , at= 29.525421;
+ BA22_  : BA2a     , at= 31.676711;
+ QD31_  : QD1      , at= 33.852658;
+ QF31_  : QF1      , at= 34.699508;
+ 
+ mid1_ : marker    , at= 39.269908;
+
+ QF32_  : QF1      , at=  4.0646   +ofs2;
+ QD32_  : QD1      , at=  4.90575  +ofs2;
+ BA31_  : BA2      , at=  6.476357 +ofs2;
+ BI31_  : BI2      , at=  7.608947 +ofs2;
+ BI32_  : BI1      , at=  9.890467 +ofs2;
+ BA32_  : BA1      , at= 12.041757 +ofs2;
+ QF41_  : QF21     , at= 13.706204 +ofs2;
+ QD41_  : QD21     , at= 14.553054 +ofs2;
+ QF43_  : QF23     , at= 15.394204 +ofs2;
+! extraction
+ mid4_ : marker    , at= 19.634954 +ofs2;
+
+ QF44_  : QF23     , at= 23.364204 +ofs2;
+ QD42_  : QD21     , at= 24.211054 +ofs2;
+ QF42_  : QF21     , at= 25.052204 +ofs2;
+ BA41_  : BA1a     , at= 26.111311 +ofs2;
+ BI41_  : BI1a     , at= 27.243901 +ofs2;
+ BI42_  : BI2a     , at= 29.525421 +ofs2;
+ BA42_  : BA2a     , at= 31.676711 +ofs2;
+ QD11_  : QD1      , at= 33.852658 +ofs2;
+ QF11_  : QF1      , at= 34.699508 +ofs2;
+ 
+endsequence; 
+
+  USE, period=LEIR; 
+  nucleon=208;
+  charge=54; 
+  beam, bcurrent=0.00314, ExN=.000001, EyN=.000001, particle=ion
+      , gamma=1.0045, mass=0.932*nucleon, charge=charge, sigE=0.002;
+   !  , particle=ion 
+  select, flag=twiss,clear;
+  set,format="12.6f";
+  select, flag=twiss,column=name,s,betx,bety,alfx,alfy,dx,dpx;
+         
+ !twiss , betx= 1.925255764137, bety=4.212136413389
+ !      , alfx=-0.175440308183, alfy=0.104750032305
+ !      , dx  = 9.794540442696, Dpx=0.066479190988  , deltaP=0
+ !      , file=twiss_LEIRx   , CHROM ; !, save=leirx.tw;
+  twiss , deltaP=0,
+        , alfx = 0, alfy = 0
+        , file=twiss_LEIRx   , CHROM ; !, save=leirx.tw;                        
+
+  setplot, font=4;
+  plot  , haxis=s,vaxis1=betx,bety,vaxis2=dx, range=#s/mid2_
+        , colour=100; ! , table=leirx.tw;
+  plot  , haxis=s,vaxis1=betx,bety,vaxis2=dx, colour=100; ! , table=leirx.tw, noversion;
+
+  setplot, post=2; // 1: 'ps', 2 for 'eps' files
+  plot, haxis=s, vaxis1=betx, bety, vaxis2=dx, vmin=0,0,vmax=25,130, colour=100, file=beta_function_LEIR, noversion;
+  ibs; !, table=leirx.tw; table is not a valid keyword ???
+
+stop;
+      
+! twiss , deltap = -0.016:+0.016:0.002 ;
+! plot,table=summ,haxis=deltap,vaxis=q1,vmax=6.0,vmin=6.4;
+! write, table=summ,file=sumdp_14_b.txt;
+
+!Use, period=LEIR;
+!twiss;
+!ibs,file;
+!IBS  , file; ! TABLE=LEIRx.tw;
+stop;
+ 
+   CELL ;
+   ! VARY, disp,     STEP=1.0;
+     VARY, QF1[K1],  STEP=0.1;
+     VARY, QD1[K1],  STEP=0.1;
+     VARY, QF21[K1], STEP=0.1;
+     VARY, QD2[K1],  STEP=0.1;
+     VARY, QF22[K1], STEP=0.1;
+     WEIGHT, BETX=100., BETY=100., DX=100.;
+   ! CONSTRAINT, RANGE=#S, DX=disp, BETX=disp*disp/(6.*6.);
+     CONSTRAINT, RANGE=#E, BETX=5., BETY=5., DX= 0.0;
+     WEIGHT, MUX=1000., MUY=1000.;
+     CONSTRAINT, RANGE=#E, MUX=1.75/4., MUY=2.65/4.;
+   ! WEIGHT, BETX=10.;
+   ! CONSTRAINT, RANGE=DS1[1], BETY<10.;
+   ! WEIGHT, BETX=.10, BETY=.10;
+   ! CONSTRAINT, RANGE=QUART1[1], BETX=0.0, BETY=0.0;
+     LMDIF,   CALLS=3000;
+   ENDMATCH;
+
+   select, flag=twiss,clear;
+   select, flag=twiss,column=name,s,betx,bety,alfx,alfy,dx,dpx;
+
+stop;

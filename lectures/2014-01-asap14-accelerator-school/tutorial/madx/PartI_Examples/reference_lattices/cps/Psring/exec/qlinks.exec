@@ -1,0 +1,58 @@
+/* List LINKS with DISK vdev                        T. Risselada / PS  */
+/* This exec calls QLINK.. XEDIT                                       */
+/* To be called by F EXEC                                              */
+/* ------------------------------------------------------------------- */
+signal on novalue
+address command
+ 
+if 'QDISK'('F','ACCESSED') = 0 then file = 'QLINKS LIST A0'
+else file = 'QLINKS LIST F0'
+if 'FEXIST'('QLINKS LIST A') then 'ERASE QLINKS LIST A'
+if 'FEXIST'('QLINKS LIST F') then 'ERASE QLINKS LIST F'
+ 
+arg vdev userid
+ 
+ 
+'QUERY LINKS'  vdev '(STACK'
+if rc = 0 then nlines = QUEUED()
+else exit
+ 
+iline = 0
+do iline = 1 to nlines
+    pull line
+    'EXECIO 1 DISKW' file iline '(STRING' line
+end
+'DROPBUF'
+ 
+/* 4 entries of 19 char on each line */
+leng = length(line)  + 3
+lenn = length(line)  - 16
+number = leng / 19 + 4 * nlines - 4
+parse var number number '.' .
+line = 'The number of links with the' userid 'disk is' number
+'EXECIO 1 DISKW' file '(STRING' copies('-',74)
+'EXECIO 1 DISKW' file '(FINIS STRING' line
+ 
+push 'CURSOR FILE' nlines lenn
+push 'DO 1'
+push 'UP 19'
+push 'BOT'
+push 'SOF'
+push 'HIG'
+line1 = ,
+'**  1 = Whois    2 = Refresh    3 = Exit    4 = Tab    11 = Link  ****'
+push 'SET RESERVED +1' 'nohigh **'line1
+push 'SET RESERVED +2' 'nohigh' copies('-',74)
+push 'SET PF1  QLINKA'
+push 'SET PF2  QUIT 2'
+push 'SET PF9  QLINKC'
+push 'SET PF10 QLINKD LE'
+push 'SET PF11 QLINKD'
+push 'SET PF12 QLINKD RI'
+push 'SET TABS 1 20 39 58'
+push 'SET TOFEOF OFF'
+'XEDIT' file
+ 
+/* refresh LINKS list by recursively calling QLINKS */
+if  rc = 2 then 'EXEC QLINKS' vdev userid
+exit

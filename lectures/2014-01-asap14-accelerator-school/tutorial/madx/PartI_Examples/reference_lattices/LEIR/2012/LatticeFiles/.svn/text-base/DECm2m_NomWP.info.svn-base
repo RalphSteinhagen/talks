@@ -1,0 +1,38 @@
+Disperion -2m at Cooler - Nominal Working Point
+
+  TuneHnom  =  1.8200;
+  TuneVnom  =  2.7200;
+  DisECnom  = -2.0000;
+  BetHECnom =  5.0000;
+  BetVECnom =  5.0000;
+
+  dTune     =   .0200;
+  dTunep    =   .2000;
+  dDisEC    =   .2000;
+  dBetEC    =   .2000;
+  MsFit     =   .0879;
+  kEddy1    =  -.0120;
+  kEddy2    =  -.0240;
+
+  dLSext    =   .0050;
+  dLBmp     =   .0000;
+  dLDip     =   .0000;
+  dLSol     =   .0000;
+  dLSkew    =   .0050;
+  KickEC    =   .0000;
+
+ MsolC/Msol = -5.03607
+ IsolC/Isol =  3.75145
+
+
+Injection Bumper (kicks in mrad) :
+
+        for x'= 0 
+  par       x = 40 mm   dpar/dx     dpar/dx'
+  DFH42      5.0073      .12518     -.99185
+  DFH11      4.2416      .10604     1.07255
+  DFH12      4.2416      .10604      .99185
+  DFH21      5.0073      .10604      .99185
+
+
+

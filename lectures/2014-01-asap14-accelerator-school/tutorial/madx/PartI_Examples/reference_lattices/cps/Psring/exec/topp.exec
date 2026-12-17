@@ -1,0 +1,37 @@
+/* file transfer from IBM/VM to NORD        T. Risselada / PS       */
+/*                                                                  */
+/* command syntax 'TOPP fn ft fm (nordname'                         */
+/* ---------------------------------------------------------------- */
+ 
+/* personal defaults */
+/* ----------------- */
+user = '(VOLATILE)'
+ext  = 'SYMB'
+ 
+parse upper arg name type mode '(' nordname option
+if name = '' then say 'no input filename specified'
+if name = '' then exit
+ 
+/* construct parameter list to call ND EXEC */
+/* ---------------------------------------- */
+ 
+if nordname = '' then do                            /* my defaults */
+    if type   = 'FORTRAN' then ext  = 'FTN'
+    else                       ext  = 'SYMB'
+    nordname  = user''name':'ext
+end
+ 
+say 'file transfer to NORD';say
+pars = 'SA' nordname name type mode
+say 'VM   name =' name type mode
+say 'NORD name =' nordname
+ 
+say;say "type 'Y' to transfer the file or RETURN to cancel  ===>"
+pull yn; if yn ^= 'Y' then exit
+'DROPBUF'
+ 
+/* execute ND (on PSRING) */
+/* ---------------------- */
+'EXEC ND' pars
+'CLRSCRN'
+exit

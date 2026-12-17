@@ -1,0 +1,95 @@
+/* analyse semgrid profiles                               T. Risselada */
+/* reads TWISS parameters from MAD printout (3)                        */
+/* ------------------------------------------------------------------- */
+signal on novalue
+address command
+ 
+skip = 0
+line = ''
+if 'QDISK'('F','ACCESSED') = 0  then 'EXEC GIME 5 F'
+madf = 'SEMGRID SEMGFILE E'
+semf = 'SEMGRID DATFILE  F'
+ 
+'EXECIO 1 DISKR JOBID BATCH A0 1'
+if rc = 0 then pull line
+if line = '' then line = '   000'
+numb=substr(line,4,3)
+if numb = '000' then say 'line = ' line
+ 
+arg fileid
+'EXECIO 1 DISKR' fileid '(FINIS'
+if rc = 0 then pull line
+parse var line fn .
+ 
+if 'FEXIST'(fn 'SEMGFILE *') then do
+    madf = fn 'SEMGFILE *'
+    job  = ''
+end
+else do
+    say 'type job number of MAD run and sequence number of orbit in run'
+    say '(last run number =' numb ')';say
+    say '(RETURN =' madf ',                       E = exit) ==========>'
+    pull job skip rest
+end
+ 
+if job = ''  then job = 'NOCOPY'
+if job = 'L' then job = numb
+if job = 'E' then exit
+if job = 'M' then job = ''
+if skip ^= '' then do
+    say 'orbit number' skip 'of file MAD'job
+    if skip > 1 then skip = skip - 1
+    else skip = ''
+end
+ 
+if job ^= 'NOCOPY' then do
+    'COPYFILE MAD'job 'OUTPUT *' madf '(REPLACE RECFM  F LRECL  133'
+ 
+    if skip ^= '' then do i = 1 to skip
+        'SET CMSTYPE HT'
+        push 'FILE'
+        push 'DELETE'
+        push 'DELETE /TOTAL/'
+        'XEDIT' madf
+        'SET CMSTYPE RT'
+    end
+end
+ 
+/*!NEWPAGE*/
+ 
+pf =  0
+ls =  6
+cs = 20
+ 
+do forever
+    push 'CURSOR SCREEN' ls cs
+    push 'SET PF3  TRPF 3'
+    push 'SET PF10 TRPF 10'
+    push 'SET TABS 12 22 32 42 52 62 72'
+    line ='           3 = Quit               10 = Calculate            '
+    push 'SET RESERVED -1 nohigh *****' line '*****'
+    push 'SET CURLINE ON   2'
+    'XEDIT' fileid
+    if queued() > 0 then pull pf . ls cs .
+    if pf = 3 then exit
+ 
+    say 'MAD file' madf 'will be used'
+    'COPYFILE' fileid semf '(REPLACE RECFM F LRECL 80'
+    'FI 1  DISK' semf
+    'FI 2  DISK SEMGRID OUTPUT F'
+    'FI 3  DISK' madf '(RECFM F LRECL 131'   /*133'*/
+    'FI 6  TERMINAL'
+    'FI 7  DISK SEMGRID TAPE7 F'
+    'EXEC  CERNLIB'
+    'GLOBAL LOADLIB VSF2LOAD'
+    'SEMGRIDX'
+ 
+    push 'DO1'
+    push 'TOP'
+    push 'SOF'
+    push 'SET PF4 EXEC PAGE SEMGRID OUTPUT F (NOPAGE'
+    push 'SET PF5 LOCATE /vertical/'
+    'XEDIT SEMGRID OUTPUT F'
+end
+ 
+exit

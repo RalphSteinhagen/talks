@@ -1,0 +1,38 @@
+Lattice with a low working point
+
+  TuneHnom  =  1.6400;
+  TuneVnom  =  2.5700;
+  DisECnom  =   .0000;
+  BetHECnom =  5.0000;
+  BetVECnom =  5.0000;
+
+  dTune     =   .0200;
+  dTunep    =   .2000;
+  dDisEC    =   .2000;
+  dBetEC    =   .2000;
+  MsFit     =   .0879;
+  kEddy1    =  -.0120;
+  kEddy2    =  -.0240;
+
+  dLSext    =   .0050;
+  dLBmp     =   .0000;
+  dLDip     =   .0000;
+  dLSol     =   .0000;
+  dLSkew    =   .0050;
+  KickEC    =   .0000;
+
+ MsolC/Msol = -4.94979
+ IsolC/Isol =  3.68718
+
+
+Injection Bumper (kicks in mrad) :
+
+        for x'= 0 
+  par       x = 40 mm   dpar/dx     dpar/dx'
+  DFH42      4.9350      .12337     -.98476
+  DFH11      5.0867      .12717      .94846
+  DFH12      5.0867      .12717      .98476
+  DFH21      4.9350      .12717      .98476
+
+
+

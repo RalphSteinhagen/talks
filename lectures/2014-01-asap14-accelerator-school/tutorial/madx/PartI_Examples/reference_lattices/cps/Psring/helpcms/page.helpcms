@@ -1,0 +1,112 @@
+PAGE                                                    T. Risselada / PS
+-------------------------------------------------------------------------
+ 
+The PAGE  program sends  a text  to one  of the  printers which  you have
+selected (see  below how to  select your default printers).   Printing on
+3812 printers is done on horizontal paper (if text width > 80 characters)
+or on vertical paper (if width  < 81 characters).  Some simple formatting
+is done to center the text on vertical paper (see below).
+ 
+Printing is activated by typing "PAGE" in front of a file in FILELIST, or
+by typing "PAGE"  on the command line  while you are editing  a file with
+XEDIT.  In these cases the entire file will be printed.  In XEDIT you may
+equally use the command  PAGE n (where n = 1, 2, 3  etc.), if you want to
+print only n lines starting from the current line.
+ 
+The program  then creates the necessary  files and displays a  menu.  The
+printer and the number of copies may be selected as follows:
+ 
+ 
+you want to PRINT 1 copy:
+-------------------------
+- press PFK4 to print 1 copy on your XPRINT default printer
+- press PFK5 to print 1 copy on your PR3812 default printer.
+ 
+ 
+you want to PRINT more than 1 copies:
+-------------------------------------
+- type <XP n> to print n copies on your XPRINT default printer
+- type <38 n> to print n copies on your PR3812 default printer.
+ 
+ 
+you want to APPEND one text to another:
+---------------------------------------
+- type  A and run  PAGE  on a  second file. The second file will then be
+  appended to the first one in the printed output.
+ 
+ 
+ 
+YOU WANT TO SET (OR CHANGE) YOUR PRINTER DEFAULTS
+-------------------------------------------------
+DEFAULTS SET XPRINT (DEST PS2700 to use PS   printer at PS RIOS
+DEFAULTS SET PR3812 (PRTR=PS3812 to use 3812 printer at PS RIOS
+DEFAULTS SET PR3812 (PRTR=PR18A  to use 3812 printer in building 18
+ 
+You may find  your present defaults, as  well as the status  of your 3812
+print  jobs and  some other  general information,  by typing  the command
+"BONSOIR" and making your choice from a menu.
+ 
+ 
+DEFAULTS FOR PAGE
+-----------------
+By default PAGE prints texts wider than 80 characters on horizontal paper
+assuming that the  text contains already carriage control.   In all other
+cases printing is done on  vertical paper and printing control characters
+are added  by PAGE.
+ 
+By default the text is centered on the paper by inserting 7 blanks, which
+ensures  correct centering  of a  73 characters  wide text  (like a  text
+written with  XEDIT, for example this  HELP file).  This keeps  the total
+width of the file to be printed below 90 characters, which is the maximum
+when printing on vertical paper.
+ 
+The  number of  blanks, the  terminal display  mode (ON  / OFF),  and the
+header mode (ON / OFF / NODATE) may be modified by typing (while in CMS):
+ 
+           DEFAULTS SET PAGE
+ 
+and answering the questions. Type
+ 
+           DEFAULTS LIST PAGE
+ 
+to list your present default settings.
+ 
+Display  mode OFF  will  disable the  formatting: the  text  will not  be
+displayed and will be printed unchanged, without carriage control.
+ 
+ 
+MISE-EN-PAGES
+-------------
+A  NEW PAGE  may be  requested anywhere  in the  text (but  remember: the
+maximum number of  lines per page varies between 59  and 62, depending on
+the type of printer) by typing
+ 
+           NP
+ 
+in the prefix  area while editing the text.  According  to the filetype a
+line containing  !PAGE or !NEWPAGE  will be  inserted in the  text, which
+will  request a  new page  in  the printer  output.  In  files with  type
+FORTRAN,  EXEC, MAD  or MADSAVE  these commands  are preceded  by comment
+markers, so they will not interfere with the program execution.
+ 
+The complete list of commands recognised by PAGE is:
+ 
+!BLANKnn       : redefines number of blanks at beginning of lines (nn<30)
+!NEWPAGE<text> : newpage, header with <text> and page number
+!PAGE          : newpage, page numbers only
+!SKIP          : suspends printing until !PRINT is encountered
+!PRINT         : resumes  printing
+!STOP          : terminates program
+ 
+PAGE generates 4 files,  on your F disk if you have one,  or else on your
+A disk:
+ 
+PAGE PRINT     :  temporary file containing the formatted text  (erased)
+PAGE LINES     :  counts the number of lines on each page
+PAGE INDEX     :  lists page numbers and headers
+PAGE PRINTLOG  :  list of jobs sent to printer with date, time etc.
+ 
+These files may be erased whenever you like.
+ 
+                              Thys Risselada  3309
+ 

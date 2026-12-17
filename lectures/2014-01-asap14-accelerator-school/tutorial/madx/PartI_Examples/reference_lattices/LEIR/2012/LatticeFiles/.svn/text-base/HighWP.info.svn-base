@@ -1,0 +1,25 @@
+Lattice with a high wirking point close to coupling
+
+  TuneHnom  =  1.8500;
+  TuneVnom  =  2.8300;
+  DisECnom  =   .0000;
+  BetHECnom =  5.0000;
+  BetVECnom =  5.0000;
+
+  dTune     =   .0200;
+  dTunep    =   .2000;
+  dDisEC    =   .2000;
+  dBetEC    =   .2000;
+  MsFit     =   .0879;
+  kEddy1    =  -.0120;
+  kEddy2    =  -.0240;
+
+  dLSext    =   .0050;
+  dLBmp     =   .0000;
+  dLDip     =   .0000;
+  dLSol     =   .0000;
+  dLSkew    =   .0050;
+  KickEC    =   .0000;
+
+ MsolC/Msol = -5.03852
+ IsolC/Isol =  3.75328

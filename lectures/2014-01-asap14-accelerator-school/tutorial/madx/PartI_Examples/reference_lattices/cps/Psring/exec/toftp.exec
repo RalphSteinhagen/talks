@@ -1,0 +1,40 @@
+/* Send files to workstations                            T. Risselada  */
+/* uses MYFTP exec                                                     */
+/* ------------------------------------------------------------------- */
+ 
+parse arg fn ft fm remotname . '(' nick
+ 
+if strip(nick) = '' then exit
+ 
+/* get HOST parameters from NAMES file */
+'NAMEFIND :NICK' nick '(STACK FILE MYF FILE GROUPF'
+if rc ^= 0 then do
+    say 'TOFTP EXEC: nickname' nick 'is undefined    (file MYF NAMES)'
+    'SLEEP 4 SEC'
+    'CLRSCRN'
+    exit '-4'
+end
+ 
+ 
+do i= 1 to queued()
+    parse pull name value
+    if name = ':userid' then hostpars = strip(value)
+end
+'DROPBUF'
+ 
+parse var hostpars '(' host user pass diry
+ 
+if strip(remotname) = '' then remotname = fn'.'ft
+ 
+if strip(pass) = 'getpass' then do
+    'EXECIO 1 DISKR MYPASS NAMES (FINIS'
+    if rc = 0 then parse pull pass
+    else pass = '?'
+end
+ 
+remotname = lower(remotname)
+localname = strip(fn)'.'strip(ft)'.'strip(fm)
+'EXEC ACTITEST EXEC MYFTP PUT' remotname localname '('host user pass diry
+ 
+'DROPBUF'
+exit

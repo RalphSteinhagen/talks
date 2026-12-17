@@ -1,0 +1,7 @@
+/* list files required to compile a FORTRAN program       T. Risselada */
+/* to be called by RUNEX on MODULE or TEXT files                       */
+/* ------------------------------------------------------------------- */
+arg name .
+parse var name name 'X'
+'EXEC FILELIST' name'* * *'
+exit

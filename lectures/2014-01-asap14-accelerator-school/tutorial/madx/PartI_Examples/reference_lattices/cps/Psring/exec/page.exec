@@ -1,0 +1,427 @@
+/*---------------------------------------------------------------------*/
+/* EXEC to run PAGE program                        T.Risselada / PS    */
+/* prepares layout of text file fn ft fm for printing                  */
+/* inserts blanks at beginning of lines and adds NEWPAGEs              */
+/*                                                                     */
+/* defaults in GLOBALV variable PAGE:  page\blanks\head                */
+/*                                                                     */
+/*             page   = ON             formatting, BROWSE display      */
+/*                    = OFF            no formatting, no display       */
+/*                                     (default: ON)                   */
+/*                                                                     */
+/*             blanks = 0, 1, ... 30   nr of inserted blanks           */
+/*                                     (default: 7 blanks)             */
+/*                                                                     */
+/*             head   = ON/OFF/NODATE  page header (default OFF)       */
+ 
+/* remember:                                                           */
+/* DEFAULTS SET XPRINT (DEST PS pour avoir PS comme default-printer    */
+/* DEFAULTS SET XPRINT (PRINTER PS3812 pour avoir le 3812 du bat 6     */
+/* DEFAULTS SET XPRINT (PRINTER PR18A  pour avoir le 3812 du bat 18    */
+/*                                                                     */
+/* alternatively:                                                      */
+/* DEFAULTS SET PR3812 (PRTR=PR18A  pour avoir le 3812 du bat 18       */
+/*                                                                     */
+/* DIRM DIST XC                 pour avoir PS comme distribution       */
+/*---------------------------------------------------------------------*/
+/*DEFAULTS_SUPPORTED*//*-----------------------------------------------*/
+signal on novalue
+address command
+ 
+program = 'PAGE EXEC  -  version 22.01.1991'
+outfile = 'PAGE PRINT'
+logfile = 'PAGE PRINTLOG'
+ 
+ 
+arg fn ft fm  '(' opt
+opt = strip(opt)
+opt = substr(opt,1,4)
+ 
+ 
+ 
+/* allow PAGE Set and PAGE Query, short for PAGE(SET and PAGE(LIST     */
+if substr(fn,1,1) = 'Q' & ft = '' then opt = 'LIST'
+if substr(fn,1,1) = 'S' & ft = '' then opt = 'SET'
+if fn = 'ON'            & fm = '' then opt = 'SET'        /* temporary */
+if fn = 'OFF'           & fm = '' then opt = 'SET'        /* temporary */
+ 
+/*!NEWPAGE*/
+ 
+/* ------------------------------------------------------------------- */
+/* get defaults from LASTING GLOBALV                                   */
+/* ------------------------------------------------------------------- */
+ 
+'GLOBALV SELECT *EXEC GET PAGE'
+parse var page page"\"blank"\"head                    /* page = ON/OFF */
+blank = strip(blank)
+head  = strip(head)
+if page  = 'SCAN'   then page  = 'ON'          /* default is BROWSE    */
+if page  = 'BROWSE' then page  = 'ON'          /* default is BROWSE    */
+if page  = ''       then page  = 'ON'          /* default is BROWSE    */
+if blank = ''       then blank = ' 7'          /* default is 7 blanks  */
+if head  = ''       then head  = 'OFF'         /* default is no header */
+ 
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* PAGE QUERY or DEFAULTS LIST PAGE: opt = 'LIST'                      */
+/* list defaults                                                       */
+/* ------------------------------------------------------------------- */
+ 
+if opt = 'LIST' then do
+    say 'Your defaults for PAGE are:'
+    say '    formatting  :' page
+    say '    nr of blanks:' blank
+    say '    page header :' head
+    say
+    exit
+end
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* PAGE SET or DEFAULTS SET PAGE: opt = 'SET'                          */
+/* set defaults                                                        */
+/* ------------------------------------------------------------------- */
+ 
+if opt = 'SET' then do
+    'CLRSCRN'
+    say;'EXEC PAGE (LIST'
+    say 'Enter new defaults (or press RETURN to leave unchanged):';say
+    say '    type formatting mode (ON / OFF):';pull page1
+    say '    type number of blanks (1 < n < 30):';pull blank1
+    say '    type header mode (ON / OFF / NODATE):';pull head1
+    if page1  ^= '' then page  = page1
+    if blank1 ^= '' then blank = blank1
+    if head1  ^= '' then head  = head1
+    'GLOBALV SELECT *EXEC SETPL PAGE' page'\'blank'\'head
+    say;'EXEC PAGE (LIST'
+    exit
+end
+ 
+if page = 'ON' then page = 'BROWSE'
+/*!NEWPAGE*/
+ 
+/* ------------------------------------------------------------------- */
+/*                                                                     */
+/* check feasability of PAGEing the file: lines should be < 81 chars   */
+/* files wider than 80 chars are assumed to have carriage control      */
+/*                                                                     */
+/* ------------------------------------------------------------------- */
+ 
+if page = 'OFF' then pagex = ''
+else pagex = 'PAGE'
+ 
+cc = 'NOCC'
+length = 'QFILE'(fn ft fm ,'LRECL')
+if length > 170 then do
+    say 'lines too long'
+    exit
+end
+if fn = 'ORBCOR' & ft = 'OUTPUT' then length = 81
+ 
+if length >  80 then do
+    say 'File is wider than 80 characters:  no formatting applied';say
+'CP SLEEP 3 SEC'
+    pagex = ''
+    /* output file: cc assumed */
+    cc = 'CC'
+end
+ 
+if opt = 'NOPA' then do                /* called from RUNMAD exec */
+/*  pagex = ''       */
+    page  = 'OFF'
+    cc    = 'CC'
+end
+ 
+if 'QDISK'('F','ACCESSED') = 0  then diskf = 'A0'
+else diskf = 'F0'
+if 'FEXIST'(logfile 'A') & diskf = 'F0' then logfile = logfile 'A0'
+else logfile = logfile diskf
+outfile = outfile diskf
+ 
+/* previously formatted text */
+if fn = '' then do
+    fn = 'OLD'
+    ft = 'PRINT'
+    fm = diskf
+end
+ 
+if fn = 'PAGE'   & ft = 'PRINT'  then do
+   cc = 'CC'
+   pagex= ''
+end
+ 
+if fn = 'OLD'   & ft = 'PRINT'  then do
+   cc = 'CC'
+   pagex= ''
+end
+ 
+datee = DATE()
+datee = right(datee,11,' ')
+ 
+/*!NEWPAGE*/
+ 
+/* ------------------------------------------------------------------- */
+/*                                                                     */
+/* execute PAGEX module to format the file                             */
+/*                                                                     */
+/* ------------------------------------------------------------------- */
+if head = 'NODATE' then do
+    datee = '           '
+    head = 'OFF'
+end
+ 
+if pagex = 'PAGE' then do
+    say 'PAGE is formatting file' fn ft fm','
+    say 'inserting' blank 'blanks at beginning of each line'
+    if length(blank) = 1 then blank = ' 'blank
+    if blank = '30' then blank = 'S '
+    cc = 'CC'
+    line = '!BLANK'blank
+    'EXECIO 1 DISKW PAGE XINPUT' diskf '(STRING' line
+ 
+    /* decide if the page header default should be overridden */
+    if ft = 'EXEC'     then head = 'ON'
+    if ft = 'XEDIT'    then head = 'ON'
+    if ft = 'FORTRAN'  then head = 'ON'
+    if ft = 'MAD'      then head = 'ON'
+    if ft = 'MADSAVE'  then head = 'ON'
+ 
+    if ft = 'NOTE'     then head = 'OFF'
+    if ft = 'MEMO'     then head = 'OFF'
+    if ft = 'REPORT'   then head = 'OFF'
+ 
+    if head = 'OFF' then line = copies(' ',61) datee
+    else line = '!NEWPAGEfile' fn ft fm '          ' datee
+    'EXECIO 1 DISKW PAGE XINPUT' diskf '(FINIS STRING' line
+ 
+    'COPYFILE' fn ft fm 'PAGE XINPUT' diskf '(APPEND'
+    /* change to fixed format */
+    'COPYFILE PAGE XINPUT' diskf 'PAGE INPUT' diskf '(RECFM F LRECL 80'
+    'ERASE PAGE XINPUT' diskf
+ 
+    'FI 3 DISK PAGE INDEX' diskf
+    'FI 4 DISK PAGE LINES' diskf
+    'FI 5 DISK PAGE INPUT' diskf
+    'FI 6 DISK PAGE OUTPUT' diskf
+    'GLOBAL LOADLIB VSF2LOAD'
+    'PAGEX'
+     'FI * CLEAR'
+end
+else do
+    say 'PAGE exec: print file' fn ft fm
+    say 'no formatting'
+    'COPYFILE' fn ft fm 'PAGE OUTPUT' diskf
+end
+ 
+ 
+if fn = 'PAGE'   & ft = 'PRINT'  then say 'no copy'
+else  'COPYFILE PAGE OUTPUT' diskf outfile '(APPEND'
+ 
+/* minimize LRECL (??) to decide about the width of the printed text */
+/* convert illegal characters to something more reasonable           */
+push 'FILE'
+push 'CHANGE /{/(/ * *'
+push 'CHANGE /}/)/ * *'
+'XEDIT' outfile
+'DROPBUF'
+ 
+/*!NEWPAGE*/
+ 
+/* ------------------------------------------------------------------- */
+/* display on terminal                                                 */
+/* ------------------------------------------------------------------- */
+ 
+if page = 'OFF'   then say 'no display'
+else do
+    push 'RI 1'
+    'EXEC' page outfile
+end
+ 
+ 
+/* ------------------------------------------------------------------- */
+/*                                                                     */
+/* get defaults printer names and determine HOR/VERT                   */
+/*                                                                     */
+/* ------------------------------------------------------------------- */
+ 
+length = 'QFILE'(outfile,'LRECL')
+if length > 87 then plane = 'horizontal'
+else                plane = 'vertical  '
+ 
+/* get XPRINT default printer (default is PS) */
+'GLOBALV SELECT *EXEC GET XPRINT1'
+parse var xprint1  ."\"pr0"\".
+pr0 = strip(pr0)
+parse var pr0 . ':' pr1
+if pr1 = '' then pr = pr0
+else pr = strip(pr1)
+pr = substr(pr,1,7)
+if pr = '' then pr = 'PS2700'
+ 
+/* get default 3812 printer (default is PR18A) */
+pr3 = ''
+'GLOBALV SELECT *EXEC GET PR3812'
+parse var pr3812  "\"pr3"\"blabla
+pr3 = strip(pr3)
+if pr3 = ''        then pr3 = 'PR18A'   /* general default */
+ 
+/* get corresponding building nr from P3812 NAMES */
+bldg = ''
+'NAMEFIND :NICK'  pr3  '(STACK FILE P3812'
+if rc = 0 then do
+    n = queued()
+    do i= 1 to n
+        pull line
+        parse var line x y
+        if x= ':LOCAT'  then bldg = strip(y)
+    end
+end
+'DROPBUF'
+ 
+if substr(bldg,1,1) = 'B' then bldg = substr(bldg,2,7)
+if bldg ^= '' then bldg = 'in building' substr(bldg,1,6)
+else bldg = pr3
+ 
+/*!NEWPAGE*/
+ 
+/* ------------------------------------------------------------------- */
+/*                                                                     */
+/* display menu                                                        */
+/*                                                                     */
+/* ------------------------------------------------------------------- */
+ 
+/* define PFK settings */
+pop  = 'CPUSH'('PFK')
+'CP SET PF1  IMMED HELP'
+'CP SET PF4  IMMED XP'
+'CP SET PF5  IMMED 3812'
+'CP SET PF3  IMMED N'
+ 
+ 
+help = 'YES'
+do while help = 'YES'
+    'EXEC MYHEAD' program '( T. Risselada'
+    say "Do you want to print file" fn ft fm "?";say
+    if plane = 'horizontal' & opt ^= 'NOPA' then
+    say copies(' ',10) '(be careful:  ',
+    'the file must have control characters in col. 1)'
+    else say
+    say;say "Press:";say
+    say '    PFK4  : to print on' pr 'printer      ',
+    '(your XPRINT default printer)'
+    say;say '    PFK5  : to print on 3812 printer' bldg '('plane 'paper)'
+    say;say;say '    PFK1  : to get HELP';say
+    say 'or  PFK3  : to exit' copies(' ',27) '=========================>'
+ 
+    pull yn cop              /* .. n means n copies on default printer */
+    yn = substr(yn,1,1)
+    if yn = 'H' then 'HELP PAGE'
+    else help = ''
+end /* while help = 'YES' */
+ 
+pop = 'CPOP'('PFK')
+ 
+if cop = '' then cop = '1'
+else do
+    /* ask for confirmation */
+   'CLRSCRN'
+   say;
+   say 'are you sure you want to print' cop,
+   'copies of file' fn ft fm '?'
+   say;say 'type "Y" or "N"    (RETURN = no)  ==============>'
+   pull yncop;if yncop ^= 'Y' then do
+      if 'FEXIST'('PAGE INPUT'  diskf) then 'ERASE PAGE INPUT'  diskf
+      if 'FEXIST'('PAGE OUTPUT' diskf) then 'ERASE PAGE OUTPUT' diskf
+      exit
+   end
+end
+ 
+/*!NEWPAGE*/
+ 
+if yn^= 'A' then do
+action = ''
+ 
+/* ------------------------------------------------------------------- */
+/* XPRINT default printer                                              */
+/* ------------------------------------------------------------------- */
+ 
+    if yn = 'X' then do                            /* new page at end */
+        'EXECIO 1 DISKW PAGE XINPUT' diskf '(FINIS STRING 1'
+        'COPYFILE PAGE XINPUT' diskf outfile '(APPEND'
+        'ERASE PAGE XINPUT' diskf
+        if pr = '18-PSPA' then
+             action = 'XPRINT' outfile '(' cc 'xmit( form(psf -l65) )'
+        else action = 'XPRINT' outfile '(COPIES' cop cc
+    end
+        /* print on LaserWriter of RF Secretary in Portrait Format */
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* 3812 default printer                                                */
+/* ------------------------------------------------------------------- */
+    /*  find out which plane is required */
+    if yn = '3' then do
+        if plane = 'horizontal' then yn = 'H'
+        else yn = 'V'
+    end
+ 
+    if yn = 'H' then                     /* 60 lines of 150 characters */
+    action = 'PR3812' outfile '(PRTR=' pr3 'CC=Y FORMS=L1C COPIES' cop
+ 
+    if yn = 'V' then
+    action = 'PR3812' outfile '(PRTR=' pr3 'CC=Y FORMS=P1CDEF COPIES' cop
+ 
+/*!NEWPAGE*/
+ 
+/* ------------------------------------------------------------------- */
+/* send text to printer                                                */
+/* ------------------------------------------------------------------- */
+ 
+    if yn = 'H' | yn = 'V' | yn = 'X' then do
+        'CLRSCRN';say 'just a second, please'
+ 
+        'EXEC ACTITEST EXEC' action
+ 
+/* ------------------------------------------------------------------- */
+/* log in PAGE PRINTLOG                                                */
+/* ------------------------------------------------------------------- */
+ 
+ 
+        head0 = ' '
+        head1 = "PAGE exec  -  log of printed jobs",
+        " -  (erase whenever you want)"
+        head2 = 'printer dd:mmm:year hh:mm:ss'
+        head2 = head2 'hor/vert   name     type     mode     copies'
+ 
+        if yn = 'X' then pr3 = pr
+        log1 = substr(pr3,1,7) datee TIME() plane
+        log2 = substr(fn,1,8) substr(ft,1,8) substr(fm,1,8)
+        'EXECIO 1 DISKW' logfile '1 (      STRING' head1
+        'EXECIO 1 DISKW' logfile '  (      STRING' head0
+        'EXECIO 1 DISKW' logfile '  (FINIS STRING' head2
+        'EXECIO 1 DISKW' logfile '  (FINIS STRING' log1 log2 cop
+    end
+ 
+    if 'FEXIST'('OLD PRINT'  diskf) then 'ERASE OLD PRINT'  diskf
+    'RENAME' outfile 'OLD PRINT' diskf      /* A: append mode */
+end
+ 
+ 
+ 
+ 
+if 'FEXIST'('PAGE INPUT'  diskf) then 'ERASE PAGE INPUT'  diskf
+if 'FEXIST'('PAGE OUTPUT' diskf) then 'ERASE PAGE OUTPUT' diskf
+ 
+if fn = 'OLD' & ft = 'PRINT' then say 'End PAGE Exec'
+else 'CLRSCRN'
+'DROPBUF'
+exit
+END

@@ -1,0 +1,24 @@
+/* Interface with WHO exec                               T. Risselada  */
+/* Calling syntax: WHOIS surname [firstname]                           */
+/* asterisks may be used for surname / firstname                       */
+/* ------------------------------------------------------------------- */
+ 
+arg name1 name2 '(' option
+name1 = strip(name1)
+name2 = strip(name2)
+ 
+if option = 'VMID' then action = 'WHO :VM' name1        /* VM username */
+ 
+else do                                       /* first name or surname */
+    action = 'WHO'
+    if name1 ^= ''  & name1 ^= '*' then action = action ':SU' name1
+    if name2 ^= ''  & name2 ^= '*' then action = action ':FI' name2
+    if name1 ^= '*' & name2 ^= '*' then action = action ':ALL'
+end
+ 
+'CLRSCRN'
+'EXEC ACTITEST EXEC' action
+if rc ^= 0 & option = '' then 'EXEC WHO' name1 name2
+ 
+'EXEC DROP O (QUIET'
+exit

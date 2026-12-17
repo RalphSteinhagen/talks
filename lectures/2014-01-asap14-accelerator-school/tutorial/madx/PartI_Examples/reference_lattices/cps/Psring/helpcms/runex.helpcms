@@ -1,0 +1,32 @@
+RUNEX exec                                                   T. Risselada
+-------------------------------------------------------------------------
+ 
+Permet de passer des programmes  comme MAD, POISSON, MAGNET etc utilisant
+la touche  PFK 10.  Pour l'utiliser  il suffit de positionner  le curseur
+devant  un  fichier avec  type  =  MAD (ou  MAGNET  ou  POISSON etc.)  et
+d'appuyer  sur la  touche PFK10.   Le fichier  qu'on selectionne  avec le
+curseur doit contenir les donnees du programme.
+ 
+ 
+Les programmes reconnus actuellement par RUNEX sont:
+ 
+ filetype     exec         description
+ -------------------------------------------------------------
+ 
+ AUT          RUNAUT       automesh
+ BBI          RUNBBI       bunched beam instabilities
+ MAD          RUNMAD       beam optics
+ MAGNET       RUNMAGNE     magnetic field computation
+ MAIL         RUNMAIL      suspended MAIL files
+ METAFILE     RUNMETAF     display / print metafile graphic plots
+ ORBCOR       RUNORBCO     closed orbit correction
+ POISSON      RUNPOISS     magnetic field computation
+ TEX          RUNTEX       text processing
+ TOPDRAW      RUNTOPDR     draw graphic plots
+ 
+ NOTEBOOK     MAILBOOK     read received mail
+ SCRIPT       XSCRIPT      text processing
+ SGML         SGML         text processing
+ MEMO         SG           texts with french accents
+ 
+ 

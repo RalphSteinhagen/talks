@@ -1,0 +1,5 @@
+/* Last minute editing of MAD jobs to be submitted to CRAY             */
+/* Called by MAD8CRAY EXEC                                             */
+/* Make your own copy if necessary                        T. Risselada */
+/* ------------------------------------------------------------------- */
+exit

@@ -1,0 +1,146 @@
+/* Receive MAD output from batch (IBM, ParC, ... )        T. Risselada */
+/*                                                                     */
+/* Appends input to output and displays output file.                   */
+/* To be called with PFK10 (RUN) in RDRLIST                            */
+/* ------------------------------------------------------------------- */
+signal on novalue
+address command
+ 
+'CP SET MSG OFF'
+ 
+main = 'A'
+scra = 'F'
+if 'QDISK'(scra,'ACCESS','RW') = 0 then 'EXEC GIME 40 F'
+show = ''
+ 
+arg file rest
+ 
+crayflag   = ''
+pop  = 'CPUSH'('PFK')
+'CP SET PF3  IMMED N'
+'CP SET PF10 IMMED Y'
+say 'O.K. to receive MAD job? type Y/N (RETURN = no) ===>'
+pull yn
+pop  = 'CPOP'('PFK')
+if yn ^= 'Y' then call exit
+ 
+if file ^= '' & rest = '' then do
+    fileid = 'QSPOOL'(file,'FILEID')
+    parse var fileid job name
+end
+else call exit
+ 
+if substr(name,1,3) = 'MAD' then job = substr(name,4,4)
+else job  = strip(job)
+ 
+ 
+/*!NEWPAGE*/
+madout  = 'MAD OUTPUT A'
+'ERASE' madout
+ 
+/* scan RDRLIST */
+'Q RDR (STACK'
+nitems = queued() - 1
+ 
+do i= 1 to nitems
+    if i = 1 then pull item.i
+    pull item.i
+end
+ 
+do i= 1 to nitems
+    action = ''
+    parse var item.i user filenr rest
+    fileid = 'QSPOOL'(filenr,'FILEID')
+    parse var fileid type name rest
+ 
+    name = strip(name)
+    type = strip(type)
+ 
+    /* decide what to do: RECEIVE or DISCARD * HERE */
+    if type = job then do
+        newfile =  job name scra
+        if name = 'PRINT'    then newfile = madout
+        if name = 'ECHO'     then newfile = 'MAD MADECHO' scra
+        if name = 'ORBCOR'   then newfile = 'MAD ORBCOR'  scra
+        if name = 'ECHO'     then show = 'YES'
+ 
+        if newfile ^= '' then
+            action = 'RECEIVE' filenr newfile '(REPLACE'
+ 
+        say action
+        if action ^= '' then 'EXEC ACTITEST EXEC' action
+    end
+ 
+    if substr(name,1,3) = 'MAD' then do
+/*      if substr(type,1,1) = 'E' then 'EXEC DISCARD' filenr
+        if substr(type,1,1) = 'O' then 'EXEC DISCARD' filenr
+*/  end
+    if name = 'PARCLEAR' then 'EXEC DISCARD' filenr
+    if name = 'PARCRM'   then 'EXEC DISCARD' filenr
+ 
+    'CLRSCRN'
+end
+ 
+ 
+/* group files together and clean up */
+if 'FEXIST'(job 'SAVE' scra) then do
+    'COPYFILE' job 'SAVE' scra 'MAD  MADSAVE' main '(REPLACE'
+    'RENAME'   job 'SAVE' scra  job 'MADSAVE' scra
+end
+ 
+xedi = ''
+madjob = job 'SCRIPT' scra
+ 
+if 'FEXIST'(madjob) then do
+ 
+    /* search line 1 of input for XEDIT commands */
+    'EXECIO 1 DISKR' madjob 1 '(FINIS'
+    if rc = 0 then pull line
+    line = substr(line,5,75)
+    parse var line line '!' .
+    parse var line . 'XEDIT' xedi .
+ 
+    /* append INPUT to OUTPUT, inserting CC characters */
+    push '1-80 2'
+    'COPYFILE' madjob madout ,
+    '(APPEND NOPROMP SPECS FROM 1 FOR 1 FILL 1'
+ 
+    push '1-80 2'
+    'COPYFILE' madjob madout ,
+    '(APPEND NOPROMP SPECS FROM 2'
+ 
+/*  'ERASE' madjob */
+    'COPYFILE' madout job 'OUTPUT F'
+ 
+    if 'FEXIST'(job 'METAFILE F') then
+        'COPYFILE' job 'METAFILE F MAD = = (REPLACE'
+end
+ 
+'DROPBUF'
+'FILEDEF * CLEAR'
+if show = '' then call exit
+ 
+if 'FEXIST'(madout) then do
+    xedi = 'XCHANGE'(xedi,'_',' ')
+    if xedi ^= '' then push xedi        /* specified XEDIT command */
+    line1 = ' 1 = View ECHO file      4 = Print      5 = Next case  '
+        if 'FEXIST'('MAD METAFILE F') then do
+             push 'SET PF11 EXEC RUNMETAF MAD METAFILE F'
+             push 'SET RESERVED -2 nohigh' line1 '   11 = Plot MAD data'
+        end
+        else push 'SET RESERVED -2 nohigh               ' line1
+    push 'SET RESERVED -3 nohigh'
+    push 'SET PF1  XEDIT MAD MADECHO F'
+    push 'SET PF4  EXEC PAGE MAD OUTPUT A (NOPAGE'
+    push 'SET PF5  NEXTORB'
+    push 'SET CMDLINE BOT'
+    'XEDIT' madout
+end
+ 
+else 'XEDIT MAD MADECHO'
+call exit
+ 
+ 
+EXIT:
+'CP SET MSG ON'
+exit

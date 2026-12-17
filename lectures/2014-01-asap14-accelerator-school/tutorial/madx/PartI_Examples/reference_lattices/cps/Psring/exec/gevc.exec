@@ -1,0 +1,309 @@
+/* Convert GeV/c <====> GeV                               T. Risselada */
+/* and compute various beam parameters related to energy.              */
+/*                                                                     */
+/* Calling syntax:   GEVC value [units] [ (beam [ring [harmonic]]]     */
+/*                                                                     */
+/* default  units:   GeV/c                                             */
+/* other defaults in line 1 of GEVC TABLE                              */
+/*                                                                     */
+/* examples:         GEVC p_in_gev GEVC                                */
+/*                   GEVC p_in_mev MEVC (PROTON PSB                    */
+/*                   GEVC t_in_gev GEV  (ELECTRON                      */
+/*                   GEVC t_in_mev MEV                                 */
+/*                                                                     */
+/*                                                                     */
+/* Calls with units < > GeV/c are to be made by means of the EXECs     */
+/*                   MEV, MEVC, GEV:                                   */
+/*                                                                     */
+/* examples:         GEVC p_in_gev                                     */
+/*                   MEVC p_in_mev (PROTON PSB                         */
+/*                   GEV  t_in_gev (ELECTRON                           */
+/*                   MEV  t_in_mev                                     */
+/*                                                                     */
+/*                                                                     */
+/* Machine and particle data are kept in file 'GEVC TABLE'             */
+/* ------------------------------------------------------------------- */
+table   = 'GEVC TABLE'
+outfile = 'GEVC OUTPUT A1'
+clight  =  299792.458
+ 
+arg value option . '(' beam ring nharm .
+ 
+/* get name of calling EXEC */
+execname = 'XCALL'('FILEID')
+parse var execname caller .
+if strip(caller) = 'BGEV' then do /* called from BGEV exec */
+    lf = 17
+    cf = 27
+end
+else do
+    lf = 1
+    cf = 1
+end
+ 
+if value = '' then value = 0
+ 
+if value < 0  then do
+    'XEDIT' table
+    exit
+end
+ 
+/* link to MATHS disk */
+matm = ''
+'EXEC GIME MATHS 191 (STACK QUIET'
+pull matm .
+ 
+/*!NEWPAGE*/
+ 
+NEWBEAM:
+ 
+/* MeV, GeV or TeV ? */
+mult = 1.0
+unit = 'GeV'
+unic = 'GeV/c'
+ 
+if option = 'MEV' | option = 'MEVC' then do
+    mult = 1000.0
+    unit = 'MeV'
+    unic = 'MeV/c'
+end
+ 
+if option = 'TEV' | option = 'TEVC' then do
+    mult = 0.001
+    unit = 'TeV'
+    unic = 'TeV/c'
+end
+ 
+/* read default particle and machine from top of table */
+'EXECIO 1 DISKR GEVC TABLE *' 1
+if rc = 0 then pull . defbeam defring .
+ 
+ 
+/* read particle data from table */
+line  = 0
+found = 0
+nharm = strip(nharm)
+beam  = strip(beam)
+if beam = ''  then beam = strip(defbeam)
+nl = length(beam)
+ 
+do while found = 0
+    line = line + 1
+    'EXECIO 1 DISKR GEVC TABLE *' line
+    if rc = 0 then pull particle mass charge restp
+    else do
+        xx = 'DOCONS'('HOLD')
+        say 'no entry for particle' beam 'in file' table
+        'FINIS' table
+        exit
+    end
+    particle = substr(particle,1,8)
+    if beam  = substr(particle,1,nl) then found = 1
+end
+ 
+/*!NEWPAGE*/
+ 
+/* read machine data from table */
+found = 0
+ring  = strip(ring)
+if ring = ''  then ring = strip(defring)
+nl = length(ring)
+ 
+do while found = 0
+    line = line + 1
+    'EXECIO 1 DISKR GEVC TABLE *' line
+    if rc = 0 then parse pull machine circ bradius gamt harm restm
+    else do
+        xx = 'DOCONS'('HOLD')
+        say 'no entry for machine' ring 'in file' table
+        'FINIS' table
+        exit
+    end
+    machine = upper(machine)
+    machine = substr(machine,1,8)
+    if restm ^= '' then restm = '('strip(restm)')'
+    if ring = substr(machine,1,nl) & gamt ^= '' then found = 1
+end
+ 
+if nharm = '' then nharm = harm
+ 
+'FINIS' table
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* calculation                                                         */
+/* ------------------------------------------------------------------- */
+ 
+/* define Etot, Ekin, pc */
+if option = 'MEV' | option = 'GEV' | option = 'TEV' then do
+    ekin = value / mult
+    etot = ekin + mass
+    mom  = sqrt_(etot*etot - mass*mass)
+    pc   = mom / charge
+end
+ 
+else do
+    pc     = value / mult
+    mom    = pc * charge
+    etot   = sqrt_(mass*mass + mom*mom)
+    ekin   = etot - mass
+end
+ 
+ 
+if charge = 1 then string = ''
+else string = '*' charge
+ 
+/* calculate beta, gamma etc. */
+gamma  = etot / mass
+beta   = mom  / etot
+bega   = beta * gamma
+frev   = clight * beta / circ
+trev   = 1000 / frev
+xmas   = mass * mult
+frf    = nharm * frev / 1000.
+eta    =  1.0/(gamma*gamma) - 1.0/(gamt*gamt)
+ 
+/*!NEWPAGE*/
+ 
+/* ------------------------------------------------------------------- */
+/* write results                                                       */
+/* ------------------------------------------------------------------- */
+ 
+'ERASE' outfile
+ 
+ 
+call write particle 'rest mass      =' substr(xmas,1,10) unit
+call write '         kinetic energy =' ekin * mult unit
+call write '         total energy   =' etot * mult unit
+call write
+call write '         momentum       =' pc   * mult unic string
+call write '         B.rho          =' 3.3356 * pc 'T.m'
+call write
+call write '         beta           =' beta
+call write '         gamma          =' gamma
+call write '         beta * gamma   =' bega
+call write
+call write machine  'f_rev          =' frev 'kHz               ' restm
+call write '         t_rev          =' trev 'microsec'
+call write '         harmonic nr    =' nharm
+call write '         f_rf           =' frf 'MHz'
+call write '         eta            =' eta
+call write ' '
+ 
+ 
+/* an EXEC name may be specified instead of the radius value */
+if bradius < 0 then 'EXEC' bradius pc 'PTOB'
+ 
+if bradius > 0 then do
+    bfield = 1E10 * pc / (clight * bradius)
+    bfield =  33356 * pc / bradius
+ 
+    if unit = 'TeV' then do
+        bfield = bfield / 10000.
+        call  write '         B_field        =' bfield 'Tesla'
+    end
+ 
+    else call write '         B_field        =' bfield 'Gauss'
+ 
+    call write '         rho            =' bradius 'm'
+end
+ 
+ 
+'FINIS' outfile
+ 
+/*!NEWPAGE*/
+ 
+/* ------------------------------------------------------------------- */
+/* display results                                                     */
+/* ------------------------------------------------------------------- */
+ 
+text = 'PF1= Help   PF3= Exit   PF5= Table   PF7= Up  ',
+       'PF8= Down   PF10= Recalculate'
+push 'SET RESERVED -2' 'nohigh' text
+push 'SET PF1  CMS  HELP GEV'
+push 'SET PF3  QQUIT'
+push 'SET PF5  XEDIT GEVC TABLE'
+push 'SET PF7  GEVC DOWN'
+push 'SET PF8  GEVC UP'
+push 'SET PF10 TRPF 10'
+push 'SET CURLINE ON 3'
+push 'CURSOR FILE' lf cf
+push 'SET CMDLINE OFF'
+push 'SOF'
+'XEDIT' outfile
+if queued() ^= 1 then call exit
+ 
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* start new calculation                                               */
+/* ------------------------------------------------------------------- */
+ 
+pull pf linenumber . . lf cf
+if pf ^= 10 then call exit
+ 
+cf = cf - 1
+if lf < 1 | lf > 18 then lf = 1
+if cf < 1 | cf > 70 then cf = 1
+ 
+'EXECIO 1 DISKR' outfile lf '(FINIS'
+pull thisline
+ringpart = substr(thisline,1, 8)
+thisline = substr(thisline,9,72)
+parse var thisline param '=' newvalue units
+ 
+if  strip(ringpart) ^= '' then do
+    if lf = 1 then beam = ringpart
+    else           ring = ringpart
+end
+ 
+/*!NEWPAGE*/
+ 
+if  strip(param) = 'KINETIC ENERGY' | ,       /* energy, momentum */
+    strip(param) = 'TOTAL ENERGY'   | ,
+    strip(param) = 'MOMENTUM'         ,
+    then do
+    option = units
+    option = 'XCHANGE'(option,'/','')
+ 
+    if strip(param) = 'TOTAL ENERGY' then value = newvalue - xmas
+    else value  = newvalue
+end
+ 
+if strip(param) = 'HARMONIC NR' then do       /* harmonic number */
+    nharm = newvalue
+end
+ 
+if strip(param) = 'B TRAIN' then do                /* PS B train */
+    push 'EXEC BGEV' newvalue
+    call exit
+end
+ 
+if strip(param) = 'B_FIELD' then do                   /* B field */
+    option = ''
+    if units = 'GAUSS' then value = newvalue * bradius / 33356.0
+    else value = newvalue * bradius / 3.3356
+    if unit = 'TeV' then option = 'TEVC'
+    value = value * mult
+    signal newbeam
+end
+ 
+signal newbeam
+ 
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* subroutines                                                         */
+/* ------------------------------------------------------------------- */
+ 
+ 
+WRITE:
+parse arg string1
+'EXECIO 1 DISKW' outfile '(STRING' string1
+return
+ 
+ 
+EXIT:
+/* drop MATHS disk */
+'EXEC DROP' matm '(QUIET'
+exit

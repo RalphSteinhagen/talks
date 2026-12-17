@@ -1,0 +1,209 @@
+/* send a file to other disk or other user                T. Risselada */
+/* +++++++ modified 4.6.93 to work with TOFTP instead of TOHP ++++++++ */
+/*                                                                     */
+/* type <TO newmode> as prefix command in FILELIST or RDRLIST          */
+/*                                                                     */
+/* if newmode is number, letter or letter-number (< 3 characters):     */
+/* RENAME or COPYFILE the file to mode = newmode                       */
+/*                                                                     */
+/* else:                                                               */
+/* SENDFILE file name type mode to user newmode                        */
+/*                                                                     */
+/* if typed as prefix in RDRLIST:                                      */
+/* RECEIVE spoolfile to disk newmode                                   */
+/* ------------------------------------------------------------------- */
+address command
+signal on novalue
+ 
+arg newmode name type mode
+ 
+ 
+if name = '' then 'EXEC SENDFILE'
+if name = '' then exit
+ 
+name = strip(name)
+type = strip(type)
+mode = strip(mode)
+newmode = strip(newmode)
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* newmode is not specified: prompt                                    */
+/* ------------------------------------------------------------------- */
+if type ^= '' & mode = '' then do
+   mode = type
+   type = name
+   name = newmode
+   say;say;say 'Type:'
+   say '      USERID  or  NICKNAME   (2 or more characters)'
+   say 'or:'
+   say '      DISK   (1 letter,   1 digit   or   1 letter + 1 digit)';say
+   say 'to which you want to send a copy of file' name type mode
+   say;say
+   say '         for example:';say
+   say '         D    :  send to your disk D'
+   say '         RISS :  send to Risselada'
+   say '         TR   :  send to Risselada';say;say
+   say 'or press RETURN to exit  ================================>'
+   pop='CPUSH'('PFK')
+   'CP SET PF3 IMMED QUIT'
+   pull newmode
+   pop='CPOP'('PFK')
+   'CLRSCRN'
+   if newmode = '' | newmode = 'QUIT' then exit
+end
+ 
+/*!NEWPAGE*/
+ 
+/* ------------------------------------------------------------------- */
+/* interface with possible 'TO..' execs                                */
+/* ------------------------------------------------------------------- */
+ 
+toexec = 'TO'newmode
+if 'FEXIST'(toexec 'EXEC') & newmode ^= 'HP' then do
+    'EXEC ACTITEST EXEC' toexec name type mode
+    exit
+end
+ 
+files = '(STACK FILE MYF FILE GROUPF)'
+'NAMEFIND :NICK  'newmode' :NODE' files
+if queued() > 0 then parse pull node
+else node = ''
+node = strip(node)
+ 
+if node ^= '' then do
+    if node = 'HP' then node = 'FTP'
+    if node = 'PC' then node = 'FTP'
+    toexec = 'TO'node
+    if 'FEXIST'(toexec 'EXEC') then do
+        'EXEC ACTITEST EXEC' toexec name type mode '(' newmode
+        exit
+    end
+end
+ 
+ 
+/*  -----------------------------------------------------------------  */
+/*  newmode <> filemode: exec SENDFILE to user newmode                 */
+/*  -----------------------------------------------------------------  */
+ 
+if length(newmode) = 1 then newnumber = '1'
+if length(newmode) = 2 then newnumber = substr(newmode,2,1)
+if length(newmode) > 2 then newnumber = 'A'
+ 
+/*!NEWPAGE*/
+ 
+if newnumber < 0 | length(newmode) > 2 then do
+    dest = ''
+    'IDENTIFY (STACK'
+    pull myself .
+    files = '(STACK FILE' myself 'FILE LHC)'
+    /* if mode is NAMES-nickname: replace by username                  */
+    'NAMEFIND :NICK  'newmode' :NODE :USERID :NAME' files
+    if rc = 0 then do
+        if queued() > 0 then parse pull node
+        if queued() > 0 then parse pull nick
+        if queued() > 0 then parse pull dest
+        if node = 'CERNVM' then node = ''
+        if node ^= '' then nick = nick 'AT' node
+        if nick ^= '' then newmode = nick
+    end
+    'DROPBUF'
+    if dest = '' then dest = 'user' newmode
+    say 'You want to send a copy of file ' name type mode 'to' dest '?'
+    say;say '       full name and address is ' newmode;say;say;say;say
+    say "type RETURN to cancel or 'Y' to send the file ==========>"
+    pull yn
+ 
+    if   yn = 'A' then do   /* request ACKnowledgement */
+         yn = 'Y'
+         ac = 'ACK'
+    end
+    else ac = 'NOACK'
+ 
+    action = 'SENDFILE' name type mode newmode '(LOG TYPE' ac
+    if yn = 'Y' then do
+        xx = 'DOCONS'('HOLD')
+        say;say;say 'command is:' action;say;say;say
+        'EXEC ACTITEST EXEC' action
+    end
+    'CLRSCRN'
+    exit
+end
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* called from RDRLIST (type, mode = ''): RECEIVE to disk newmode      */
+/* ------------------------------------------------------------------- */
+/*
+if length(mode) > 2 then do
+*/
+if name ^= '' & type = '' then do
+    newmode = substr(newmode,1,1)
+    if type = '' then type = '='
+    if mode = '' then mode = '='
+    action = 'RECEIVE' name type mode newmode '(REPLACE'
+    say 'command is :' action; say;say
+    if 'QDISK'(newmode,'ACCESS','RW') = 0 then do
+        say 'no write access to mode' newmode
+        exit
+    end
+    say 'please be very patient:  RECEIVE running ...';say
+    'EXEC ACTITEST EXEC' action
+    exit
+end
+ 
+/*!NEWPAGE*/
+/* ------------------------------------------------------------------- */
+/* called from FILELIST with newmode = filemode (1 or 2 chars)         */
+/* ------------------------------------------------------------------- */
+ 
+letter=substr(mode,1,1)
+number=substr(mode,2,1)
+ 
+/* only number or letter of filemode is specified */
+/* ---------------------------------------------- */
+if length(newmode) = 1 then do
+ 
+    /* mode number is specified */
+    /* ------------------------ */
+    if newmode > 0 | newmode = 0 then newmode = letter''newmode
+ 
+    /* mode letter is specified */
+    /* ------------------------ */
+    else newmode = newmode''number
+ 
+end
+newletter=substr(newmode,1,1)
+newnumber=substr(newmode,2,1)
+ 
+ 
+ 
+/*  -----------------------------------------------------------------  */
+/*  COPYFILE or RENAME                                                 */
+/*  -----------------------------------------------------------------  */
+ 
+if newletter = letter then 'RENAME' name type mode name type newmode
+ 
+else do
+    newmode = strip(newmode)
+    if 'QDISK'(newmode,'ACCESS','RW') = 0 then do
+        say 'no write access to mode' newmode
+        exit
+    end
+    if 'FEXIST'(name type newmode) then do
+        say 'file' name type newmode 'already exists'
+        say 'type Y to erase or RETURN to exit       =====>'
+        pull yn
+        if yn ^= 'Y' then exit
+    end
+ 
+    'COPYFILE' name type mode name type newmode '(REPLACE'
+    if rc = 0 then 'ERASE' name type mode
+end
+ 
+exit
+ 
+ 
+/*  -----------------------------------------------------------------  */
+/*  end TO EXEC                                                        */
+/*  -----------------------------------------------------------------  */

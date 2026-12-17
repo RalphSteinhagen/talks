@@ -1,0 +1,62 @@
+ 
+ 
+ 
+ 
+                PS BEAM MOMENTA AT INJECTION AND EJECTION
+ 
+ 
+ 
+_________________________________________________________________________
+ 
+           Btr      Pc      Fc      Fbump    Frf/h     eta    dp/p    P
+ 
+            G      GeV/c    kHz      kHz      kHz             o/oo  GeV/c
+_________________________________________________________________________
+ 
+LEAR       287.3   0.602  257.756  257.756  259.000  +0.680  +4.7   0.606
+prot inj   804.0   1.691  417.209                    +0.208  +0.0   1.691
+pbar inj  1691.0   3.560  461.378  461.365  461.440  +0.037  +4.0   3.575
+ 
+CT        6667.0  14.006  476.066  476.040  476.064  -0.023  -2.0  13.988
+ions      9552.0  19.993  476.610  476.597  476.610  -0.026  -1.0  19.974
+SE62     11483.0  23.869  476.766                                  23.869
+ 
+AAC      12561.0  26.042  476.825  476.812  476.840  -0.026  -2.2  25.983
+p-pbar   12561.0  26.042  476.825  476.800  476.822  -0.026  -2.0  25.990
+ 
+lept inj   237.4   0.497  477.134                    -0.028  +0.0   0.497
+lept ej   1666.7   3.509  477.135  477.120  477.130  -0.028  -1.0   3.505
+_________________________________________________________________________
+ 
+Btr    : B train value
+Pc     : beam momentum on central  orbit
+P      : beam momentum on ejection orbit
+ 
+Fc     : revolution frequency on central orbit,  deltap/p = 0
+Fbump  : revolution frequency on ejection orbit, deltap/p = 0
+Frf/h  : revolution frequency imposed by r.f. system
+ 
+eta    : P*dF
+         ____
+         F*dP
+ 
+ 
+ 
+Error sources:
+______________
+ 
+Accuracy of 3.575 GeV/c reference point     : +/-5 E-4
+ 
+Estimation of bending length                : +/-2 E-4
+ 
+Estimation of Fbump - Fc                    : +/-2 E-4
+ 
+______________________________________________________
+ 
+Total relative error                        : +/-6 E-4
+ 
+ 
+ 
+ 
+ 
+                                                      T. Risselada

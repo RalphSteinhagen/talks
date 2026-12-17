@@ -1,0 +1,5 @@
+/* je deteste browser */
+arg line
+push 'SOF'
+'XEDIT' line
+exit

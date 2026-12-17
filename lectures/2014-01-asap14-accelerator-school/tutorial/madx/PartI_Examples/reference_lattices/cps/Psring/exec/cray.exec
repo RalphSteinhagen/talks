@@ -1,0 +1,22 @@
+/* set CRAY job number for MAD jobs                       T. Risselada */
+/* ------------------------------------------------------------------- */
+signal on novalue
+address command
+ 
+arg jobnumber
+ 
+'GLOBALV SELECT *EXEC GET MADCRAY'
+parse var madcray user"\"lastjob
+ 
+if jobnumber = '' then do
+    say 'last jobnumber =' lastjob
+    nextjob = lastjob + 1
+    say 'type number for next run (default =' nextjob')  ====>'
+    pull jobnumber
+    if jobnumber = '' then jobnumber = nextjob
+end
+ 
+jobnumber = jobnumber - 1
+"GLOBALV SELECT *EXEC SETLP MADCRAY" user"\"jobnumber
+ 
+exit

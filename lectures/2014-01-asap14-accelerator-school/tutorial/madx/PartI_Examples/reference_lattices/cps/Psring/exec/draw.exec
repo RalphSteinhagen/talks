@@ -1,0 +1,65 @@
+/* Plot any function using TOPDRAW                        T. Risselada */
+/* ------------------------------------------------------------------- */
+ 
+outfile = 'MYDRAW TOPDRAW A'
+say 'data will be written in' outfile
+ 
+ 
+/* link to MATHS disk required for mathematical functions */
+'EXEC GIME MATHS 191 (STACK QUIET'
+if rc = 0 then pull mathdisk .
+else mathdisk = ''
+'DROPBUF'
+ 
+ 
+/* write TOPDRAW titles */
+'ERASE' outfile
+'EXECIO 1 DISKW' outfile '(STRING set font duplex'
+'EXECIO 1 DISKW' outfile '(STRING set title size 3'
+'EXECIO 1 DISKW' outfile '(STRING set axes all off'
+'EXECIO 1 DISKW' outfile '(STRING TITLE TOP    "ellipse"'
+'EXECIO 1 DISKW' outfile '(STRING TITLE LEFT   "====> y"'
+'EXECIO 1 DISKW' outfile '(STRING TITLE BOTTOM "====> x"'
+ 
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* define below your function to be plotted:             HERE          */
+/* (in this example an ellipse is generated)                           */
+/* ------------------------------------------------------------------- */
+ 
+n = 20
+a = 1.0
+b = 0.5
+c = 1.5
+ 
+do phi = 0 to n
+    x = -1 + 2*phi/n
+    y = (-b*x + sqrt_((b*b - a*c)*x*x + c) ) / c
+   'EXECIO 1 DISKW' outfile '(STRING' x y
+end
+ 
+do phi = 1 to n
+    x = +1 - 2*phi/n
+    y = (-b*x - sqrt_((b*b - a*c)*x*x + c) ) / c
+   'EXECIO 1 DISKW' outfile '(STRING' x y
+end
+ 
+'EXECIO 1 DISKW' outfile '(STRING JOIN'
+ 
+/* ------------------------------------------------------------------- */
+/* the topdraw data is now ready                                       */
+/* ------------------------------------------------------------------- */
+ 
+ 
+ 
+/* do not forget to CLOSE the file and release the MATHS disk */
+if mathdisk ^= '' then 'EXEC DROP' mathdisk '(QUIET'
+'FINIS' outfile
+ 
+ 
+/* run TOPDRAW to plot on screen or printer */
+'EXEC RUNTOPDR' outfile '(NOASK'
+ 
+ 
+exit

@@ -1,0 +1,62 @@
+ ========================================================================
+ |  PSMAGNET.HELPCMS = Liste des FICHIERS, mesures de l'unite 17 du PS  |
+ |  d'apres la Note  AT/MA/Note 92-23, par D.CORNUET et Z. SHARIFULLIN  |
+ ========================================================================
+ NB:        Les fichiers marques d'un asterisque  ( * )  sont ARChives
+            car ils contiennent chacun pres de 6000 lignes.
+ ========================================================================
+ | 1. Tables de champ en coordonnees rectangulaires.                    |
+ |----------------------------------------------------------------------|
+ |       | Xo  |    COMPLETE  FIELD  MAP    |     CENTRE OF MAGNET      |
+ | CYCLE |     |-------------|--------------|-------------|-------------|
+ |       | (mm)| Inside yoke | Outside yoke | Inside yoke | Outside yoke|
+ |-------|-----|-------------|--------------|-------------|-------------|
+ |   A   |   0 | ALI25.DAT  *| ALE30.DAT   *| AMI4.DAT,   | AME33.DAT,  |
+ |       |     |             |              | AMI5.DAT    | AME34.DAT   |
+ |       | 120 | ALID81.DAT *| ALED98.DAT  *| AMID78.DAT, | AMED91.DAT, |
+ |       |     |             |              | AMID79.DAT  | AMED92.DAT  |
+ |       | 240 | ALIDD43.DAT*| ALEDD55.DAT *|             |             |
+ |       |     |             |              |             |             |
+ | B_old |   0 | BOLI7.DAT  *| BOLE11.DAT  *| BOM5.DAT,   | BOME41.DAT, |
+ |       |     |             |              | BOM6.DAT    | BOME42.DAT  |
+ |       |     |             |              |             |             |
+ | B_new |   0 | BNLI13.COR *| BNLE17.COR  *| BNMI15.COR, | BNME18.COR, |
+ |       |     |             |              | BNMI16.COR  | BNME29.COR  |
+ |       | 120 | BNLID77.COR*| BNLED76.COR *| BNMID71.COR,| BNMED73.COR,|
+ |       |     |             |              | BNMID72.COR | BNMED74.COR |
+ |       | 240 | BNLIDD56.COR* BNLEDD57.COR*|             |             |
+ |       |     |             |              |             |             |
+ |   C   |   0 | CLIAV.COR  *| CLE58.COR   *| CMI64Z.COR, | CME60.COR,  |
+ |       |     |             |              | CMI65.COR   | CME61.COR   |
+ |       | 120 | CLID88.COR *| CLED96.COR  *| CMID86.COR, | CMED93.COR  |
+ |       |     |             |              | CMID87.COR  | CMED94.COR  |
+ |       | 240 | CLIDD1.COR *| CLEDD54.COR *|             |             |
+ |       |     |             |              |             |             |
+ |   E   |   0 |         ELI36.DAT   *      |        EMF39.DAT,         |
+ |       |     |             |              |        EMD40.DAT          |
+ |       | 120 |         ELD97.DAT   *      |        EMFD82.DAT,        |
+ |       |     |             |              |        EMDD83.DAT         |
+ |       | 240 |         ELDD53.DAT  *      |             |             |
+ |       |     |             |              |             |             |
+ | Rema- |   0 |         R50.DAT     *      |             |             |
+ | -nent | 120 |         RD89.DAT    *      |             |             |
+ |       | 240 |         RDD45.DAT   *      |             |             |
+ ========================================================================
+ ========================================================================
+ | 2. Tables de champ en coordonnees polaires.                          |
+ |----------------------------------------------------------------------|
+ |       | Xo  |                  COMPLETE  FIELD  MAP                  |
+ | CYCLE |     |--------------------------------------------------------|
+ |       | (mm)|        Inside yoke         |       Outside yoke        |
+ |-------|-----|----------------------------|---------------------------|
+ |   A   |     |        ALI.FMP             |       ALE.FMP             |
+ |       |     |                            |                           |
+ | B new |     |        BNLI.FMP            |       BNLE.FMP            |
+ |       |     |                            |                           |
+ |   C   |     |        CLI.FMP             |       CLE.FMP             |
+ |       |     |                            |                           |
+ |   E   |     |                         EL.FMP                         |
+ |       |     |                            |                           |
+ | Rema- |     |                            |                           |
+ | -nent |     |                          R.FMP                         |
+ ========================================================================

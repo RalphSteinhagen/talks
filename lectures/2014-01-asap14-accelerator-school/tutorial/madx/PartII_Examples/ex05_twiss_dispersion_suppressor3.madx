@@ -1,0 +1,120 @@
+// option, -echo,-info,-warn;
+title, "Dispersion Suppressor - Full Match";
+
+option, -echo, -info;
+call,file="theonering_ds3.seq";
+
+
+BEAM, PARTICLE=proton, NPART=1.1E11, ENERGY=450, EXN=1e-6, EYN=1e-6, SIGT=0.3,SIGE=1e-3;
+USE, sequence=TheOneRing;
+
+
+
+print, text=" ********* match global tune/cell phase advance *********";
+set_Qx = ncellTotal/4+0*0.31; // match cell phase advance to 90° (arbitrary for this DS scheme but nice value)
+set_Qy = ncellTotal/4+0*0.32; // match cell phase advance to 90° (arbitrary for this DS scheme but nice value)
+
+match,sequence=TheOneRing;
+  constraint,sequence=TheOneRing,range=#e,mux=set_Qx,muy=set_Qy;
+  vary, name=KQF, step=1.0E-6;
+  vary, name=KQD, step=1.0E-6;
+  lmdif,calls=5000,tolerance=1.e-21;
+endmatch;
+
+value,set_Qx; value, set_Qy;
+value, KQF; value, KQD;
+
+option, info,echo,warn;
+print, text=" ********* match dipserions suppressor *********";
+savebeta,label=dsl_out1,place=M_DSL_OUT1;
+savebeta,label=dsl_out2,place=M_DSL_OUT2;
+savebeta,label=dsl_in, place=M_DSL_IN;
+savebeta,label=dsr_in, place=M_DSR_IN;
+savebeta,label=dsr_out1,place=M_DSR_OUT1;
+savebeta,label=dsr_out2,place=M_DSR_OUT2;
+
+savebeta,label=middle1_save, place=MIDDLE1;
+savebeta,label=middle2_save, place=MIDDLE2;
+savebeta,label=middle3_save, place=MIDDLE3;
+
+
+// the actual matching
+match, sequence=TheOneRing;
+ // quadrupole strength we can change
+ vary, name=KQF1_LEFT_DS,  step=0.00001;
+ vary, name=KQF2_LEFT_DS,  step=0.00001;
+ vary, name=KQF3_LEFT_DS,  step=0.00001;
+ vary, name=KQD1_LEFT_DS,  step=0.00001;
+ vary, name=KQD2_LEFT_DS,  step=0.00001;
+ vary, name=KQD3_LEFT_DS,  step=0.00001;
+ vary, name=KQF1_RIGHT_DS, step=0.00001;
+ vary, name=KQF2_RIGHT_DS, step=0.00001;
+ vary, name=KQF3_RIGHT_DS, step=0.00001;
+ vary, name=KQD1_RIGHT_DS, step=0.00001;
+ vary, name=KQD2_RIGHT_DS, step=0.00001;
+ vary, name=KQD3_RIGHT_DS, step=0.00001;
+ 
+ vary, name=KQF_S_TRIM, step=0.00001;
+ vary, name=KQD_S_TRIM, step=0.00001;
+
+ //what we want to minimise
+   constraint,sequence=TheOneRing, range=M_DSL_IN/M_DSR_IN, DX=0.0, DPX=0, DY=0, DPY=0;    
+  
+ // what we want to keep 
+   // keep all betas, alpha, outside of the DS (ie. towards the arc) except of the mu
+   //constraint,sequence=TheOneRing, range=M_DSL_OUT1, BETX=dsl_out1->betx, BETY=dsl_out1->bety, ALFX=dsl_out1->alfx, ALFY=dsl_out1->alfy, DX=dsl_out1->dx, DPX=dsl_out1->dpx, DY=dsl_out1->dy, DPY=dsl_out1->dpy; 
+   //constraint,sequence=TheOneRing, range=M_DSL_OUT2, BETX=dsl_out2->betx, BETY=dsl_out2->bety, ALFX=dsl_out2->alfx, ALFY=dsl_out2->alfy, DX=dsl_out2->dx, DPX=dsl_out2->dpx, DY=dsl_out2->dy, DPY=dsl_out2->dpy;
+   //constraint,sequence=TheOneRing, range=M_DSR_OUT1, BETX=dsr_out1->betx, BETY=dsr_out1->bety, ALFX=dsr_out1->alfx, ALFY=dsr_out1->alfy, DX=dsr_out1->dx, DPX=dsr_out1->dpx, DY=dsr_out1->dy, DPY=dsr_out1->dpy; 
+   //constraint,sequence=TheOneRing, range=M_DSR_OUT2, BETX=dsr_out2->betx, BETY=dsr_out2->bety, ALFX=dsr_out2->alfx, ALFY=dsr_out2->alfy, DX=dsr_out2->dx, DPX=dsr_out2->dpx, DY=dsr_out2->dy, DPY=dsr_out2->dpy;
+   // or:
+   constraint,sequence=TheOneRing, range=M_DSL_OUT1, BETA0=dsl_out1;
+   constraint,sequence=TheOneRing, range=M_DSL_OUT2, BETA0=dsl_out2;
+   constraint,sequence=TheOneRing, range=M_DSR_OUT2, BETA0=dsr_out2;
+   constraint,sequence=TheOneRing, range=M_DSR_OUT1, BETA0=dsr_out1;
+
+   // keep beta and alpha in the straight section
+   
+   constraint,sequence=TheOneRing, range=M_DSL_IN, beta0=dsl_out,      DX=0, DPX=0, DY=0, DPY=0, MUX<100, MUY<100;
+   constraint,sequence=TheOneRing, range=M_DSR_IN, beta0=dsr_out,      DX=0, DPX=0, DY=0, DPY=0, MUX<100, MUY<100;
+   constraint,sequence=TheOneRing, range=MIDDLE1,  beta0=middle1_save, DX=0, DPX=0, DY=0, DPY=0, MUX<100, MUY<100;
+   constraint,sequence=TheOneRing, range=MIDDLE2,  beta0=middle2_save, DX=0, DPX=0, DY=0, DPY=0, MUX<100, MUY<100;
+   constraint,sequence=TheOneRing, range=MIDDLE1,  beta0=middle3_save, DX=0, DPX=0, DY=0, DPY=0, MUX<100, MUY<100;
+   /*
+   constraint,sequence=TheOneRing, range=M_DSL_IN, DX=0, DPX=0, DY=0, DPY=0;
+   constraint,sequence=TheOneRing, range=M_DSR_IN, DX=0, DPX=0, DY=0, DPY=0;
+   constraint,sequence=TheOneRing, range=MIDDLE1,  DX=0, DPX=0, DY=0, DPY=0;
+   constraint,sequence=TheOneRing, range=MIDDLE2,  DX=0, DPX=0, DY=0, DPY=0;
+   constraint,sequence=TheOneRing, range=MIDDLE1,  DX=0, DPX=0, DY=0, DPY=0;
+   */
+  // WEIGHT, BETX=10,BETY=10; // use this if you want to emphasise/weigh certain parameters more than others
+  
+  /
+   constraint,pattern="^QF.*",range=M_DSL_IN/M_DSR_IN, sequence=TheOneRing,betx =90.0;
+   constraint,pattern="^QD.*",range=M_DSL_IN/M_DSR_IN, sequence=TheOneRing,bety =90.0;
+
+Lmdif, calls=10000, tolerance=1.0e-21;
+endmatch;
+
+
+option, -info,-echo,warn;
+// compute twiss functions
+print, text="********* compute twiss  *********";
+!select, flag=twiss, class=full, column=name,s,keyword,betx,bety,mux,muy,alfx,alfy,dx,dy,k0l,k1l,k2l; // select all element
+!select, flag=twiss, pattern="BPM", column=name,s,keyword,betx,bety,mux,muy,alfx,alfy,dx,dy,k0l,k1l,k2l; // select only BPMs
+select, flag=twiss, pattern=".", column=name,s,keyword,betx,bety,mux,muy, dx, dpx; // reduced optics info
+
+twiss, file=test_output.twiss;
+
+
+// plot beta functions
+print, text=" ********* plot beta function  *********";
+setplot, post=2; // 1: 'ps', 2 for 'eps' files
+value, circum/4-100;
+plot, haxis=s, vaxis1=betx, bety, vaxis2=dx, vmin=0,0,vmax=150,10, colour=100, hmin=(ncellArc/4-5)*lcell, hmax=(ncellArc/4+ncellStraight/2+12)*lcell,file=beta_function_dispersionsupressor3, noversion;
+plot, haxis=s, vaxis1=betx, bety, vaxis2=dx, vmin=0,-5,vmax=150,10, colour=100, file=beta_function_dispersionsupressor3, noversion;
+resplot;
+
+
+// the end
+print, text="********* the end  *********";
+

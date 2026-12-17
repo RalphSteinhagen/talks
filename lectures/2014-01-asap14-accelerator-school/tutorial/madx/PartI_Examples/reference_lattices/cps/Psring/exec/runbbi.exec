@@ -1,0 +1,27 @@
+/* call BBI exec on LEP disk                              T. Risselada */
+/* ------------------------------------------------------------------- */
+ 
+bbifile = 'BBI  DATA     A'
+tdfile  = 'FILE FT21F001 A'
+t2file  = 'BBI  TOPDRAW  A'
+b1file  = 'FILE FT91F001 A'
+b2file  = 'FILE FT11F001 A'
+b3file  = 'FILE FT20F001 A'
+ 
+arg myfile
+ 
+say 'be patient   -   BBI running  ....'
+if myfile = '' then say 'running BBI using file' bbifile
+else 'COPYFILE' myfile bbifile '(REPLACE RECFM F LRECL 80'
+ 
+'EXEC LINKEXEC BBI' myfile '/LEP'
+ 
+/* clean up output files */
+if 'FEXIST'(t2file) then 'ERASE'  t2file
+if 'FEXIST'(tdfile) then 'RENAME' tdfile t2file
+if 'FEXIST'(b1file) then 'ERASE'  b1file
+if 'FEXIST'(b2file) then 'ERASE'  b2file
+if 'FEXIST'(b3file) then 'ERASE'  b3file
+say 'end of BBI: results in file BBI RESULTS A'
+ 
+exit

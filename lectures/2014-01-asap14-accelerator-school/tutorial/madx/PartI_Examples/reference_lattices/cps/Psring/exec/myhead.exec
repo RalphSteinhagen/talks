@@ -1,0 +1,17 @@
+/* print header                                           T. Risselada */
+/* ------------------------------------------------------------------- */
+parse arg program '('author
+ 
+if program = '' then do
+    execname = 'XCALL'('FILEID')
+    parse var execname program .
+    program = strip(program) 'exec'
+    author  = 'T. Risselada'
+end
+ 
+'CLRSCRN';say
+blanks = 71 - length(program) - length(author)
+say program copies(' ',blanks) author
+say copies('-',73);say
+ 
+exit

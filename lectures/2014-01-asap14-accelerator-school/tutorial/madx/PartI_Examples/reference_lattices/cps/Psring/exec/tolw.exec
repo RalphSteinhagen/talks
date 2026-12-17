@@ -1,0 +1,68 @@
+/* print PS file and on LW printer                        T. Risselada */
+/* convert TOPDRAW to PS file                                          */
+/* to be called by typing 'TO LW' in front of a file                   */
+/* ------------------------------------------------------------------- */
+address command
+prdef = '865-PR'
+ 
+arg fn ft fm '(' opt
+ 
+if ft = 'TOPDRAW' then opt = ft
+ 
+if opt = 'TOPDRAW' then do              /* transform to PS format */
+    'ERASE' fn 'PS  F'
+    'ERASE' fn 'EPS F'
+    'EXEC ACTITEST EXEC LINKEXEC TDPS' fn ft fm '/ LEP \ MODESEQ L'
+    ft = 'PS'
+    fm = 'F'
+end
+ 
+/* default LW printer */
+'GLOBALV SELECT *EXEC GET RUNDVI'
+parse var rundvi with  '\'prtex'\' .
+if prtex = '' then prtex = prdef
+ 
+ 
+'CLRSCRN'
+say 'type LW printer name, or NO to quit   (RETURN =' prtex')     =====>'
+pop='CPUSH'('PFK')
+'CP SET PF3  IMMED  N'
+'CP SET PF4  IMMED  Y'
+pull pr
+pop='CPOP'('PFK')
+pr = strip(pr)
+if pr = 'NO'  then exit
+if pr = 'N'   then exit
+ 
+if pr = ''      then pr = prtex
+if pr = 'Y'     then pr = prtex
+if pr = 'PUB'   then pr = '865-PUB'
+if pr = 'PR'    then pr = '865-PR'
+ 
+'GLOBALV SELECT *EXEC SETPL RUNDVI \'pr'\'
+length = 'QFILE'(fn ft fm ,'LRECL')
+if strip(ft) = 'PS'  then length = 100
+if strip(ft) = 'EPS' then length = 100
+ 
+if length > 80 then do
+    say 'length > 80'
+    options = 'CC FORMS(L1C66)'
+    action = 'LWPRINT' fn ft fm '(PRINTER' pr options
+    say action
+    'EXEC' action
+    'DROPBUF'
+    'EXEC LWQ' pr
+end
+ 
+else do
+    say 'length < 81'
+    options = ''
+    myformat = 'psf -l 66 -2 -w -c'
+    action = 'XPRINT' fn ft fm '(PRINTER' pr 'xmit( form('myformat ') )'
+    say action
+    'EXEC' action
+    'DROPBUF'
+    'EXEC LWQ' pr
+end
+ 
+exit

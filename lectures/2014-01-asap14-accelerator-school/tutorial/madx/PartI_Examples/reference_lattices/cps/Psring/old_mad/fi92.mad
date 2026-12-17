@@ -1,0 +1,15 @@
+TITLE,'PS ring - injection ss92 positrons'
+ 
+CALL,PS
+CALL,HTP
+MOMENTUM:=0.5
+kfa94   :HKICK,L=0.8,KICK=0.0
+FI92: LINE= (HTP,dr01,qls,BHZ92,PS93,PS94,PS95,PS96,PS97,PS98,PS99,PS00)
+USE,HTP
+SURVEY,                                &
+       X0=2.102343440E+03,             &
+       Y0=2.433660000E+03,             &
+       Z0=2.114515360E+03,             &
+   THETA0=4.111740000E+00!TAPE
+ 
+STOP

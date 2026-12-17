@@ -1,0 +1,146 @@
+/* FTP file transfers without interaction                T. Risselada  */
+/* ------------------------------------------------------------------- */
+signal on novalue
+address command
+'EXEC EXTEST'
+pull test
+show = ''
+ 
+ 
+parse arg command remotename fn ft fm '(' hostpars
+ 
+ 
+if strip(fn) = '' then fn = 'FROM.MYFTP.F'
+if strip(ft) = '' then do
+    vmname = fn
+    parse var fn fn'.'ft'.'fm
+end
+else vmname = strip(fn)'.'strip(ft)'.'strip(fm)
+ 
+hostpars = strip(hostpars)
+if hostpars = '' then do
+   say 'no host parameters specified'
+   exit
+end
+else parse var hostpars host user pass diry . show
+ 
+ 
+/* hostpars to be edited ? (marked with '?') */
+if substr(hostpars,1,1) = '?' then do
+   'CLRSCRN'
+    parse var hostpars '?' hostpars
+    parse var hostpars host user pass diry . show
+    pop='CPUSH'('PFK')
+    'CP SET PF6  DELAY' host user diry
+    'CP SET PF3  IMMED EXIT'
+    say
+    say '    default HOST, USER and DIRECTORY are:';say
+    say '           ' host user diry;say;say;say
+    say '    use PFK 6 to edit this list using the cursor,';say
+    say '    RETURN to leave unchanged, or PFK 3 to exit  =====>'
+    parse pull line
+    pop='CPOP'('PFK')
+ 
+    if line = 'EXIT' then exit
+    if strip(line) ^= '' then parse var line host user diry pass
+end
+ 
+/*!NEWPAGE*/
+ 
+host = strip(host)
+user = strip(user)
+pass = strip(pass)
+diry = strip(diry)
+show = strip(show)
+ 
+if host = '' then do
+    'CLRSCRN';'BEEP'
+    say 'no host specified'
+end
+ 
+if user = '' then do
+    'IDENTIFY (STACK'
+    pull user .
+    user = lower(strip(user))
+end
+ 
+if pass = '' | pass = '?' then do
+    say 'type password'
+    parse pull pass
+    if pass = '' then exit
+    show = 'show'
+end
+ 
+pass = lower(strip(pass))
+ 
+if diry = '' then diry = '*'
+ 
+ 
+/* if not present, set default to TCPIP-IBM */
+'GLOBALV SELECT *EXEC GET FTP'
+if ftp = '' then 'EXEC DEFAULTS SET FTP TCPIPIBM'
+ 
+ 
+/* list, fetch or send */
+if remotename = '*'  then remotename = ''
+if command    = ''   then command    = 'LI'
+if remotename = ''   & command = '' then command    = 'LI'
+ 
+if command = 'LI'  then action  = 'ls -lat                 (DISK'
+if command = 'LIA' then action  = 'ls -la                  (DISK'
+if command = 'LID' then action  = 'DIR                     (DISK'
+if command = 'GET' then action  = 'GET' remotename vmname '(REPLACE'
+if command = 'GEB' then action  = 'GET' remotename vmname '(REPLACE'
+if command = 'PUT' then action  = 'PUT' vmname remotename
+if command = 'DEL' then action  = 'DELETE' remotename
+ 
+/*!NEWPAGE*/
+ 
+/* test mode: type FTP commands and exit     */
+if test = 1 then do
+   'CLRSCRN';'BEEP';say
+   say 'host          =' host
+   say 'user          =' user
+   say 'password      =' pass
+   say 'directory     =' diry
+   say 'FTP command   =' action
+   push host user pass diry
+   exit
+end
+ 
+    say
+if upper(ft) = 'ZIP' ,
+ | upper(ft) = 'GIF' ,
+ | upper(ft) = 'MYM' ,
+ | upper(ft) = 'JPG' ,
+ | command = 'GEB' then
+    say '    (binary)'
+ 
+/* inhibit FTP messages on screen HERE */
+if show = '' then 'SET CMSTYPE HT'
+if 'QDISK'('F','ACCESSED') = 0  then 'EXEC GIME 40 F'
+ 
+/* stack commands and start FTP */
+if pass = 'none' then queue user
+else queue user pass
+queue 'lcd F'
+if diry ^= '*' then queue 'cd' diry
+ 
+mode = ''
+if upper(ft) = 'ZIP' ,
+ | upper(ft) = 'GIF' ,
+ | upper(ft) = 'MYM' ,
+ | upper(ft) = 'JPG' ,
+then mode = 'bin'
+if command = 'GEB' then mode = 'bin'
+if strip(mode) = 'bin' then queue 'bin'
+ 
+queue  action
+if show = '' then queue 'quit'
+'EXEC FTP' host
+ 
+'DROPBUF'
+'SET CMSTYPE RT'
+ 
+push host user pass diry
+exit

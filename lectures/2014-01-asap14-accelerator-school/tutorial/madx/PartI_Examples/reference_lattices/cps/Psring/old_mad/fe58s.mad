@@ -1,0 +1,38 @@
+!MAD8  XEDIT                                           CURSOR 1 -1 -1
+TITLE, "FE58S  -  26 GeV/c"
+
+CALL,  PS
+CALL,  TT70
+
+CALL,  C        !C cycle
+CALL,  HEC      !HE working point
+CALL,  FE58S    !fast ejection FE58S
+CALL,  FTS      !destination SPS
+
+! circulating beam
+USE,   PSBAR
+CALL,  BOUCLE
+PRINT, SMH16,SMH58
+SAVEB, LABEL = TWIS1, PLACE = #E
+TWISS, DELTA = DPP
+
+! ejection trajectory
+USE,   FE58
+CALL,  HEC9
+CALL,  BOUCLE2
+SAVEB, LABEL = TWIS2, PLACE = #E
+TWISS, DELTA = DPP, BETA0 = TWIS1
+
+! septum to point R
+USE,   FA58
+PRINT, FULL
+SAVEB, LABEL = TWIS3, PLACE = #E
+TWISS, DELTA = DPP, BETA0 = TWIS2,  &
+       X = TWIS2[X] - .075, PX = TWIS2[PX] + .0004
+
+! transfer line
+USE,   TT70
+PRINT, full!TYPE = MSG
+TWISS, DELTA = DPP, BETA0 = TWIS3
+
+STOP

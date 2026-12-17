@@ -1,0 +1,175 @@
+// Example of a half-bend dipole dispersion suppressor. 
+// N.B. The cell phase advance needs to be 60 degrees for this simple scheme to work perfectly
+// -> matched in the main madx file
+circum           = 6960.0;     // define the total length
+ncellStraight    = 10;          // number of straight sections
+nDScells         = 12;
+ncellArc         = 102-nDScells; // define number of cells
+ncellTotal       = ncellStraight+nDScells + ncellArc;
+lcell            = circum/(ncellArc+ncellStraight+nDScells);
+
+
+lengthBPM        = 0.1;
+lengthQuad       = 1.0;
+lengthSextupole  = 1.0;
+lengthMB         = 0.9*(0.5*lcell - lengthQuad-lengthSextupole-lengthBPM)/2;    // two bends per cell, 90% fill factor
+
+// some generic field strength
+angleMB     = 2.0*pi/(2*ncellArc+nDScells); // fixed, we want a circular accelerator, N.B. DS cells contain two out of four dipole
+KQF         = +4.36588E-02;
+KQD         = -4.36952E-02;
+KSF         = +0.02;
+KSD         = -0.04;
+
+// all magnets as multipoles
+MB:  SBEND, l=lengthMB, angle= angleMB/2; // here is the DS trick: define the regular arc cells through pairs of dipoles with the DS containing only one out of two dipoles
+
+MQF: QUADRUPOLE, L=lengthQuad, K1 := KQF;
+MQD: QUADRUPOLE, L=lengthQuad, K1 := KQD;
+MSF: multipole, knl := {0.0, 0.0, KSF};
+MSD: multipole, knl := {0.0, 0.0, KSD};
+BPM: MONITOR;
+
+leftDSL: MARKER;
+leftDSR: MARKER;
+rightDSL: MARKER;
+rightDSR: MARKER;
+
+
+// sub-sequence declaration
+cellIndex = 0; // use 'C' type counting: first cell is '0', last is 'ncell-1'
+cellIndexArc = 0;
+cellIndexStraight = 0;
+cell_start := cellIndex*lcell;        // note use of ':='
+cell_mid   := cell_start+0.5*lcell;   // note use of ':='
+cell_end   := cell_start+1.0*lcell;   // note use of ':='
+i=0;
+
+//FODO cell with sextupoles and dipole doublets
+FoDoARC: SEQUENCE, REFER=ENTRY, L=lcell;
+  BPM: BPM,      at = 0.0*lcell;
+  MQF: MQF,      at = 0.0*lcell +1.0*lengthBPM;
+  MSF: MSF,      at = 0.0*lcell +1.0*lengthBPM +1.0*lengthQuad;
+  MB:  MB,       at = 0.0*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole;
+  MB:  MB,       at = 0.0*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole + 1.0* lengthMB;
+    
+  BPM: BPM,      at = 0.5*lcell;
+  MQD: MQD,      at = 0.5*lcell +1.0*lengthBPM;
+  MSF: MSF,      at = 0.5*lcell +1.0*lengthBPM +1.0*lengthQuad;
+  MB:  MB,       at = 0.5*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole;
+  MB:  MB,       at = 0.5*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole + 1.0* lengthMB;
+ENDSEQUENCE;
+
+
+//FODO dispoersion suppressor cell with sextupoles and dipole doublets
+FoDoDS: SEQUENCE, REFER=ENTRY, L=lcell;
+  BPM: BPM,      at = 0.0*lcell;
+  MQF: MQF,      at = 0.0*lcell +1.0*lengthBPM;
+  MSF: MSF,      at = 0.0*lcell +1.0*lengthBPM +1.0*lengthQuad;
+//  MB:  MB,       at = 0.0*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole; // missing second dipole
+  MB:  MB,       at = 0.0*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole + 0.5* lengthMB; // shifted second dipole to the centre of the previous two for symmetry
+    
+  BPM: BPM,      at = 0.5*lcell;
+  MQD: MQD,      at = 0.5*lcell +1.0*lengthBPM;
+  MSF: MSF,      at = 0.5*lcell +1.0*lengthBPM +1.0*lengthQuad;
+//  MB:  MB,       at = 0.5*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole; // missing second dipole
+  MB:  MB,       at = 0.5*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole + 0.5* lengthMB; // shifted second dipole to the centre of the previous two for symmetry
+ENDSEQUENCE;
+
+
+//FODO cell without dipoles and sextupoles
+Straight1: SEQUENCE, REFER=ENTRY, L=lcell;
+  BPM: BPM,      at = 0.0*lcell;
+  MQF: MQF,      at = 0.0*lcell +1.0*lengthBPM;
+    
+  BPM: BPM,      at = 0.5*lcell;
+  MQD: MQD,      at = 0.5*lcell +1.0*lengthBPM;
+ENDSEQUENCE;
+
+
+
+
+
+
+// SEQUENCE declaration;
+
+TheOneRing: SEQUENCE, REFER=ENTRY, L=circum;
+  cellIndex = 0;
+
+  // regular arc lattice
+  while (cellIndexArc < (ncellArc/4-1)) {   
+    FoDoARC, at = cell_start;
+    cellIndex = cellIndex + 1;
+    cellIndexArc = cellIndexArc +1;
+  } 
+
+
+
+      // add dispersion suppressor cell
+      i = 0;
+      while (i < 3) {   
+         FoDoDS, at = cell_start;
+         cellIndex = cellIndex + 1;
+         i = i + 1;
+      }
+
+      // add straight section
+      cellIndexStraight = 0;
+      while (cellIndexStraight < (ncellStraight/2)) {
+	print, text="********* added first straight section cell without bends  *********";
+	Straight1, at = cell_start;
+	cellIndex = cellIndex + 1;
+	cellIndexStraight = cellIndexStraight + 1;
+      }
+
+      // add dispersion suppressor cell
+      i = 0;
+      while (i < 3) {   
+         FoDoDS, at = cell_start;
+         cellIndex = cellIndex + 1;
+         i = i + 1;
+      }
+
+
+  // continue with regular arc lattice
+  while (cellIndexArc < (ncellArc*3/4-1)) {   
+    FoDoARC, at = cell_start;
+    cellIndex = cellIndex + 1;
+    cellIndexArc = cellIndexArc +1;
+  }
+
+
+      // add dispersion suppressor cell
+      i = 0;
+      while (i < 3) {   
+         FoDoDS, at = cell_start;
+         cellIndex = cellIndex + 1;
+         i = i + 1;
+      }
+
+
+      // add another straight section
+      while (cellIndexStraight < ncellStraight) {
+	print, text="********* added second straight section cell without bends  *********";    
+	Straight1, at = cell_start;
+	cellIndex = cellIndex + 1;
+	cellIndexStraight = cellIndexStraight + 1;
+      }
+      
+      // add dispersion suppressor cell
+      i = 0;
+      while (i < 3) {   
+         FoDoDS, at = cell_start;
+         cellIndex = cellIndex + 1;
+         i = i + 1;
+      }
+
+
+  // regular arc lattice
+  while (cellIndexArc < ncellArc) {
+    FoDoARC, at = cell_start;
+    cellIndex = cellIndex + 1;
+    cellIndexArc = cellIndexArc +1;
+  }
+
+ENDSEQUENCE;

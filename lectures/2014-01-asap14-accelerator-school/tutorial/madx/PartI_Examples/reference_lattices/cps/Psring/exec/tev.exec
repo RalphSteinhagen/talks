@@ -1,0 +1,5 @@
+/* call GEVC for LHC */
+arg line '(' option
+if option = '' then option = 'P LHC'
+'EXEC GEVC' line 'TEVC (' option
+exit

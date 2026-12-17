@@ -1,0 +1,74 @@
+/* IBM <====> NORD file transfer                     T. Risselada / PS */
+/* FTP replacement for VMND, using TCPIP-IBM                           */
+/* Same syntax as old ND EXEC by NMN                                   */
+/* ------------------------------------------------------------------- */
+signal on novalue
+address command
+'EXEC EXTEST'
+pull test
+ 
+host = "PRDEV"
+pass = "' '"
+pass = ""
+quit = "QUIT"
+ 
+/* decode action, nordname, vmname (option is presently not used) */
+arg command ndname fn ft fm option
+ 
+/* separate user from filename */
+parse var ndname '('user')' ndname
+if substr(ndname,1,1) = ':' then ndname = '*'ndname
+ 
+/* if not present, set default to TCPIP-IBM */
+'GLOBALV SELECT *EXEC GET FTP'
+if ftp = '' then 'EXEC DEFAULTS SET FTP TCPIPIBM'
+ 
+/* default filenames                        */
+if fn      = ''   then fn      = '*'
+if fm      = ''   then vmname  = 'FROM.NORD.A'
+else                   vmname  =  fn'.'ft'.'fm
+/*
+if ndname  = ''   then ndname  =  fn':SYMB' */
+ 
+/* list, fetch or send                      */
+if command = ''   then command = 'LI'
+if command = 'LI' then action  = 'DIR' ndname '(DISK'
+if command = 'SA' then action  = 'PUT' vmname ndname
+if command = 'FA' then action  = 'GET' ndname vmname '(REPLACE'
+ 
+/* test mode: type FTP commands and exit     */
+if test = 1 then do
+   'CLRSCRN';xx = 'DOCONS'('HOLD');say
+   say 'ND action   =' command
+   say 'NORD name   =' ndname
+   say 'VM name     =' fn ft fm
+   say 'option      =' option
+   say 'FTP command =' action
+   exit
+end
+ 
+/* print header and inform user that transfer has started */
+'CLRSCRN';say;say,
+'ND exec   -   version FTP   -   18.03.1991                 T. Risselada'
+say copies('-',71)
+say;say 'user      :  ' user
+say;say 'FTP action:  ' action
+do i = 1 to 10 ;say; end
+say '         transfer in progress    -    please be patient ... ';say
+say '         press RETURN at each "VM READ" prompt'
+'SET CMSTYPE HT' /* inhibit writing lots of rubbish on screen */
+ 
+/* stack commands and start FTP */
+QUEUE user pass
+QUEUE action
+QUEUE quit
+'EXEC FTP' host
+ 
+if 'QDISK'('F','ACCESSED') = 1 then do
+    'COPYFILE FTP DIROUTP A = = F0 (REPLACE'
+    if rc = 0 then 'ERASE FTP DIROUTP A'
+end
+pull x
+'DROPBUF'
+'SET CMSTYPE RT'
+exit

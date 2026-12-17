@@ -1,0 +1,17 @@
+print, text=" ********* match global tune & chromaticity *********";
+set_Qx  = 26.32; // horizontal tune reference
+set_Qy  = 26.33; // vertical tune reference
+set_Qpx = 10;     // horizontal chromaticity reference
+set_Qpy = 10;     // vertical chromaticity reference
+
+match,sequence=TheOneRing;
+  global, Q1=set_Qx, Q2=set_Qy, dQ1=set_Qpx,dQ2=set_Qpy;
+  vary, name=KQF, step=1.0E-6;
+  vary, name=KQD, step=1.0E-6;
+  vary, name=KSF, step=0.00001;
+  vary, name=KSD, step=0.00001;
+  lmdif, tolerance=1.0E-7, calls=100;
+endmatch;
+
+!value, KSF;
+!value, KSD;

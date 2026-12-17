@@ -1,0 +1,37 @@
+TITLE,"PS ring  -  bare machine"
+!mad8 !xedit beep
+title, "PS ring - bare machine"
+! 20 half superperiods of 16 elements, no lenses
+
+! F half units
+LF   := +2.1964           ! bending length
+EF   := +0.1590           ! end pole face angle
+!EF   := +0.0           ! end pole face angle
+K1F  := +0.0587           ! Qh  =  6.240
+!K2F  := +0.0166           ! Q'h = -5.75
+K2F  := 0.0           ! Q'h = -5.75
+F    : SBEND, L=LF, E1=EF, E2=EF, K1=K1F, K2=K2F, ANGLE=PI/100
+
+! D half units
+LD   := +2.2051           ! bending length
+ED   := -0.1550           ! end pole face angle
+!ED   := 0.0           ! end pole face angle
+K1D  := -0.0587           ! Qv  =  6.295
+!K2D  := +0.0166           ! Q'v = -5.75
+K2D  := 0.0           ! Q'v = -5.75
+D    : SBEND, L=LD, E1=ED, E2=ED, K1=K1D, K2=K2D, ANGLE=PI/100
+
+! short and long straight sections
+SS   : DRIFT, L =  2*PI - LF - LD - 0.28         ! =1.6 m
+LSS  : DRIFT, L = (2*PI - LF - LD + 1.12) / 2.0  ! =3.0/2 m
+
+! lattice
+SUPP : LINE = (LSS, F, D, SS, D, F, SS, F, D, SS, D, F, SS, F, D, LSS)
+SUP1 : LINE = (supp, -supp)
+
+!SE,   SUPP, SUPER = 10, SYMM
+USE,   SUP1, SUPER = 10
+print, full
+TWISS,save
+call,  filename = "l/plot"       ! plot
+STOP

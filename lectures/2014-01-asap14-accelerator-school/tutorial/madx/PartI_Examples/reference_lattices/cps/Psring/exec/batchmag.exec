@@ -1,0 +1,24 @@
+/* batch MAGNET                                           T. Risselada */
+/* execute MAGNET program in batch mode                                */
+/* ------------------------------------------------------------------- */
+signal on novalue
+address command
+ 
+TRACE C
+arg fno
+ 
+'EXEC GIME PGMLIB'
+'FILEDEF 11 DISK AIR MAGNET A1'
+'FILEDEF 12 DISK IRON MAGNET A1'
+'FILEDEF 5 DISK INPUT MAGNET A'
+'FILEDEF 6 DISK' fno 'OUTPUT A'
+ 
+'GLOBAL LOADLIB VSF2LOAD'
+'MAGNET'
+ 
+/* clean-up */
+'EXEC DROP Z'
+'ERASE AIR MAGNET A1'
+'ERASE IRON MAGNET A1'
+ 
+exit

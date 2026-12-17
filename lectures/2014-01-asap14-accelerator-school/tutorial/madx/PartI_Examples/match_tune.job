@@ -1,0 +1,14 @@
+print, text=" ********* match global tune *********";
+set_Qx = 26.61; // horizontal tune reference
+set_Qy = 26.62; // vertical tune reference
+
+match,sequence=TheOneRing;
+  constraint,sequence=TheOneRing,range=#e,mux=set_Qx,muy=set_Qy;
+  !global, Q1=set_Qpx,Q2=set_Qpy;
+  vary, name=KQF, step=1.0E-6;
+  vary, name=KQD, step=1.0E-6;
+  lmdif,calls=5000,tolerance=1.e-21;
+endmatch;
+ 
+!value, KQF;
+!value, KQD;

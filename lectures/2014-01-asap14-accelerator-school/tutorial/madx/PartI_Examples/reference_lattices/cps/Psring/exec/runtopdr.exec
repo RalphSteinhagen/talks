@@ -1,0 +1,76 @@
+/* Execute TOPDRAW on LEP disk                            T. Risselada */
+/* Display on graphic terminal, and/or plot on 3812 printer            */
+/* ------------------------------------------------------------------- */
+signal on novalue
+address command
+ 
+if 'QDISK'('F','ACCESSED') = 0 then 'EXEC GIME 20 F' /* scratch disk */
+ 
+arg fn ft fm '(' orient
+fm = strip(fm)
+ 
+if 'QDISK'(strip(fm),'ACCESS','RW') = 0 then do
+    'COPYFILE' fn ft fm '= = F (REPLACE'
+    fm = 'F'
+end
+ 
+/* HERE warning */
+fimo = 'FMODE'(fn ft)
+if substr(fimo,1,1) = substr(fm,1,1) then say 'filemode =' fimo
+else do
+    'BEEP'; say
+    say ' be careful: TOPDRAW will use file' fn ft fimo ; say
+    say '             and not              ' fn ft fm
+end
+ 
+ 
+ 
+AGAIN:
+pop= 'CPUSH'('PFK')
+push 'SET PF3  TRPF 3'
+push 'SET PF4  TRPF 4'
+push 'SET PF10 TRPF 10'
+push 'SET RESERVED -2 nohigh' copies(' ',15) 'PF3 = Quit      ',
+                     'PF4 = LWprint       PF10 = Plot'
+push 'SET CMDLINE BOT'
+push 'SET CURLINE ON 2'
+ 
+'XEDIT' fn ft fm
+if queued() > 0 then pull rrcc .
+else rrcc = 3
+'DROPBUF'
+pop = 'CPOP'('PFK')
+ 
+if rrcc  =  4 then 'EXEC TOLW' fn ft fm '( TOPDRAW' /* LW printer */
+if rrcc ^= 10 then exit
+ 
+'CLRSCRN';say '       be patient   -   TOPDRAW running'
+say; say; say '       if you want to display the plot on your screen,'
+     say; say '                you may reply RETURN to ALL questions.'
+say; say; say '       ---        ---        ---        ---        ---'
+'CLRSCRN'
+'SET CMSTYPE HT'
+'EXEC ACTITEST EXEC LINKEXEC TDGKS' fn ft fm '/ LEP \ MODESEQ N'
+if 'FEXIST'('TOPDRAW LISTING A') then 'ERASE TOPDRAW LISTING A'
+if 'FEXIST'( fn    'METAFILE A') then do
+    'COPYFILE' fn 'METAFILE A' fn 'METAFILE F (REPLACE'
+    if rc = 0 then 'ERASE' fn 'METAFILE A'
+end
+ 
+qedint=queued()
+"QUERY DISK (STACK LIFO"
+do queued()-qedint
+    pull label . fmm . ; fmm = substr(strip(fmm),1,1)
+    if label="GTS3.2" then "EXEC DROP" fmm "(QUIET"
+end
+'SET CMSTYPE RT'
+ 
+ 
+if orient = 'NOASK' then do
+    orient = ''
+    push 'YES'
+end
+ 
+'EXEC ACTITEST EXEC RUNMETAF' fn 'METAFILE F (' orient
+ 
+signal again

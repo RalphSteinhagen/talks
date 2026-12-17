@@ -1,0 +1,198 @@
+/* display and/or print METAFILE                          T. Risselada */
+/* calls GRVIEW and GRPLOT / GRCONV execs                              */
+/* ------------------------------------------------------------------- */
+signal on novalue
+address command
+defprinter = 'PR865B'
+viewdef = 'Y'
+ 
+arg fileid '(' opt
+ 
+/* get defaults */
+'GLOBALV SELECT *EXEC GET RUNMETAF'
+if runmetaf = '' then do
+    term    = '7878'
+    orient  = 'L'
+    xsc     = '1.0'
+    ysc     = '1.0'
+    printer = defprinter
+    defs = '\'term'\'orient'\'xsc'\'ysc'\'printer'\'
+    'GLOBALV SELECT *EXEC SETPL RUNMETAF' defs
+end
+else parse var runmetaf '\'term'\'orient'\'xsc'\'ysc'\'printer'\'
+ 
+/* new default parameter: printer */
+if printer = '' then do
+    printer = defprinter
+    defs = '\'term'\'orient'\'xsc'\'ysc'\'printer'\'
+    'GLOBALV SELECT *EXEC SETPL RUNMETAF' defs
+end
+ 
+if  opt ^= '' then orient = opt
+ 
+if term = 3270 then do      /* use type 3270 for workstations */
+    call CONVEPS
+    if ^'FEXIST'(name 'EPS F') then name = substr(name,1,7)
+    'CLRSCRN'
+    say;say;say '       sending plot to workstation ...'
+    'EXEC TOFTP' name 'EPS F myps ( MYWS'
+    if rc ^= 0 then signal PRINT
+    say;say;say '       transfer finished';say;say;say;say
+    yn = 'N'
+    signal PRINT
+end
+ 
+SCREEN:
+'EXEC MYHEAD'
+ 
+say 'default terminal type number is' term;say
+say 'do you want to display' fileid' on your screen?';say
+say '                   type Y/N  (RETURN =' viewdef')'
+say;say;say;say
+say '  or type new terminal type, for example:';say
+say '       221 for a PC'
+say '      7878 for a graphic terminal (FALCO,  .. )'
+say '      7879 for a workstation'
+say;say;say;say '                                             =========>'
+pop='CPUSH'('PFK')
+'CP SET PF3  IMMED  N'
+'CP SET PF9  IMMED' viewdef
+'CP SET PF10 IMMED' viewdef
+pull yn
+pop='CPOP'('PFK')
+yn = strip(yn)
+if yn = '' then yn = viewdef
+ 
+if yn  = 'F' then do
+    'EXEC FILELIST * * *'
+    exit
+end
+ 
+if yn > 0 then do    /* a number is specified */
+    term = yn
+    defs = '\'term'\'orient'\'xsc'\'ysc'\'printer'\'
+    'GLOBALV SELECT *EXEC SETPL RUNMETAF' defs
+    signal SCREEN
+end
+ 
+/*!NEWPAGE*/
+ 
+ 
+if yn ^= 'N' then do
+    'CLRSCRN'
+    say 'GRVIEW running ....'
+    'EXEC GRVIEW' fileid '(TERM' term
+    if 'QDISK'('F','ACCESSED') then do
+        'COPYFILE GRVIEW LOGFILE A = = F (REPLACE'
+        'ERASE    GRVIEW LOGFILE A'
+    end
+end
+'CLRSCRN'
+ 
+ 
+PRINT:
+say;say 'do you want to print the graph on printer' printer'?';say
+say '     type Y/N          (RETURN = N,      L = LW printer)';say
+say
+pop='CPUSH'('PFK')
+'CP SET PF3  IMMED N'
+'CP SET PF9  IMMED N'
+'CP SET PF10 IMMED N'
+pull yn
+pop='CPOP'('PFK')
+yn = strip(yn)
+if yn = 'NO' then yn = 'N'
+if yn = ''   then yn = 'N'
+'CLRSCRN'
+ 
+if yn = 'Y'  then call PRINTP        /* print on 3812 printer */
+ 
+if yn = 'L'  then call PRINTLW       /* print on LW   printer */
+ 
+if yn = 'E'  then call CONVEPS       /* make EPS file         */
+ 
+exit
+ 
+/*!NEWPAGEroutines*/
+ 
+CONVEPS:
+parse var fileid name .
+pop='CPUSH'('PFK')
+say;say;say
+say '           (PRESS PFK10 if "VM READ" appears without prompt)'
+'CP SET PF10 IMMED' name
+'ERASE' name   'EPS F'
+'ERASE  TEK0001 EPS F'
+'SET CMSTYPE HT'
+say 'EXEC GRCONV' fileid '(FRAMES 1 SPLIT OTYPE EPS OUTPUT' name 'EPS F'
+'EXEC GRCONV' fileid '(FRAMES 1 SPLIT OTYPE EPS OUTPUT' name 'EPS F'
+'SET CMSTYPE RT'
+pop='CPOP'('PFK')
+if 'FEXIST'('TEK0001 EPS F') then 'RENAME TEK0001 EPS F' name '=  ='
+if 'FEXIST'('PICT001 EPS F') then 'RENAME PICT001 EPS F' name '=  ='
+if 'FEXIST'('GRCONV  LOGFILE A') then do
+/*  'XEDIT GRCONV LOGFILE A'  */
+    'COPYFILE GRCONV LOGFILE A = = F (REPLACE'
+    'ERASE    GRCONV LOGFILE A'
+end
+'CLRSCRN'
+return
+ 
+ 
+PRINTLW:                   /* scale a bit too small for TOPDRAW plots */
+parse var fileid name .
+pop='CPUSH'('PFK')
+say;say;say
+say '           (PRESS PFK10 if "VM READ" appears without prompt)'
+'CP SET PF10 IMMED' name
+'ERASE'   name   'PS A'
+'ERASE    TEK0001 PS A'
+'SET CMSTYPE HT'
+'EXEC GRCONV' fileid '(FRAMES 1 SPLIT OTYPE PSTLM OUTPUT PSTLM  PS F'
+'SET CMSTYPE RT'
+pop='CPOP'('PFK')
+if  'FEXIST'('TEK0001 PSTLM F') then do
+    'COPYFILE TEK0001 PSTLM F' name 'PS F (REPLACE'
+    'ERASE    TEK0001 PSTLM F'
+    'EXEC TO LW' name 'PS F'
+end
+if  'FEXIST'('PICT001 PSTLM F') then do
+    'COPYFILE PICT001 PSTLM F' name 'PS F (REPLACE'
+    'ERASE    PICT001 PSTLM F'
+    'EXEC TO LW' name 'PS F'
+end
+if  'FEXIST'(  name  'PSTLM F') then do
+    'COPYFILE' name  'PSTLM F' name 'PS F (REPLACE'
+    'ERASE'    name  'PSTLM F'
+    'EXEC TO LW' name 'PS F'
+end
+'CLRSCRN'
+return
+ 
+ 
+ 
+PRINTP:
+say;say 'type L (landscape) or P (portrait)';say
+say '       (default =' orient')             =========>'
+pull or xscale yscale .
+ 
+if  or     = '' then or     = orient
+if  xscale = '' then xscale = xsc
+if  yscale = '' then yscale = ysc
+ 
+if or = 'P' then do         /* portrait  */
+    xscale = - xscale / 1.4
+    yscale = - yscale / 1.1
+end
+ 
+else do                     /* landscape */
+    xscale = - xscale * 1.2   /* Y axis    */
+    yscale = - yscale / 1.2   /* X axis    */
+end
+ 
+'CLRSCRN'
+action  = fileid '(PR' printer 'XF' xscale 'YF' yscale 'OR' or
+options = 'DIST XC CENTER YES INTER YES'
+'EXEC ACTITEST EXEC GRPLOT' action options
+'CLRSCRN'
+return

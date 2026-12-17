@@ -1,0 +1,33 @@
+/* compare two files using DIFFER                         T. Risselada */
+/* files are to be selected by typing MYCOMP in prefix area            */
+/* in front of each file                                               */
+/* ------------------------------------------------------------------- */
+ 
+arg file1
+ 
+if 'QDISK'('F','ACCESSED') = 0 then 'EXEC GIME 5 F'
+ 
+'GLOBALV SELECT *EXEC GET MYCOMP'
+file2 = strip(mycomp)
+if  file2 = 'NONE' then do
+    'GLOBALV SELECT *EXEC SETPL MYCOMP' strip(file1)
+    exit
+end
+ 
+file2 = mycomp
+'GLOBALV SELECT *EXEC SETPL MYCOMP none'
+ 
+say;say file1
+say;say file2
+say;say 'O.K.?         type Y/N      (RETURN = yes)    ===========>'
+pull yn ; yn = strip(yn)
+'CLRSCRN'
+if substr(yn,1,1) = 'N' then exit
+ 
+'DIFFER' file1 file2 '( DISK'
+push 'RI1'
+push 'SOF'
+'XEDIT DIFFER LISTING A (WIDTH 73'
+if 'FEXIST'('DIFFER LISTING F') then 'ERASE DIFFER LISTING F'
+'EXEC TO F DIFFER LISTING A'
+exit

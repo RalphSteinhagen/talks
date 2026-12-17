@@ -1,0 +1,72 @@
+/* exec programme "RUNEX"                                  T.Risselada */
+/*                                                                     */
+/* peut passer des programmes comme MAD, POISSON, MAGNET etc utilisant */
+/* la touche PFK 10. Pour utiliser cette facilite il suffit de         */
+/* positionner le curseur devant un fichier dans le FILELIST           */
+/* et d'appuyer sur la touche PFK10. Le fichier qu'on                  */
+/* selectionne avec le curseur doit contenir les donnees du programme. */
+/*                                                                     */
+/* PFK10 est programme par le file PROFFLST XEDIT (user PSRING)        */
+/*---------------------------------------------------------------------*/
+ 
+arg name type mode
+ 
+ 
+ 
+if name = '' then exit
+ 
+ 
+ 
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* called with PFK 10 from RDRLIST                                     */
+/* ------------------------------------------------------------------- */
+ 
+if name ^= '' & type = '' then do
+    fileid = 'QSPOOL'(name,'FILEID')
+    parse var fileid mode type
+    rdraction = 'PEEK'  name
+    if substr(mode,1,3) = 'MAD' then rdraction = 'MADREC' name
+end
+ 
+else rdraction = ''
+ 
+ 
+/*!NEWPAGE*/
+ 
+/* ------------------------------------------------------------------- */
+/* called with PFK 10 from FILELIST                                    */
+/* ------------------------------------------------------------------- */
+ 
+/* concatenate EXECname */
+execname = 'RUN'type         /* general case */
+ 
+/* exceptions */
+if type = 'DATA    '  then execname = 'RUN'name
+if type = 'TABLE   '  then execname = 'RUN'name
+if type = 'INPUT   '  then execname = 'RUN'name
+if type = 'OPERFILE'  then execname = 'RUN'name
+ 
+if type = 'SGML'      then execname = 'SGML'
+if type = 'MEMO'      then execname = 'SG'
+if type = 'NOTEBOOK'  then execname = 'MAILBOOK'
+if name = 'VMARCH'    then execname = 'ARC'
+if type = 'TEXT'      then execname = 'RUNMODUL'
+if name = 'SCRIPT'    then execname = 'RUNSCRIPT'
+ 
+ 
+if 'FEXIST'(execname 'EXEC') then execname = substr(execname,1,8)
+else execname = 'PAGE'                                /*default*/
+ 
+if rdraction = '' then action = execname name type mode
+else action = rdraction
+ 
+/* suppress type / mode in special cases */
+if substr(type,1,4) = 'HELP' then action = 'HELP' name
+ 
+/* execution */
+'EXEC ACTITEST EXEC' action
+ 
+'CLRSCRN'
+exit

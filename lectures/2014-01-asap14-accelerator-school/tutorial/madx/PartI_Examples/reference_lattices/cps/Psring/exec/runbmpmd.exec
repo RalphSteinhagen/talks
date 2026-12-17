@@ -1,0 +1,18 @@
+/* Executes Jowett's BeaMParaM Exec                   T.Risselada / PS */
+/* uses disk JOWETT 194 and data file fnt BMPMDATA                     */
+/* uses Twiss file MAD TWISS F1                                        */
+/*                                                                     */
+/* N.B. number of elements is limited to 1500!                         */
+/*-------------------------------------------------------------------- */
+ 
+arg fn ft fm
+ 
+if fn ^= 'MAD' then 'COPYFILE' fn ft fm 'MAD BMPMDATA A (REPLACE'
+'ERASE MAD OUTBMPM  F'
+ 
+'LINKEXEC BMPM  MAD  TWISS  F / LEP'
+ 
+'ERASE MAD BMPMD$$$ A'
+'ERASE MAD BMPMD$$$ F'
+'CLRSCRN'
+exit

@@ -1,0 +1,15 @@
+/* This is the PSRING group profile */
+pm = 'QFILE'('PSRING NAMES','FMODE')
+pm = substr(pm,1,1)
+'CLRSCRN'
+ 
+say 'Please link to the PSRING group disk at mode "M"'
+say '                        (rather than at mode "'pm'")'
+ 
+say;say 'for example by putting:';say
+say "                   'EXEC GIME PSRING M (QUIET'"
+say;say 'in your PROFILE EXEC',
+'(this may avoid conflicts with the PS division disk).'
+say;say '                            Thys Risselada  3309';say
+xx = 'DOCONS'('HOLD')
+EXIT

@@ -1,0 +1,316 @@
+/* Full Screen PC filelist                               T. Risselada  */
+/*                                                                     */
+/* called from F exec using nicknames                                  */
+/* calls MYFTP exec to transfer files or directories                   */
+/* ------------------------------------------------------------------- */
+ 
+parse arg ftpname vmname '(' host user pass diry mode .
+ 
+if strip(mode) = '' then mode = 'ASC'
+filelist = 'USERID'() 'FILELIST F'
+ftplist   = 'FTP  DIROUTP  F'
+ftpname   = strip(ftpname)
+prefcomm = 'XEDIT'
+topline  = ''
+ls       = 5
+ 
+if vmname = '*' then vmname  = ''
+if ftpname = '*' then command = 'LID'
+else                 command = 'GET'
+ 
+if command = 'LID' then vmname = ftplist
+else if strip(vmname) = '' then call findvmname
+if 'FEXIST'(ftplist) then 'ERASE' ftplist
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+/* HERE */
+AGAIN:
+'DROPBUF'
+'EXEC MYHEAD'
+say;say;say '    remember:   <Alt><F10>  <Shift>F   to enable',
+            '/ disable the FTP server'
+say;say;say '    MYFTP' command ftpname vmname '(' host user
+say;say;say '   ' diry ;say
+'EXEC ACTITEST EXEC MYFTP' command ftpname vmname '('host user pass diry
+if queued() ^= 0 then parse pull host user pass diry .
+ 
+if substr(command,1,3) = 'LID' then do
+    if ^'FEXIST'(ftplist) then do
+       'CP SLEEP 3 SEC'
+        queue 'INPUT *****',
+        'The transfer of the specified directory failed *****'
+        queue 'INPUT <dir>                        .   this directory'
+        queue 'INPUT <dir>                       ..   parent directory'
+    end
+ 
+    queue 'SSAVE' ftplist
+    queue 'FFILE' filelist
+    'XEDIT' ftplist
+end
+ 
+else do
+    if ^'FEXIST'(ftplist) then do
+        if index(vmname,'.') = 0 then 'XEDIT' vmname
+        exit
+    end
+end
+ 
+ 
+if command = 'GET' | command = 'GEB' then prefcomm vmname
+/*!NEWPAGE*/
+ 
+SELECTFILE:
+ 
+/* -------------------- select item from file list ------------------- */
+command = ''
+if topline ^= '' then push 'LOCATE :'topline
+else push 'D1'
+push 'CURSOR SCREEN' ls '32'
+ 
+lege1 = 'host:' host '  directory:' diry
+lege2 = copies('-',78)
+lege3 = ''
+lege4 = ' 1 = Help      2 = Delete    3 = Quit     4 = Tab   ',
+        ' 5 = Move      6 = Alphab'
+lege5 = ' 7 = Backward  8 = Forward   9 = Send    10 = Home  ',
+        '11 = Fetch    12 = Cursor'
+ 
+push 'TOP'
+push 'SET RESERVED +2 nohigh' lege1
+push 'SET RESERVED +3 nohigh' lege2
+push 'SET RESERVED -4 nohigh' lege3
+push 'SET RESERVED -3 nohigh' lege4
+push 'SET RESERVED -2 nohigh' lege5
+push 'SET CURLINE ON 2'
+push 'SET CMDLINE BOT'
+push 'SET TABS 32'
+push 'SOF'
+ 
+push 'SET PF1  HELP FROMFTP'
+push 'SET PF2  TRPF   dele'
+push 'SET PF3  TRPF   quit'
+push 'SET PF5  TRPF   move'
+push 'SET PF6  TRPF   alph'
+push 'SET PF9  TRPF    put'
+push 'SET PF10 TRPF   home'
+push 'SET PF11 TRPF    get'
+ 
+ 
+'XEDIT' filelist '(width 78'
+if queued() > 0 then pull pfkey topline ls cs linenumber cf
+'DROPBUF'
+ 
+pfkey = strip(pfkey)
+if pfkey = 'QUIT'  then exit
+ 
+if pfkey = 'BIN' | pfkey = 'ASC' | pfkey = 'GIF' then do
+    mode = pfkey
+    signal selectfile
+end
+ 
+/* ---------------- look for possible PREFIX commands ---------------- */
+prefcomm = ''
+if linenumber > 0 then do
+    'EXECIO 1 DISKR' filelist linenumber '(FINIS'
+    pull line
+    if cs < 1 then cs = 1
+    cs = cs - 1
+    prefcomm = strip(substr(line,1,cs))
+end
+ 
+/*!NEWPAGE*/
+ 
+/* -- check existence of exec specified in PREFIX (default = XEDIT) -- */
+parse var prefcomm myex .
+if 'FEXIST'(myex 'EXEC') then prefcomm = 'EXEC' prefcomm
+else prefcomm = 'XEDIT'
+'DROPBUF'
+ 
+ 
+/* ------ decode filename from selected entry in directory list ------ */
+if linenumber < 1 then linenumber = 1
+'EXECIO 1 DISKR' ftplist linenumber '(FINIS'
+if rc = 0 then parse pull line
+ 
+if substr(line,1,5) = '<dir>' | substr(line,1,3) = '   ' then do
+    ftpname = substr(line,19,12)
+    ftpname = strip(ftpname)
+    link = ''
+end
+ 
+ 
+/* ----------------- decode entries '.' and '..' --------------------- */
+if strip(ftpname) = '.'  & pfkey = 'GET' then pfkey = 'AGAI'
+if strip(ftpname) = '..' & pfkey = 'GET' then pfkey = 'UP'
+ 
+ 
+/* --------------------- go to home directory ------------------------ */
+if pfkey = 'HOME' then do
+    if linenumber = 1 & ls > 10 then do
+        diry     = 'C:\'
+        command = 'LID'
+    end
+    else do
+       prefcomm = 'EXEC RUNEX'
+       pfkey = 'GET'
+    end
+end
+ 
+ 
+/* ---------------------- alphabetical order ------------------------- */
+if pfkey = 'ALPH' then do
+/*  command = 'LIA'   */
+    command = 'LID'
+    ftpname  = '*'
+    vmname  = ftplist
+    signal AGAIN
+end
+ 
+ 
+/* -------------------- refresh directory list ----------------------- */
+if pfkey = 'AGAI' then do
+    command = 'LID'
+    ftpname  = '*'
+    vmname  = ftplist
+    signal AGAIN
+end
+/*!NEWPAGE*/
+ 
+ 
+/* --------------- the selected item is a single file ---------------- */
+if pfkey = 'GET' & substr(line,1,3) = '   ' then do
+    if mode = 'BIN' | mode = 'GIF' then command = 'GEB'
+    else command = 'GET'
+    call findvmname
+end
+ 
+ 
+/* -------------------------- delete item ---------------------------- */
+if pfkey = 'DELE' then do
+    say;say 'are you sure you want to delete' diry'\'ftpname '?'
+    say;say;say '           type Y/N   (RETURN = N)  ======>'
+ 
+    pop='CPUSH'('PFK')
+    'CP SET PF2 IMMED Y'
+    pull yn
+    pop='CPOP'('PFK')
+    if yn ^= 'Y' then signal SELECTFILE
+ 
+    if substr(line,1,1) = '-' then command = 'DEL'    /* single file */
+end
+ 
+/*!NEWPAGE*/
+ 
+/* -------------- the selected item is a subdirectory ---------------- */
+if pfkey = 'GET' & substr(line,1,5) = '<dir>' then do
+    if diry = 'C:\' then diry = 'C:\'ftpname
+    else diry = diry'\'ftpname
+    command = 'LID'
+end
+ 
+ 
+/* ------------ send a file back to the remote directory ------------- */
+if pfkey = 'PUT' then do
+ 
+    if substr(line,1,1) = ' ' then call findvmname
+    else do
+        say 'type cernvm name of file to be sent'
+        pull vmname ; parse var vmname vm1 .
+        vm1 = strip(vm1)
+        say;say 'type name on host' host '(RETURN = "'vm1'" )'
+        parse pull ftpname ; if strip(ftpname) = '' then ftpname = vm1
+    end
+ 
+    if 'FEXIST'(vmname) then command = 'PUT'
+    else do
+        'BEEP'; say 'file "'vmname'" does not exist on cernvm'
+        signal SELECTFILE
+    end
+    'CLRSCRN';say;say
+    say 'You want to send your file to host' host
+    say;say '    vmname     = "'upper(vmname)'"';say
+    say '    remotename = "'ftpname'"'
+    if diry = '*' then say '    in your home directory'
+    else say '    directory  = "'diry'"'
+ 
+    say;say '    type Y to send or RETURN to cancel'
+    say;say '        or press PF6 to edit remote filename        ======>'
+    pop='CPUSH'('PFK')
+    'CP SET PF6 DELAY' ftpname
+    'CP SET PF3 IMMED N'
+    'CP SET PF9 IMMED Y'
+    pull ftpnameyn
+    pop='CPOP'('PFK')
+    if strip(ftpnameyn)  = 'N' then signal SELECTFILE
+    if strip(ftpnameyn) ^= 'Y' then ftpname = strip(ftpnameyn)
+end
+ 
+/*!NEWPAGE*/
+ 
+/* ---------------- go up 1 step in directory tree ------------------- */
+if pfkey = 'UP' then do
+    len = lastpos('\',diry) - 1
+    if len > 0 then newdiry = substr(diry,1,len)
+    if len = 2 then newdiry = newdiry'\'
+    if len < 2 then newdiry = '*'
+ 
+    if diry= '\' then newdiry = '*'
+    if diry= '*' then newdiry = '\'
+    diry    = newdiry
+    command = 'LID'
+end
+ 
+ 
+ 
+/*!NEWPAGE*/
+ 
+/* ------------------------- file transfer --------------------------- */
+if command = ''   then signal SELECTFILE
+ 
+if command = 'LID' then do
+    ftpname = '*'
+    vmname  = ftplist
+    topline = ''
+    ls      = 5
+end
+ 
+signal AGAIN
+exit
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+FINDVMNAME:
+/* -------------- try to find a convenient VM fileid ----------------- */
+ 
+ftpnam1 = ftpname
+if substr(ftpnam1,1,1) = '.' then ftpnam1 = substr(ftpnam1,2,89)
+if substr(ftpnam1,1,1) = '~' then ftpnam1 = substr(ftpnam1,2,89)
+ 
+parse var ftpnam1 fn'.'ft'.'.
+fn = substr(fn,1,8)
+ft = substr(ft,1,8)
+fn = strip(fn)
+ft = strip(ft)
+if ft = '' then ft = 'FROMFTP'
+if mode = 'GIF' then ft = 'GIF'
+ 
+vmname  = fn ft 'F'
+say 'VM name = "'upper(vmname)'"' ; say
+return

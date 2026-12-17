@@ -1,0 +1,309 @@
+// Example of a Full Monty (i.e. 6 independent quadrupole) dipersion suppressor. 
+// -> matched in the main madx file
+circum           = 6960.0;     // define the total length
+ncellStraight    = 24;         // number of straight sections
+nDScells         = 4;
+ncellArc         = 106-4*nDScells; // define number of cells
+ncellTotal       = ncellStraight+4*nDScells + ncellArc;
+lcell            = circum/(ncellArc+ncellStraight+4*nDScells);
+
+
+lengthBPM        = 0.1;
+lengthQuad       = 1.0;
+lengthSextupole  = 1.0;
+lengthMB         = 0.9*0.5*lcell - lengthQuad-lengthSextupole-lengthBPM;    // two bends per cell, 90% fill factor
+
+// some generic field strength
+angleMB     = 2.0*pi/(2*ncellArc+2*4*nDScells); // fixed, we want a circular accelerator, N.B. DS cells contain 2*6 dipoles
+KQF         = +4.36588E-02;
+KQD         = -4.36952E-02;
+KSF         = +0.02;
+KSD         = -0.04;
+
+// allow some tuning of the straight section phase advance
+KQF_S_TRIM = 0;
+KQD_S_TRIM = 0;
+KQF_S := KQF + KQF_S_TRIM;
+KQD_S := KQD + KQD_S_TRIM;
+
+// start of with regular lattice w/o DS
+KQF1_LEFT_DS = 0;
+KQF2_LEFT_DS = 0;
+KQF3_LEFT_DS = 0;
+KQD1_LEFT_DS = 0;
+KQD2_LEFT_DS = 0;
+KQD3_LEFT_DS = 0;
+KQF1_RIGHT_DS = 0;
+KQF2_RIGHT_DS = 0;
+KQF3_RIGHT_DS = 0;
+KQD1_RIGHT_DS = 0;
+KQD2_RIGHT_DS = 0;
+KQD3_RIGHT_DS = 0;
+
+// define DS strenghts relative to lattice quadrupoles
+KQF_L1 := KQF + KQF1_LEFT_DS;
+KQF_L2 := KQF + KQF2_LEFT_DS;
+KQF_L3 := KQF + KQF3_LEFT_DS;
+KQD_L1 := KQD + KQD1_LEFT_DS;
+KQD_L2 := KQD + KQD2_LEFT_DS;
+KQD_L3 := KQD + KQD3_LEFT_DS;
+KQF_R1 := KQF + KQF1_RIGHT_DS;
+KQF_R2 := KQF + KQF2_RIGHT_DS;
+KQF_R3 := KQF + KQF3_RIGHT_DS;
+KQD_R1 := KQD + KQD1_RIGHT_DS;
+KQD_R2 := KQD + KQD2_RIGHT_DS;
+KQD_R3 := KQD + KQD3_RIGHT_DS;
+
+
+// Magent definition
+MB:  SBEND, l=lengthMB, angle= angleMB;
+MQF: QUADRUPOLE, L=lengthQuad, K1 := KQF;
+MQD: QUADRUPOLE, L=lengthQuad, K1 := KQD;
+MSF: multipole, knl := {0.0, 0.0, KSF};
+MSD: multipole, knl := {0.0, 0.0, KSD};
+BPM: MONITOR;
+
+// quadrupoles in the straight section
+MQF_S: QUADRUPOLE, L=lengthQuad, K1 := KQF_S;
+MQD_S: QUADRUPOLE, L=lengthQuad, K1 := KQD_S;
+
+// quadrupoles in left dispersion suppressor
+MQF_L1: QUADRUPOLE, L=lengthQuad, K1 := KQF_L1;
+MQF_L2: QUADRUPOLE, L=lengthQuad, K1 := KQF_L2;
+MQF_L3: QUADRUPOLE, L=lengthQuad, K1 := KQF_L3;
+MQD_L1: QUADRUPOLE, L=lengthQuad, K1 := KQD_L1;
+MQD_L2: QUADRUPOLE, L=lengthQuad, K1 := KQD_L2;
+MQD_L3: QUADRUPOLE, L=lengthQuad, K1 := KQD_L3;
+
+
+// quadrupoles in left dispersion suppressor
+MQF_R1: QUADRUPOLE, L=lengthQuad, K1 := KQF_R1;
+MQF_R2: QUADRUPOLE, L=lengthQuad, K1 := KQF_R2;
+MQF_R3: QUADRUPOLE, L=lengthQuad, K1 := KQF_R3;
+MQD_R1: QUADRUPOLE, L=lengthQuad, K1 := KQD_R1;
+MQD_R2: QUADRUPOLE, L=lengthQuad, K1 := KQD_R2;
+MQD_R3: QUADRUPOLE, L=lengthQuad, K1 := KQD_R3;
+
+
+
+/*
+M_DSL_IN: MARKER;  // marker at the entrance to the DS coming from the arc
+M_DSR_OUT: MARKER; // marker at the exit to the DS going to the straight section
+M_DSL_IN: MARKER;  // marker at the entry to the DS coming from the straight section
+M_DSR_OUT: MARKER; // marker at the exit to the DS going to the arc
+*/
+
+// sub-sequence declaration
+cellIndex = 0; // use 'C' type counting: first cell is '0', last is 'ncell-1'
+cellIndexArc = 0;
+cellIndexStraight = 0;
+cell_start := cellIndex*lcell;        // note use of ':='
+cell_mid   := cell_start+0.5*lcell;   // note use of ':='
+cell_end   := cell_start+1.0*lcell;   // note use of ':='
+
+//FODO cell with sextupoles
+FoDoARC: SEQUENCE, REFER=ENTRY, L=lcell;
+  BPM: BPM,      at = 0.0*lcell;
+  MQF: MQF,      at = 0.0*lcell +1.0*lengthBPM;
+  MSF: MSF,      at = 0.0*lcell +1.0*lengthBPM +1.0*lengthQuad;
+  MB:  MB,       at = 0.0*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole;
+    
+  BPM: BPM,      at = 0.5*lcell;
+  MQD: MQD,      at = 0.5*lcell +1.0*lengthBPM;
+  MSF: MSF,      at = 0.5*lcell +1.0*lengthBPM +1.0*lengthQuad;
+  MB:  MB,       at = 0.5*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole;
+ENDSEQUENCE;
+
+//FODO cell without dipoles and sextupoles
+Straight1: SEQUENCE, REFER=ENTRY, L=lcell;
+  BPM: BPM,      at = 0.0*lcell;
+  MQF_S: MQF_S,  at = 0.0*lcell +1.0*lengthBPM;
+    
+  BPM: BPM,      at = 0.5*lcell;
+  MQD_S: MQD_S,  at = 0.5*lcell +1.0*lengthBPM;
+ENDSEQUENCE;
+
+
+// Dispersion suppressor on the left: note quadrupole order QF1->QD1->QF2->QD2->QF3->QD3
+DispersionSuppressorLeft: SEQUENCE, REFER=ENTRY, L=4*lcell; // DS consists of four cells
+  
+  //one arc cell kept for keeping the marker in a regular arc cell
+  M_DSL_OUT1: MARKER, at = 0.0*lcell;
+  BPM: BPM,         at = 0.0*lcell;
+  MQF: MQF,         at = 0.0*lcell +1.0*lengthBPM;
+  MSF: MSF,         at = 0.0*lcell +1.0*lengthBPM +1.0*lengthQuad;
+  MB:  MB,          at = 0.0*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole;
+  
+  M_DSL_OUT2: MARKER, at = 0.5*lcell;
+  BPM: BPM,         at = 0.5*lcell;
+  MQD: MQD,         at = 0.5*lcell +1.0*lengthBPM;
+  MSF: MSF,         at = 0.5*lcell +1.0*lengthBPM +1.0*lengthQuad;
+  MB:  MB,          at = 0.5*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole;
+
+  // first DS cell
+  BPM: BPM,         at = 1.0*lcell;
+  MQF_L1: MQF_L1,   at = 1.0*lcell +1.0*lengthBPM;
+  MSF: MSF,         at = 1.0*lcell +1.0*lengthBPM +1.0*lengthQuad;
+  MB:  MB,          at = 1.0*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole;
+    
+  BPM: BPM,         at = 1.5*lcell;
+  MQD_L1: MQD_L1,   at = 1.5*lcell +1.0*lengthBPM;
+  MSF: MSF,         at = 1.5*lcell +1.0*lengthBPM +1.0*lengthQuad;
+  MB:  MB,          at = 1.5*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole;
+
+  // second DS cell
+  BPM: BPM,         at = 2.0*lcell;
+  MQF_L2: MQF_L2,   at = 2.0*lcell +1.0*lengthBPM;
+  MSF: MSF,         at = 2.0*lcell +1.0*lengthBPM +1.0*lengthQuad;
+  MB:  MB,          at = 2.0*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole;
+    
+  BPM: BPM,         at = 2.5*lcell;
+  MQD_L2: MQD_L2,   at = 2.5*lcell +1.0*lengthBPM;
+  MSF: MSF,         at = 2.5*lcell +1.0*lengthBPM +1.0*lengthQuad;
+  MB:  MB,          at = 2.5*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole;
+
+  // third DS cell
+  BPM: BPM,         at = 3.0*lcell;
+  MQF_L3: MQF_L3,   at = 3.0*lcell +1.0*lengthBPM;
+  MSF: MSF,         at = 3.0*lcell +1.0*lengthBPM +1.0*lengthQuad;
+  MB:  MB,          at = 3.0*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole;
+    
+  BPM: BPM,         at = 3.5*lcell;
+  MQD_L3: MQD_L3,   at = 3.5*lcell +1.0*lengthBPM;
+  MSF: MSF,         at = 3.5*lcell +1.0*lengthBPM +1.0*lengthQuad;
+  MB:  MB,          at = 3.5*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole;
+
+  M_DSL_IN: MARKER, at = 4.0*lcell;
+ENDSEQUENCE;
+
+
+// Dispersion suppressor on the right: note INVERSED quadrupole order QF3->QD3->QF2->QD2->QF1->QD1
+DispersionSuppressorRight: SEQUENCE, REFER=ENTRY, L=4*lcell; // DS consists of four cells
+  M_DSR_IN: MARKER, at = 0.0*lcell;
+
+  BPM: BPM,         at = 0.0*lcell;
+  MQF_R3: MQF_R3,   at = 0.0*lcell +1.0*lengthBPM;
+  MSF: MSF,         at = 0.0*lcell +1.0*lengthBPM +1.0*lengthQuad;
+  MB:  MB,          at = 0.0*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole;
+    
+  BPM: BPM,         at = 0.5*lcell;
+  MQD_R3: MQD_R3,   at = 0.5*lcell +1.0*lengthBPM;
+  MSF: MSF,         at = 0.5*lcell +1.0*lengthBPM +1.0*lengthQuad;
+  MB:  MB,          at = 0.5*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole;
+
+  // second cell
+  BPM: BPM,         at = 1.0*lcell;
+  MQF_R2: MQF_R2,   at = 1.0*lcell +1.0*lengthBPM;
+  MSF: MSF,         at = 1.0*lcell +1.0*lengthBPM +1.0*lengthQuad;
+  MB:  MB,          at = 1.0*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole;
+    
+  BPM: BPM,         at = 1.5*lcell;
+  MQD_R2: MQD_R2,   at = 1.5*lcell +1.0*lengthBPM;
+  MSF: MSF,         at = 1.5*lcell +1.0*lengthBPM +1.0*lengthQuad;
+  MB:  MB,          at = 1.5*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole;
+
+  // third cell
+  BPM: BPM,         at = 2.0*lcell;
+  MQF_R1: MQF_R1,   at = 2.0*lcell +1.0*lengthBPM;
+  MSF: MSF,         at = 2.0*lcell +1.0*lengthBPM +1.0*lengthQuad;
+  MB:  MB,          at = 2.0*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole;
+    
+  BPM: BPM,         at = 2.5*lcell;
+  MQD_R1: MQD_R1,   at = 2.5*lcell +1.0*lengthBPM;
+  MSF: MSF,         at = 2.5*lcell +1.0*lengthBPM +1.0*lengthQuad;
+  MB:  MB,          at = 2.5*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole;
+
+  //one arc cell kept for keeping the marker in a regular arc cell
+  M_DSR_OUT2: MARKER, at = 3.0*lcell;
+  BPM: BPM,         at = 3.0*lcell;
+  MQF: MQF,         at = 3.0*lcell +1.0*lengthBPM;
+  MSF: MSF,         at = 3.0*lcell +1.0*lengthBPM +1.0*lengthQuad;
+  MB:  MB,          at = 3.0*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole;
+  
+  M_DSR_OUT1: MARKER, at = 3.5*lcell;  
+  BPM: BPM,         at = 3.5*lcell;
+  MQD: MQD,         at = 3.5*lcell +1.0*lengthBPM;
+  MSF: MSF,         at = 3.5*lcell +1.0*lengthBPM +1.0*lengthQuad;
+  MB:  MB,          at = 3.5*lcell +1.0*lengthBPM +1.0*lengthQuad + 1.0*lengthSextupole;
+
+  
+ENDSEQUENCE;
+
+
+
+
+
+// SEQUENCE declaration;
+
+TheOneRing: SEQUENCE, REFER=ENTRY, L=circum;
+  cellIndex = 0;
+  RING_START: MARKER, at = 0;  
+  // regular arc lattice
+  while (cellIndexArc < (ncellArc/4-1)) {   
+    FoDoARC, at = cell_start;
+    cellIndex = cellIndex + 1;
+    cellIndexArc = cellIndexArc +1;
+  } 
+
+
+
+      // add dispersion suppressor cell
+      DispersionSuppressorLeft, at=cell_start;
+      cellIndex = cellIndex + 4; // DS consists of three FODO cells
+
+      // add straight section
+      cellIndexStraight = 0;
+      while (cellIndexStraight < (ncellStraight/2)) {
+	if (cellIndexStraight == (ncellStraight/4-1)) {
+	  MIDDLE1: MARKER, at = cell_start;
+	}
+	if (cellIndexStraight == (ncellStraight/4)) {
+	  MIDDLE2: MARKER, at = cell_start;
+	}
+	if (cellIndexStraight == (ncellStraight/4+1)) {
+	  MIDDLE3: MARKER, at = cell_start;
+	}
+	Straight1, at = cell_start;
+	cellIndex = cellIndex + 1;
+	cellIndexStraight = cellIndexStraight + 1;
+      }
+
+      // add dispersion suppressor cell
+      DispersionSuppressorRight, at=cell_start;
+      cellIndex = cellIndex + 4; // DS consists of three FODO cells
+
+
+  // continue with regular arc lattice
+  while (cellIndexArc < (ncellArc*3/4-1)) {   
+    FoDoARC, at = cell_start;
+    cellIndex = cellIndex + 1;
+    cellIndexArc = cellIndexArc +1;
+  }
+
+
+      // add dispersion suppressor cell
+      DispersionSuppressorLeft, at=cell_start;
+      cellIndex = cellIndex + 4; // DS consists of three FODO cells
+
+
+      // add another straight section
+      while (cellIndexStraight < ncellStraight) {
+	Straight1, at = cell_start;
+	cellIndex = cellIndex + 1;
+	cellIndexStraight = cellIndexStraight + 1;
+      }
+      
+      // add dispersion suppressor cell
+      DispersionSuppressorRight, at=cell_start;
+      cellIndex = cellIndex + 4; // DS consists of three FODO cells
+
+
+  // regular arc lattice
+  while (cellIndexArc < ncellArc) {
+    FoDoARC, at = cell_start;
+    cellIndex = cellIndex + 1;
+    cellIndexArc = cellIndexArc +1;
+  }
+  RING_END: MARKER, at = cell_start;
+
+ENDSEQUENCE;

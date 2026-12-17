@@ -1,0 +1,5 @@
+/* interface between LEPTH disk and RUNMAD on PSRING      T. Risselada */
+/* ------------------------------------------------------------------- */
+arg fn .
+'EXEC RUNMAD' fn
+exit

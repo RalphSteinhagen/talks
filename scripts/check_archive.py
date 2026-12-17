@@ -21,6 +21,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -366,7 +367,7 @@ def check_links(entries: dict[Path, str]) -> list[str]:
             target = match["target"].split("#", 1)[0]
             if not target or re.match(r"^[a-z][a-z0-9+.-]*:", target, re.IGNORECASE):
                 continue
-            if not (path.parent / target).exists():
+            if not (path.parent / unquote(target)).exists():
                 errors.append(
                     f"{path.relative_to(ROOT)}: broken relative link {match['target']}"
                 )

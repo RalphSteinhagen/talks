@@ -1,0 +1,13 @@
+TITLE, "PS ring - 26 GeV/c"
+ 
+CALL,PS
+CALL,C         !C cycle
+CALL,HEC       !HE working point
+USE, PS
+ 
+CALL,BOUCLE
+TWISS,DELTA=-0.004:+0.004:0.002
+ 
+ODE:=180       !octupoles
+TWISS,DELTA=-0.004:+0.004:0.002
+STOP

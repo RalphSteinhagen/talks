@@ -1,0 +1,226 @@
+/* bonjour et au revoir!                      thys risselada   3309    */
+/* EXEC a caractere purement mondain et parlant francais.              */
+/*                                                                     */
+/* Il suffit de taper 'BONSOIR'. Le programme vous propose un menu     */
+/* compose de petits jobs concernant les nouvelles et les relations    */
+/* entre utilisateurs VM.                                              */
+/*                                                                     */
+/* La commande 'BONSOIR untel' donne le no de telephone de 'untel'     */
+/*                                                                     */
+/* Comme ce programme evolue en fonction de l'environnement VM,        */
+/* il est recommande de ne pas faire de copie personnelle!             */
+/* ----------------------------------------------------------------    */
+ 
+gonemess = 'GONE $MESS A'    /* file containing GONE message in line 1 */
+ 
+parse upper arg name
+ 
+if name ^= '' & name < 0 then do  /* call PaPhone name   */
+   'EXEC PP' name
+   exit
+end
+ 
+if length(name) > 2 then do       /* call PaPhone number */
+   'EXEC PP' name
+   exit
+end
+ 
+/* save present PFK settings */
+pop  = 'CPUSH'('PFK')
+'CP  SET MSG ON'
+'CP  SET EMSG TEXT'
+ 
+/* get user name */
+myself = 'XNAME'('USERID')
+'NAMEFIND :USERID' myself ':NAME (FILE PSRING STACK)'
+if rc = 0 then parse pull username
+else username = 'user' myself
+ 
+/* jour ou soir? */
+ 
+weekday = DATE(W)
+tim = TIME();tim  = substr(tim,1,2)
+salut = 'Good evening'
+if tim < 17 then salut = 'Good afternoon'
+if tim < 12 then salut = 'Good morning'
+ 
+/* always check readerlist for mail (much faster than MAIL) */
+if name ^= '' then do
+    'EXEC RDRLIST'
+    push name
+end
+ 
+else do
+    'CLRSCRN'
+    say salut username',';say
+    say "just a second, I'll see if you have received mail ...";say;say
+    'DROPBUF'
+ 
+    /* reaccess various disks */
+    'SET CMSTYPE HT'
+    if  'QDISK'('G',ATTACHED)  then
+    'ACCESS 197 G'    /* divisional   disk (G is recommended filemode) */
+    'ACCESS 1A4 M'    /* PSRING group disk (M is recommended filemode) */
+    'ACCESS 199 P'    /* public VM system disk - is always at mode P   */
+    'ACCESS 198 Q'    /* public VM system disk - is always at mode Q   */
+    if  'QDISK'('U',ATTACHED)  then
+    'ACCESS 19A U'    /* public VM users  disk - is always at mode U   */
+    'SET CMSTYPE RT'
+ 
+    'Q FILES'
+    'EXEC RDRLIST'
+    'EXEC MAIL'
+ 
+    if 'FEXIST'('GONE DISPLAY A') then 'ERASE GONE DISPLAY A'
+ 
+    if 'FEXIST'('MESSAGE FILE A') then do
+       'XEDIT MESSAGE FILE A'
+       'ERASE MESSAGE FILE A'
+    end
+ 
+    if 'FEXIST'('MESSAGE HISTORY A') then do
+       'XEDIT MESSAGE HISTORY A'
+       'ERASE MESSAGE HISTORY A'
+    end
+    say;say
+ 
+end  /* name = '' */
+ 
+/*!NEWPAGE*/
+ 
+/* display menu and execute requests */
+/* ----------------------------------*/
+oldyn = '1'
+ 
+do forever
+ 
+/* redefine PFK buttons and show settings */
+do n = 1 to 12
+    interpret 'CP SET PF'||n' IMMED ' n
+end
+ 
+say;say
+say "1=Help!          2=to coffee!       3=exit!           4=home!"
+say "5=your friends   6=your archives    7=your defaults  ",
+"8=your batch jobs"
+say "9=your prints   10=SPS/LEP page1   11=TV screen      12=News"
+ 
+ 
+pull yn
+if LENGTH(yn) = 0 then yn = oldyn
+ 
+if yn < 0 then do                    /* non-numeric: pass on to CMS */
+    yn
+    oldyn = yn
+end
+else 'CLRSCRN'
+if yn = '9' then oldyn = ''
+ 
+if yn = '1' then do
+say 'your buttons are temporarily programmed as follows:'
+say  copies('-',64);say
+say 'PFK2 =GONE(HOLD ...     :disconnects but holds the line'
+say 'PFK3 =QUIT              :to exit from this program'
+say 'PFK4 =LOGOUT            :disconnects and releases the line'
+say 'PFK5 =QBIT FRIENDS      :looks if "FRIENDS" is (are) logged-in'
+say 'PFK6 =VMARCH Q FILES    :your archives'
+say 'PFK7 =DEFAULTS LIST ... :your defaults for XPRINT, SGML etc.'
+say 'PFK8 =BATCH Q           :running batch jobs'
+say 'PFK9 =PR3812            :running print jobs on 3812 printer'
+say 'PFK10=PAGE1             :LEP/SPS page 1 TV display'
+say 'PFK11=TVSCREEN          :computer centre TV display'
+say 'PFK12=MEMENTO           :agenda + NEWS since last log-on'
+say; say copies('-',64)
+say "don't worry, on exit this program does a RESET of all buttons"
+end
+ 
+if yn = "2" then push "GO I'll be right back ( NOASK"
+if yn = '2' then call exit
+ 
+if yn = '3' then call exit
+ 
+/*!NEWPAGE*/
+ 
+if yn = '4' then do
+    say "type RETURN to confirm that you want to log out"
+    say "or 'C' to continue the session      ============>"
+    pull ny
+    if ny ^= 'C' then do
+        /* the 1st line of file GONE $MESS contains the GONE message */
+        /* if it does not exist, you are logged out */
+        /* GONE will hold the line if called before 17:00 */
+        if salut ^= 'Good evening' then holdit = '(HOLD'
+        else do
+            'EXEC DROP F'
+            holdit = ''
+        end
+        if 'FEXIST'(gonemess) then do
+            'EXECIO 1 DISKR' gonemess '1'
+            parse pull line
+            say 'GONE' line
+            'EXEC GONE' holdit line
+        end
+        else push 'LOGOUT'
+        call exit
+    end
+end
+ 
+if yn = '5' then do
+/* FRIENDS is assumed to be a nickname in your NAMES file */
+    'NAMEFIND :NICK FRIENDS :USERID (STACK)'
+    rcc = rc
+    'DROPBUF'
+    if rcc = 0 then  'QBIT FRIENDS'
+    else do
+        say 'you may define a list of "FRIENDS" in your NAMES file,'
+        say 'type: "NAMES FRIENDS" and fill in the "List of Names".'
+    end
+end
+ 
+if yn = '6' then 'EXEC ARC'
+ 
+if yn = '7' then do
+    'CLRSCRN'
+    xx = 'DOCONS'('HOLD')
+    say;say 'Available STORAGE of your Virtual Machine in MegaBytes:'
+    'CP Q STORAGE';say
+    'EXEC PAGE Q'
+    'DEFAULTS LIST XPRINT'
+    xx = 'DOCONS'('HOLD');'CLRSCRN'
+    say;say 'Your defaults for PR3812 are:'
+    'DEFAULTS LIST PR3812';say
+    'DEFAULTS LIST SGML';say
+    'DEFAULTS LIST GKS3812';say
+    'DEFAULTS LIST'
+end
+ 
+if yn = '8' then 'BATCH Q'
+ 
+/*!NEWPAGE*/
+ 
+if yn = '9' then do
+    'EXEC PR3812'
+    say;say;say 'type RETURN after a few seconds ...!'
+end
+ 
+if yn = '10' then 'EXEC PAGE1'
+ 
+if yn = '11' then do
+    'EXEC TVSCREEN'
+    say copies('*',22)'     press RETURN to continue     ' copies('*',22)
+    pull .
+    'CLRSCRN'
+end
+ 
+if yn = '12' then 'EXEC MEMENTO'
+ 
+end  /* forever */
+ 
+ 
+ 
+/* restore initial PFK settings and exit */
+/* ------------------------------------- */
+ 
+EXIT:
+pop = 'CPOP'('PFK')
+exit

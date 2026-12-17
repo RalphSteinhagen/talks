@@ -1,0 +1,25 @@
+/* List available file TYPES in FILELIST format           T. Risselada */
+/* FILES of each type may be listed using PF1 or PF2                   */
+/* ------------------------------------------------------------------- */
+ 
+arg myflist
+if myflist = '' then myflist = 'MYFILES FILELIST A'
+ 
+disk = substr(myflist,3,4)
+ 
+if disk = 'DISK' then do
+    push 'SET RESERVED -5 OFF'
+    push 'SET RESERVED -4' 'nohigh'
+    push 'SET RESERVED -3' 'nohigh'  copies(' ',5)  '1 = FL /type  ',
+                     '   2 = List all files with this type and mode'
+    push 'SET RESERVED -2' 'nohigh'  copies(' ',5)  '3 = Return    ',
+                     '7 = Backward     8 = Forward     9 = FL /name'
+    push 'SET MSGL OFF'
+    push 'SET CMDLINE BOT'
+    push 'SET CURLINE ON 2'
+ 
+    push 'SET PF02 MACRO EXECUTE CURSOR EXEC SAMETYP'
+end
+ 
+'EXEC FILELIST' myflist '(FILELIST'
+exit

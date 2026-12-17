@@ -1,0 +1,78 @@
+// option, -echo,-info,-warn;
+title, "Chasman-Green Double-Bend-Achromat";
+
+option, -echo, -info;
+call,file="DBA.seq";
+//call,file="als_sb.seq";
+option, info,echo,warn;
+
+BEAM, PARTICLE=electron, NPART=1E10, ENERGY=3, EXN=1e-6, EYN=1e-6, SIGT=0.3,SIGE=1e-3;
+//USE, sequence=DBARing;
+USE, sequence=DBACell;
+//USE, sequence=DBACellSub;
+//use, period = sup2;
+
+
+print, text=" ********* match dispersion *********";
+
+
+// three variants to get the dispersion suppressed
+
+// analytically
+//KQ3 = 4/(lengthQuad*bendSeparation);
+
+
+
+match,sequence=DBACell, betx=34, alfx=0, mux=0, bety=23, alfy=0, muy=0, ;
+  vary, name=KQ1, step=1.0E-6;
+  vary, name=KQ2, step=1.0E-6;
+  vary, name=KQ3, step=1.0E-6; // vary/match quadrupole between dipoles (Q3) ... 
+  
+  //vary, name=bendSeparation, step=0.01, LOWER=7,UPPER=15;
+  //constraint,sequence=DBACell,RANGE=#e, mux=0.5; // ... so that there is 180° phase advance between dipoles
+  constraint,sequence=DBACell,RANGE=MB1, BETX=0.0, DX=0, DPX=0, DY=0, DPY=0;
+  constraint,sequence=DBACell,RANGE=MB2, BETX=0.0, DX=0, DPX=0, DY=0, DPY=0;
+  
+  
+  //constraint,sequence=DBACell,RANGE=MQ1/MQ2,  DX=0.0, DPX=0, DY=0, DPY=0;  
+  //constraint,sequence=DBACell,RANGE=MQ2/MQ1,  DX=0.0, DPX=0, DY=0, DPY=0;   
+  
+  constraint,sequence=DBACell,RANGE=CELL_START,  DX=0.0, DPX=0, DY=0, DPY=0;
+  constraint,sequence=DBACell,RANGE=CELL_END,  DX=0.0, DPX=0, DY=0, DPY=0;
+  
+  constraint,sequence=DBACell,RANGE=CELL_START,  betx=34, bety=23;
+  constraint,sequence=DBACell,RANGE=CELL_END,    betx=34, bety=23;
+  
+  //constraint,sequence=DBACell,RANGE=MQ3, bety < 10;
+    
+  lmdif,calls=5000,tolerance=1.e-21;
+endmatch;
+	
+
+value, KQ1; value, KQ2; value, KQ3;
+value, 4/(lengthQuad*bendSeparation);
+
+
+
+// compute twiss functions
+print, text="********* compute twiss  *********";
+//select, flag=twiss, class=full, column=name,s,keyword,betx,bety,mux,muy,alfx,alfy,dx,dy,k0l,k1l,k2l; // select all elements
+select, flag=twiss, pattern=".", column=name,s,keyword,betx,bety,mux,muy,alfx,alfy,dx,dy; // select all elements
+// Twiss with initial conditions -- to be used to get the first indication of beta functions, phase advance et.
+twiss, file=test_output.twiss, betx=34, alfx=0, mux=0, bety=23, alfy=0, muy=0, DX=0, DY=0, DPX=0, DPY=0, deltap=0.0, X=0, Y=0, PX=0, PY=0;
+//twiss, file=test_output.twiss, betx=25, alfx=0, mux=0, bety=25, alfy=0, muy=0, DX=0, DY=0, DPX=0, DPY=0, deltap=0.0, X=0, Y=0, PX=0, PY=0;
+//twiss, file=test_output.twiss;
+//twiss, file=test_output.twiss, betx=34, alfx=0, mux=0, bety=23, alfy=0, muy=0, DX=0, DY=0, DPX=0, DPY=0, deltap=0.0, X=0, Y=0, PX=0, PY=0;
+value, KQ3; value, table(twiss,MB2,mux)-table(twiss,MB1,mux);
+
+
+// plot beta functions
+print, text=" ********* plot beta function  *********";
+setplot, post=2; // 1: 'ps', 2 for 'eps' files
+//plot, haxis=s, vaxis1=betx, bety, vaxis2=dx, vmin=0,0,vmax=150,10, hmin=0, hmax=320, colour=100, file=beta_function_DBA, noversion;
+plot, haxis=s, vaxis1=betx, bety, vaxis2=dx, colour=100, file=beta_function_DBA, noversion, interpolate=true;
+resplot;
+
+
+// the end
+print, text="********* the end  *********";

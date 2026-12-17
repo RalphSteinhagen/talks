@@ -1,0 +1,237 @@
+/* ARCHIVE et RECALL                                T. Risselada / PS  */
+/* Utile quand on commence a manquer d'espace sur son (ses) disque(s). */
+/* On peut creer une copie d'un fichier dans l'archive, apres quoi     */
+/* l'original (sur disque) peut etre efface.                           */
+/*                                                                     */
+/* La commande 'ARC fn ft fm' ou 'ARC' tapee comme PREFIX cree une     */
+/* copie d'un fichier dans les archives.                               */
+/*                                                                     */
+/* La commande 'ARC' montre la liste des fichiers mis en archive et    */
+/* offre la possibilite de les purger ou de les rappeler               */
+/* ------------------------------------------------------------------- */
+ 
+arg name type mode
+ 
+if name ^= '' & mode = '' then do
+    string = name type
+    name   = ''
+    type   = ''
+end
+else string = ''
+ 
+'IDENTIFY(STACK'             /* who am I? */
+pull user rest
+user = substr(user,1,8,' ')
+if name = '' then do
+   if 'FEXIST'('VMARCH QUERY A') then do
+       name = 'VMARCH'
+       type = 'QUERY'
+       mode = 'A'
+   end
+   else say 'VMARCH QUERY does not yet exist'
+end
+ 
+/* ------------------------------------------------------------------- */
+/* PREFIX command: archive the corresponding file                      */
+/* ------------------------------------------------------------------- */
+ 
+if type ^= '' & name ^= 'VMARCH' then do
+    say 'perform VMARCH ARCHIVE of file:' name type mode
+    say;say 'type "N" to exit or RETURN to archive the file  ====>'
+    pull yn
+    if yn = 'N' then exit
+    'EXEC VMARCH ARCHIVE' name type mode
+    if rc ^= 0 then do
+        xx = 'DOCONS'('HOLD');say;say
+        say '*****   archive unsuccessful:  do NOT erase the file'
+        exit
+    end
+    'CLRSCRN'
+ 
+    say 'listing your archived files'
+    'EXEC VMARCH QUERY FILES (DISK FOR * NOT PURGED'
+    set cmstype HT
+    push 'FILE'
+    push 'C / /      / * 1'
+    push 'TOP'
+    push 'DELETE 1'
+    push 'BOT'
+    push 'DELETE 2'
+    push 'HIG'
+    push 'TOP'
+    'XEDIT VMARCH QUERY A'
+    set cmstype RT
+ 
+    nfiles = 'QFILE'('VMARCH QUERY A','RECNO')
+    line3='Cuu   Date   Time  Refnm  Lrecl   Recs  Expdt   Status'
+    line3 = 'nohigh       Filename Filetype' line3
+    line4 = '       Size =' nfiles
+    line4 = 'nohigh **   VMARCH QUERY for user  ' user line4
+    push 'SET RESERVED +2' line3
+    push 'SET RESERVED +1' line4
+    push 'DO 1'
+    push 'HIG'
+    push 'TOP'
+    push 'SOF'
+    push 'TOFEOF OFF'
+    push 'SAVE'
+    push 'C /OFF STG/OFFST/ * *'
+    push 'SET MSGM OFF'
+    'XEDIT VMARCH QUERY A'
+    'DROPBUF'
+ 
+    say 'type Y to ERASE the original' name type mode 'or RETURN to exit'
+    pull yn
+    if yn = 'Y' then 'ERASE' name type mode
+    exit
+end
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* no arg: list archived files and propose RECALL/PURGE                */
+/* ------------------------------------------------------------------- */
+'CLRSCRN'
+ 
+if name = 'VMARCH' then do
+    fileid = name type mode
+    name = ''
+end
+ 
+else do
+say 'do you want a list of your archived files?  type Y/N (RETURN = yes)'
+pull yn
+if yn = 'N' then exit
+fileid = 'VMARCH QUERY A'
+'EXEC VMARCH QUERY FILES (DISK FOR * NOT PURGED'
+ 
+/* edit VMARCH QUERY A file */
+set cmstype HT
+push 'FILE'
+ 
+/* insert prefix columns */
+push 'DELETE'
+push 'BOT'
+push 'C / /      / * 1'
+push 'C /OFF STG/OFFST/ * 1'
+push 'DELETE 2'
+push 'TOP'
+'XEDIT VMARCH QUERY A'
+'DROPBUF'
+set cmstype RT
+ 
+end   /* existing file */
+ 
+nfiles = 'QFILE'(fileid,'RECNO')
+ 
+/*!NEWPAGE*/
+ 
+/*  -----------------------------------------------------------------  */
+/*  display list of archived files                                     */
+/*  -----------------------------------------------------------------  */
+ 
+ru = 0
+nam1 = name
+do forever
+rh = 0
+do while rh < 3
+pop='CPUSH'('PFK')
+if ru = 0 then push 'CURSOR SCREEN 3'
+else push 'CURSOR SCREEN 4'
+line1='   1= Help     3= Quit      7= Backward    8= Forward       *****'
+line2='              10= Purge    11= Recall                       *****'
+line3='Cuu   Date   Time  Refnm  Lrecl   Recs  Expdt   Status'
+line1 = 'nohigh *****    ' line1
+line2 = 'nohigh *****    ' line2
+line3 = 'nohigh Cmd   Filename Filetype' line3
+line4 = 'nohigh **   VMARCH QUERY for user  ' user '       Size =' nfiles
+push 'SET CMDLINE BOT'
+push 'SET RESERVED -3' line1
+push 'SET RESERVED -2' line2
+push 'SET RESERVED +2' line3
+push 'SET RESERVED +1' line4
+push 'SET PF1  CMS HELP ARC'
+push 'SET PF3  TRPF  3'
+push 'SET PF10 TRPF 10'
+push 'SET PF11 TRPF 11'
+push 'SET PREFIX OFF'
+push 'SET SCALE  OFF'
+push 'SET TOFEOF OFF'
+push 'SET SHADOW OFF'
+if nam1 ^= '' then push '/'nam1'/'
+else if string ^= '' then push 'AA' string
+if ru > 0 then do
+/*  push 'MID'       */
+    push 'C / /*/ 1 1'
+    push 'DO' ru
+end
+else push 'DO 1'
+push 'TOP'
+push 'SET CURLINE ON 2'
+push 'C /OFF STG/OFFST/ * *'
+push 'SET MSGM OFF'
+push 'SET TOFEOF OFF'
+'XEDIT' fileid
+pull rh . . . ru .
+ 
+pop='CPOP'('PFK')
+'DROPBUF'
+if rh = 2  then rh = 3     /* cursor outside range           */
+if rh = 3  then exit       /* PFK3 with cursor anywhere      */
+if rh = 10 then option = CANCEL
+if rh = 11 then option = RECALL
+len = 'QFILE'(fileid,'RECNO')
+if ru < 1 | ru > len then do
+    say 'cursor outside range'
+    xx = 'DOCONS'('HOLD')
+    rh = 0
+    ru = 0
+end
+end /* while*/
+ 
+/*!NEWPAGE*/
+'EXECIO 1 DISKR' fileid ru
+pull name type cuu date time refno lrecl recs expdt st1 st2
+if name = '*' then do
+    option = ''
+    xx = 'DOCONS'('HOLD')
+    say 'this item has already been purged or recalled'
+    say 'please exit and call ARC again'
+end
+if option = 'CANCEL' & st1 = 'OFF' & st2 = '' then option = 'PURGE'
+ 
+ 
+/*  -----------------------------------------------------------------  */
+/*  R E C A L L                                                        */
+/*  -----------------------------------------------------------------  */
+ 
+if option = 'RECALL' then do
+    say
+    say 'execute VMARCH' option name type refno '(FOR' cuu
+    say;say 'type "N" to exit or RETURN to recall the file  =====>'
+    pull yn
+    if yn ^= 'N' then do
+        'EXEC        VMARCH' option name type refno '(FOR' cuu
+        'EXEC RDRLIST'
+    end
+end
+ 
+ 
+/*  -----------------------------------------------------------------  */
+/*  P U R G E                                                          */
+/*  -----------------------------------------------------------------  */
+ 
+if option = 'PURGE' | option = 'CANCEL' then do
+    immed = ''
+    if option = 'PURGE' and st1 = 'ONL' then immed = 'IMMED'
+    say
+    say 'execute VMARCH' option name type refno '(' immed 'FOR' cuu
+    say;say 'type "PURGE" to purge the file or RETURN to exit  =====>'
+    pull yn
+    if yn = 'PURGE' then do
+ 
+        'EXEC        VMARCH' option name type refno '(' immed 'FOR' cuu
+        if option = 'RECALL' then 'EXEC RDRLIST'
+    end
+end
+ 
+end /*forever*/

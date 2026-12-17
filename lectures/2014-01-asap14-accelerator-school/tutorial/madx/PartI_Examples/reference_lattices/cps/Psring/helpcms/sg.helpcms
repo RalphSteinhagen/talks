@@ -1,0 +1,40 @@
+SG exec                                                      G. Suberlucq
+-------------------------------------------------------------------------
+ 
+Execution de SGML dans le cas d'un texte avec des accents francais
+ 
+L'exec SG  permet de preparer un  texte francais pour SGML  en codant les
+accents de facon lisible.  Cet exec peut  etre appele par la touche PF 10
+(marquee  'RUN') dans le display du FILELIST si le curseur est positionne
+devant un fichier avec type =  'MEMO'.
+ 
+Un exemple  de memo existe  dans le  fichier EXEMPLE MEMO  (user PSRING).
+Vous pouvez le copier et l'editer en tapant 'SG' sans parametres.
+ 
+ 
+SG utilise la table de conversion suivante:
+-------------------------------------------
+ 
+"ch/e'/&eacute;/* *"
+"ch/e`/&egrave;/* *"
+"ch/eº/&ecirc;/* *"
+"ch/a`/&agrave;/* *"
+"ch/aº/&acirc;/* *"
+"ch/u`/&ugrave;/* *"
+"ch/uº/&ucirc;/* *"
+"ch/oº/&ocirc;/* *"
+"ch/c^/&ccedil;/* *"
+ 
+ 
+Exemple:
+--------
+ 
+au lieu de:
+ 
+              j'ai &eacute;t&eacute;
+ 
+il suffit d'ecrire:
+ 
+              j'ai e'te'
+ 
+ 

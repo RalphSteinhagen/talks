@@ -1,0 +1,11 @@
+/* set Fixed File Format >= 80 characters                T. Risselada  */
+/* to be called as PREFIX command from FILELIST                        */
+/* ------------------------------------------------------------------- */
+arg filename
+length = 'QFILE'(filename ,'LRECL')
+ 
+if length < 80 then length = 80
+ 
+'COPYFILE' filename '= = = (RECFM F LRECL' length
+ 
+exit

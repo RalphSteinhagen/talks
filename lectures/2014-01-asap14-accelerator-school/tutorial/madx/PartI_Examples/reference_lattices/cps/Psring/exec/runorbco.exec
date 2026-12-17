@@ -1,0 +1,232 @@
+/* exec ORBCOR program                               T.Risselada / PS  */
+/* orbit, OPTICS and CORfiles to be specified at the top of OPERFILE   */
+/* uses scratch disk F                                                 */
+/* may be run in BATCH mode (scratch disk is A)                        */
+/* ------------------------------------------------------------------- */
+ 
+arg name type mode  '(' option
+ 
+ 
+'FILEDEF * CLEAR'
+ 
+string = ''
+if option = 'BATCH' then do
+    trace C
+    scratch = 'A'
+end
+else do
+    scratch = 'F'
+    if 'QDISK'('F','ACCESSED') = 0 then 'EXEC GIME 5 F'
+end
+ 
+/* Look for possible machine name in line 1 or 2 of the orbit file.
+   If machinename OPERFILE A exists, it will read instead
+   of ORBCOR OPERFILE A */
+ 
+opf = 'ORBCOR'
+if type ^= 'OPERFILE' then do
+    'EXECIO 1 DISKR' name type mode 1
+    if rc = 0 then pull word rest
+    word = strip(word)
+    wor1 = substr(word,1,1)
+parse var word word','.
+ 
+    /* TFS format ? */
+    if wor1 = '*' | wor1 = '#' | wor1 = '@' then do
+        'EXEC TFSTORBC' name type mode '(NODISP'
+        'COPYFILE' name  type    mode  name 'XORBCOR  F     (REPLACE'
+        'COPYFILE' name 'TORBCOR F'    name  type     mode '(REPLACE'
+        'COPYFILE' name 'XORBCOR F'    name 'TORBCOR  F     (REPLACE'
+        'ERASE'    name 'XORBCOR F'
+        word = 'LHC'
+    end
+ 
+    if word = 'IT' then parse var rest it '**' word .
+    if 'FEXIST'(word 'OPERFILE A') then opf = strip(word)
+    else do
+        'EXECIO 1 DISKR' name type mode 2
+        if rc = 0 then pull word .
+        if 'FEXIST'(word 'OPERFILE A') then opf = strip(word)
+    end
+end
+ 
+/* copy ORBCOR OPERFILE from PSRING to A disk if necessary */
+if ^'FEXIST'(opf 'OPERFILE A') then 'COPYFILE ORBCOR OPERFILE * = = A'
+ 
+ 
+/* ------------------------------------------------------------------- */
+/* edit OPERFILE and display PF settings                               */
+/* ------------------------------------------------------------------- */
+do forever
+if option = '' then do
+pop='CPUSH'('PFK')
+line1='1 = Help    3 = Quit    5 = Hor/Vert  6 = CORfiles   7 = CALC    '
+line2='8 = BUMP    9 = IMPOSE  10= HARMON    11= MICADO     12= MINIMO  '
+line1 = 'nohigh *****  ' line1 '*****'
+line2 = 'nohigh *****  ' line2 '*****'
+push 'CURSOR FILE 8 32'
+push 'SET CMDLINE BOT'
+push 'SET RESERVED -2' line2
+push 'SET RESERVED -3' line1
+push 'SET PF1  CMS HELP ORBCOR'
+push 'SET PF3  TRPF  3'
+push 'SET PF4  CALCORB'
+push 'SET PF5  PLANE'
+push 'SET PF6  FILEL * CORFILE *'
+push 'SET PF7  TRPF  7'
+push 'SET PF8  TRPF  8'
+push 'SET PF9  TRPF  9'
+push 'SET PF10 TRPF 10'
+push 'SET PF11 TRPF 11'
+push 'SET PF12 TRPF 12'
+push 'SET PREFIX OFF'
+push 'SET SCALE OFF'
+push 'TOP'
+push 'SET CURLINE ON 2'
+push 'SET TABS 16 32'
+push 'SET TOFEOF OFF'
+push 'TOP'
+if mode ^= '' & type ^= 'OPERFILE' then do
+    push 'DELETE 1'
+    push 'DO1'
+    push 'INPUT orbitfile =' substr(name,1,8) substr(type,1,8) mode
+    push 'TOP'
+end
+'XEDIT' opf 'OPERFILE A'
+if queued() > 0 then pull rr .
+pop='CPOP'('PFK')
+'DROPBUF'
+ 
+if rr <  5 then exit
+if rr =  7 then string = 'CALC  '
+if rr =  8 then string = 'BUMP  '
+if rr =  9 then string = 'IMPOSE'
+if rr = 10 then string = 'HARMON'
+if rr = 11 then string = 'MICADO'
+if rr = 12 then string = 'MINIMO'
+if string ^= '' then do
+    'set cmstype HT'
+    push 'FILE'
+    push 'ORBCOR' string
+    'XEDIT' opf 'OPERFILE A'
+    'set cmstype RT'
+end
+else string = 'previous'
+end
+/*!NEWPAGE*/
+'DROPBUF'
+ 
+'EXECIO 1 DISKR' opf 'OPERFILE A' 1
+if rc = 0 then pull keyw '=' name type mode blabla   /* orbitfile  */
+'EXECIO 1 DISKR' opf 'OPERFILE A' 2
+if rc = 0 then pull keyw '=' n3   t3   m3   options  /* OPTICSfile */
+'EXECIO 1 DISKR' opf 'OPERFILE A' 3
+if rc = 0 then pull keyw '=' n5  t5  m5  v5 blabla   /* HVCORFILE  */
+'EXECIO 1 DISKR' opf 'OPERFILE A' 4
+if rc = 0 then pull line; plane = substr(line,16,1)
+'DROPBUF'
+ 
+if n5 = '' then n5 = 'ORBCOR'
+if v5 = '' then v5 = n5
+ 
+if t5 = '' then do
+    th = 'HCORFILE'
+    tv = 'VCORFILE'
+end
+else do
+    th=t5
+    tv=t5
+end
+ 
+/* make a RECFM F copy of the orbitfile on the scratch disk */
+if  option ^= 'BATCH' then
+'COPY' name type mode 'MEASORB ORBCOR' scratch '(RECFM F LRECL 80 REP'
+ 
+say;say 'running ORBCOR in mode' substr(string,1,6) 'for plane' plane
+say copies('-',41);say
+say 'orbitfile  =' substr(name,1,9) substr(type,1,9) substr(mode,1,1)
+say 'opticsfile =' substr(n3,1,9)   substr(t3,1,9)   substr(m3,1,1)
+if substr(m5,1,1) ^= 'F' then do
+    if 'FEXIST'('ORBCOR CORFILE F') then 'ERASE ORBCOR CORFILE F'
+ 
+    if plane = 'H' then do
+        say 'hcorfile   =' substr(n5,1,9)  substr(th,1,9)  substr(m5,1,1)
+        'COPYFILE' n5 th m5 'ORBCOR CORFILE F (REPLACE RECFM F LRECL 80'
+    end
+    else do
+        say 'vcorfile   =' substr(v5,1,9)  substr(tv,1,9)  substr(m5,1,1)
+        'COPYFILE' v5 tv m5 'ORBCOR CORFILE F (REPLACE RECFM F LRECL 80'
+    end
+end
+ 
+push 'FILE'
+push 'DELETE *'
+push 'ALL /                              / | /!/'
+push 'SET ZONE 1 30'
+push 'INPUT' copies(' ',30)
+push 'TOP'
+push 'SET MSGM OFF'
+'XEDIT ORBCOR CORFILE F'
+ 
+push 'FFILE ORBCOR OPTICS F'
+push 'SET RECFM F'
+push 'SET LRECL 185'
+push 'CHANGE /"/ / * *'
+push 'TOP'
+push 'SET MSGM OFF'
+'XEDIT' n3 t3 m3 '(WIDTH 185'
+ 
+say;say 'results    = ORBCOR    OUTPUT    A'
+say;say 'Other output files will go to F disk.'
+say;say
+/*!NEWPAGE*/
+if 'FEXIST'('ORBCOR LOGFILE F') then 'ERASE ORBCOR LOGFILE F'
+if 'FEXIST'('ORBCOR METAFILE F') then 'ERASE ORBCOR METAFILE F'
+if 'FEXIST'('ORBCOR OUTPUT  A') then 'ERASE ORBCOR OUTPUT  A'
+'FILEDEF  1 DISK' opf 'OPERFILE A'
+'FILEDEF  2 DISK ORBCOR LOGFILE' scratch '(LRECL 80'
+'FILEDEF  3 DISK ORBCOR OPTICS  F         (LRECL 185 RECFM F'
+'FILEDEF  4 DISK ORBCOR CORFILE F'
+'FILEDEF  5 DISK ORBCOR CORFILE F'
+'FILEDEF  6 DISK ORBCOR TERMINAL' scratch '(BLKSIZE 141'
+'FILEDEF  7 DISK MEASORB ORBCOR'  scratch
+'FILEDEF  8 DISK CALCORB ORBCOR' scratch '(RECFM F LRECL 80'
+'FILEDEF 21 DISK ORBCOR TOPDRAW' scratch
+'FILEDEF 11 DISK ORBCOR OUTPUT A'
+'FILEDEF 12 DISK ORBCOR' plane'INCREM F'
+'FILEDEF 15 TERMINAL'
+'FILEDEF 16 TERMINAL'
+'FILEDEF 17 DISK ORBCOR HARMONIC F'
+ 
+if option = 'COMPILE' then exit
+'set cmstype HT'
+'GLOBAL LOADLIB VSF2LOAD'
+'EXEC CERNLIB GENLIB KERNLIB'
+'set cmstype RT'
+'ORBCORX'
+'FILEDEF * CLEAR'
+ 
+ 
+if option = 'BATCH' then exit
+if index(options,'BEEP') > 0 then xx = 'DOCONS'('HOLD')
+ 
+line3='PF4 = Logfile    PF10 = Plot harmonics      PF11 = Plot new orbit'
+ 
+if 'FEXIST'('ORBCOR OUTPUT A') then do
+    ppp='CPUSH'('PFK')
+    line3 = 'nohigh *****  ' line3 '*****'
+    line4 = 'nohigh'
+    push 'SET CMDLINE BOT'
+    push 'SET RESERVED -2' line3
+    push 'SET RESERVED -3' line4
+    push 'SET PF10 HARM'
+    push 'SET PF4  XEDIT ORBCOR LOGFILE F'
+    push 'SET PF11 ORBPLOT' plane
+    push 'SET PREFIX OFF'
+    'XEDIT ORBCOR OUTPUT A'
+    ppp='CPOP'('PFK')
+end
+ 
+else 'XEDIT ORBCOR LOGFILE F'
+ 
+end /* forever */

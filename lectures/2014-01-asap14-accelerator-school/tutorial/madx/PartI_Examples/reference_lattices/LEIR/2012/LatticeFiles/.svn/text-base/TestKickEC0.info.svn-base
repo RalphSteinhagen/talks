@@ -1,0 +1,38 @@
+Test !! with dL's zero and KickEC = 0
+
+  TuneHnom  =  1.8200;
+  TuneVnom  =  2.7200;
+  DisECnom  =   .0000;
+  BetHECnom =  5.0000;
+  BetVECnom =  5.0000;
+
+  dTune     =   .0200;
+  dTunep    =   .2000;
+  dDisEC    =   .5000;
+  dBetEC    =  1.0000;
+  MsFit     =   .0879;
+  kEddy1    =  -.0120;
+  kEddy2    =  -.0240;
+
+  dLSext    =   .0000;
+  dLBmp     =   .0000;
+  dLDip     =   .0000;
+  dLSol     =   .0000;
+  dLSkew    =   .0000;
+  KickEC    =   .0000;
+
+ MsolC/Msol = -5.02915
+ IsolC/Isol =  3.74630
+
+
+Injection Bumper (kicks in mrad) :
+
+        for x'= 0 
+  par       x = 40 mm   dpar/dx     dpar/dx'
+  DFH42      4.7689      .11922     -.96870
+  DFH11      4.9620      .12405     1.00260
+  DFH12      4.9620      .12405      .96870
+  DFH21      4.7689      .12405      .96870
+
+
+

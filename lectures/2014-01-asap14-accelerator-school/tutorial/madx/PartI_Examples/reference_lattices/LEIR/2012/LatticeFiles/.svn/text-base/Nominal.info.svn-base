@@ -1,0 +1,37 @@
+Nominal lattice
+
+  TuneHnom  =  1.8200;
+  TuneVnom  =  2.7200;
+  DisECnom  =   .0000;
+  BetHECnom =  5.0000;
+  BetVECnom =  5.0000;
+
+  dTune     =   .0200;
+  dTunep    =   .2000;
+  dDisEC    =   .2000;
+  dBetEC    =   .2000;
+  MsFit     =   .0879;
+  kEddy1    =  -.0120;
+  kEddy2    =  -.0240;
+
+  dLSext    =   .0050;
+  dLBmp     =   .0000;
+  dLDip     =   .0000;
+  dLSol     =   .0000;
+  dLSkew    =   .0000;
+  KickEC    =   .0000;
+
+ MsolC/Msol = -5.02919
+ IsolC/Isol =  3.74633
+
+
+Injection Bumper (kicks in mrad) :
+
+        for x'= 0 
+  par       x = 40 mm   dpar/dx     dpar/dx'
+  DFH42      4.7671      .11918     -.96838
+  DFH11      4.9595      .12399     1.00414
+  DFH12      4.9595      .12399      .96838
+  DFH21      4.7671      .12399      .96838
+
+

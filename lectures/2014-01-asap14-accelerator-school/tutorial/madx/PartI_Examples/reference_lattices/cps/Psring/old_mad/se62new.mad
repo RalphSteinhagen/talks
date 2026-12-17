@@ -1,0 +1,45 @@
+TITLE, "PS ring  -  24 GeV/c  -  new SE62 scheme"
+ 
+CALL, PS           !PS ring
+CALL, PS62NEW      !SE62 modifications
+CALL, B            !B cycle
+CALL, HEBNEW       !new HEB working point
+ 
+USE,  SE23NEW
+PRINT,SES23,SMH57
+ 
+BSW61:=500        ![A] Bump 61
+BSW23:=600        ![A] Bump 83
+QSE  :=610        ![A] SE Quad
+XSE  :=260        ![A] SE Sext
+TWISS
+ 
+TITLE,'BSW61 = BSW61 + 50 A'
+BSW61:=550        ![A] Bump 61
+BSW23:=600        ![A] Bump 83
+QSE  :=610        ![A] SE Quad
+XSE  :=260        ![A] SE Sext
+TWISS
+ 
+TITLE,'BSW23 = BSW23 + 50 A'
+BSW61:=500        ![A] Bump 61
+BSW23:=650        ![A] Bump 83
+QSE  :=610        ![A] SE Quad
+XSE  :=260        ![A] SE Sext
+TWISS
+ 
+TITLE,'QSE   = QSE   + 50 A'
+BSW61:=500        ![A] Bump 61
+BSW23:=600        ![A] Bump 83
+QSE  :=660        ![A] SE Quad
+XSE  :=260        ![A] SE Sext
+TWISS
+ 
+TITLE,'XSE   = XSE   + 50 A'
+BSW61:=500        ![A] Bump 61
+BSW23:=600        ![A] Bump 83
+QSE  :=610        ![A] SE Quad
+XSE  :=310        ![A] SE Sext
+TWISS
+ 
+STOP

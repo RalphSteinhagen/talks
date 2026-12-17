@@ -1,0 +1,7 @@
+/* (re)define synonyms                                    T. Risselada */
+/* ------------------------------------------------------------------- */
+arg name type mode
+'SYNONYM' name
+'QUERY SYNONYM USER'
+xx = 'DOCONS'('HOLD')
+exit
